@@ -509,17 +509,48 @@ function init(dir) {
   console.log('만들었습니다: ' + slash(file));
 }
 
+// 학습 코스는 codebase-to-course 스킬의 화면을 쓴다. 라이선스 표시가 없어 복사해 두지 않고, 설치할 때 원래 저장소에서 확인한 버전을 받는다
+const COURSE = { url: 'https://github.com/zarazhangrui/codebase-to-course', commit: 'ff8837ecf8e9f6ce9874ffa42e42633394a52a00' };
+const courseHome = path.join(HERE, '../../codebase-to-course');
+const findCourse = () => [courseHome, path.join(process.env.USERPROFILE || process.env.HOME || '', '.claude/skills/codebase-to-course')].find(p => fs.existsSync(path.join(p, 'SKILL.md')));
+const missingTools = () => Object.keys(JSON.parse(fs.readFileSync(path.join(HERE, 'package.json'))).dependencies).filter(d => !fs.existsSync(path.join(MODULES, d)));
+
 function doctor() {
-  const missing = Object.keys(JSON.parse(fs.readFileSync(path.join(HERE, 'package.json'))).dependencies).filter(d => !fs.existsSync(path.join(MODULES, d)));
-  console.log(missing.length ? `렌더링 도구 없음: ${missing.join(', ')}\n  실행: npm ci --prefix "${slash(HERE)}"` : '렌더링 도구: 준비됨');
+  const missing = missingTools(), course = findCourse();
+  console.log(missing.length ? '렌더링 도구 없음: ' + missing.join(', ') : '렌더링 도구: 준비됨');
   console.log('브라우저: ' + (browserPath() || '없음 (Chrome이나 Edge 필요)'));
-  const course = [path.join(HERE, '../../codebase-to-course'), path.join(process.env.USERPROFILE || process.env.HOME || '', '.claude/skills/codebase-to-course')].find(p => fs.existsSync(path.join(p, 'SKILL.md')));
   console.log('codebase-to-course: ' + (course ? slash(path.resolve(course)) : '없음'));
+  if (missing.length || !course) console.log(`빠진 것 설치: node "${slash(fileURLToPath(import.meta.url))}" setup`);
   if (missing.length || !browserPath()) process.exitCode = 1;
+}
+
+// 빠진 것만 설치한다. 이미 있는 codebase-to-course는 사용자가 고쳤을 수 있으므로 건드리지 않는다
+function setup() {
+  if (missingTools().length) {
+    console.log('렌더링 도구를 설치합니다.');
+    // Windows의 npm은 .cmd라서 셸이 있어야 실행된다
+    try { execFileSync('npm', ['ci'], { cwd: HERE, stdio: 'inherit', shell: process.platform === 'win32' }); }
+    catch { console.error('렌더링 도구를 설치하지 못했습니다. 위의 npm 오류를 확인하세요.'); process.exitCode = 1; }
+  }
+  if (!findCourse()) {
+    const dest = path.resolve(courseHome), tmp = dest + '.tmp-' + process.pid;
+    if (fs.existsSync(dest)) { console.error('codebase-to-course 폴더가 있지만 SKILL.md가 없습니다. 덮어쓰지 않았으니 확인하세요: ' + slash(dest)); process.exitCode = 1; }
+    else {
+      console.log(`학습 코스 도구를 받습니다: ${COURSE.url}`);
+      try {
+        // 줄바꿈이 바뀌면 build.sh가 실행되지 않으므로 받은 그대로 둔다
+        execFileSync('git', ['clone', '-q', '--no-checkout', '-c', 'core.autocrlf=false', COURSE.url, tmp], { stdio: 'inherit' });
+        execFileSync('git', ['-c', 'advice.detachedHead=false', 'checkout', '-q', COURSE.commit], { cwd: tmp, stdio: 'inherit' });
+        fs.renameSync(tmp, dest);
+      } catch { fs.rmSync(tmp, { recursive: true, force: true }); console.error('codebase-to-course를 받지 못했습니다. 코스 말고는 모두 쓸 수 있습니다. git과 인터넷 연결을 확인하고 setup을 다시 실행하세요.'); process.exitCode = 1; }
+    }
+  }
+  doctor();
 }
 
 const [cmd, target, ...rest] = process.argv.slice(2), flags = new Set(rest);
 const HELP = `node atlas.mjs <명령> [지도 폴더]
+  setup             빠진 도구와 codebase-to-course 설치 (있는 것은 그대로 둠)
   doctor            도구가 준비됐는지 확인
   init <폴더>       빈 atlas.json 만들기
   check <폴더>      근거가 현재 코드와 맞는지 확인
@@ -527,6 +558,7 @@ const HELP = `node atlas.mjs <명령> [지도 폴더]
   build <폴더>      그림을 그리고 index.html 만들기 (--accept 바뀐 근거 인정, --force 모두 다시 그리기)
   shot <폴더>       PC와 휴대폰 화면을 찍고 문제 찾기`;
 if (!cmd || cmd === 'help') console.log(HELP);
+else if (cmd === 'setup') setup();
 else if (cmd === 'doctor') doctor();
 else if (!target) die(HELP);
 else if (cmd === 'init') { fs.mkdirSync(target, { recursive: true }); init(path.resolve(target)); }

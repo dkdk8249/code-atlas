@@ -14,21 +14,17 @@
 
 ## 설치
 
-필요한 것: Node.js, Chrome 또는 Edge
+필요한 것: Git, Node.js, Chrome 또는 Edge
 
 ```powershell
 git clone https://github.com/dkdk8249/code-atlas "$HOME\.claude\skills\code-atlas"
 ```
 
 ```powershell
-npm ci --prefix "$HOME\.claude\skills\code-atlas\scripts"
+node "$HOME\.claude\skills\code-atlas\scripts\atlas.mjs" setup
 ```
 
-```powershell
-node "$HOME\.claude\skills\code-atlas\scripts\atlas.mjs" doctor
-```
-
-학습 코스는 별도 스킬인 `codebase-to-course`의 화면을 빌립니다. 이 저장소에는 들어 있지 않으므로 따로 설치해야 합니다. 그 저장소에는 라이선스 표시가 없었으니 다시 배포하기 전에 확인하세요. 코스가 필요 없으면 `atlas.json`의 `course`를 비우면 됩니다.
+`setup`은 그림 도구와, 학습 코스에 쓰는 [codebase-to-course](https://github.com/zarazhangrui/codebase-to-course) 스킬을 함께 설치합니다. 이미 있는 것은 덮어쓰지 않습니다. codebase-to-course는 다른 사람이 만든 스킬이고 라이선스 표시가 없어서, 이 저장소에 복사하지 않고 설치할 때 원래 저장소에서 확인된 버전을 받습니다.
 
 ## 쓰기
 

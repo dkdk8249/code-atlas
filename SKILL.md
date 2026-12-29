@@ -57,7 +57,8 @@ argument-hint: "[프로젝트 경로] | 깊이 보기 <흐름·그림·파일> |
 `ATLAS`는 이 스킬 폴더의 `scripts/atlas.mjs`다.
 
 ```
-node ATLAS doctor            준비 확인. 렌더링 도구가 없으면 나오는 npm ci 명령을 실행
+node ATLAS doctor            준비 확인
+node ATLAS setup             빠진 것 설치: 렌더링 도구, codebase-to-course(학습 코스). 있는 것은 그대로 둔다
 node ATLAS init <폴더>       빈 atlas.json 만들기
 node ATLAS build <폴더>      검사하고, 그리고, index.html 만들기
 node ATLAS shot <폴더> [화면…]  PC와 휴대폰 화면을 찍고 넘침·깨짐·오류 찾기. 예: shot <폴더> part/undo draw/undo-entry
@@ -67,7 +68,7 @@ node ATLAS relocate <폴더>   내용은 같고 줄만 밀린 근거의 번호 �
 
 ## 전체 만들기
 
-1. **준비.** `doctor`를 실행한다. 결과 폴더는 사용자가 정하지 않았으면 `docs/code-atlas`다. `init`으로 시작한다.
+1. **준비.** `doctor`를 실행하고 빠진 것이 있으면 `setup`으로 설치한다. 무엇을 어디서 받는지 사용자에게 한 줄로 알린다. 결과 폴더는 사용자가 정하지 않았으면 `docs/code-atlas`다. `init`으로 시작한다.
 2. **훑기.** README, 진입점, 화면이나 명령 정의, 데이터 모델, 저장 코드, 외부 연결을 찾는다. 생성된 코드와 서드파티 코드는 뺀다.
 3. **흐름 고르기.** 사용자가 실제로 하는 일 4~6개를 고른다("주문 만들기", "저장하고 열기"). 작은 프로그램이면 더 적어도 된다. 모듈 이름은 흐름이 아니다. 진입점에서 끝까지 코드를 따라 읽는다.
 4. **지도 채우기.** [references/atlas-format.md](references/atlas-format.md)를 읽고 `atlas.json`의 부품, 흐름, 저장, 고칠 곳을 채운다.

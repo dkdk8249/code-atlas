@@ -1,8 +1,8 @@
 # 학습 코스 붙이기
 
-코스는 따로 설치하는 `codebase-to-course` 스킬이 만든다. 이 스킬은 그 결과를 "학습 코스" 탭에 넣고 지도와 잇는다. 원본 저장소에 라이선스 표시가 없어서 파일을 이 스킬에 복사해 두지 않는다.
+코스는 `codebase-to-course` 스킬이 만든다. `setup`이 code-atlas 옆에 함께 설치한다. 이 스킬은 그 결과를 "학습 코스" 탭에 넣고 지도와 잇는다. 원본 저장소에 라이선스 표시가 없어서 파일을 이 스킬에 복사해 두지 않고 설치할 때 받아 온다.
 
-1. `doctor`가 codebase-to-course의 위치를 알려 준다. 없으면 사용자에게 알리고 https://github.com/zarazhangrui/codebase-to-course 를 `~/.claude/skills/`에 설치해도 되는지 묻는다. 기다리는 동안 나머지는 계속 만들고, 코스가 없으면 `"course": ""`로 두고 `skipped.course`에 이유를 적는다.
+1. `doctor`가 codebase-to-course의 위치를 알려 준다. 없으면 `setup`을 실행한다. 인터넷이 막혀 받지 못하면 나머지는 계속 만들고, `"course": ""`로 두고 `skipped.course`에 이유를 적는다.
 2. 그 폴더의 `SKILL.md`를 읽고 따른다. 다만 다음은 이렇게 한다.
    - 만드는 곳은 `<지도 폴더>/course/`다.
    - 코드를 새로 훑지 않는다. `atlas.json`의 흐름, 근거, 리뷰를 재료로 쓴다. 두 탭의 설명이 어긋나지 않게 하려는 것이기도 하다.
