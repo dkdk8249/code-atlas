@@ -1,0 +1,25 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam maxMessageSize 230
+start
+:찾기 칸의 글을 낱말로 나눔;
+if (낱말이 있나?) then (예)
+  while (메모가 남았나?) is (예)
+    if (낱말이 모두 들어 있나?) then (예)
+      :남김; <<#DDF1E4>>
+    else (아니요)
+      :뺌;
+    endif
+  endwhile (아니요)
+  :제목에서 찾은 낱말이 많은 순;
+else (아니요)
+  :최근에 고친 순;
+endif
+if (남은 메모가 있나?) then (예)
+  :목록을 그림;
+else (아니요)
+  :"찾은 메모가 없습니다"; <<#FBE9D3>>
+endif
+stop
+@enduml

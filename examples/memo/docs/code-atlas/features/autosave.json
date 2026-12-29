@@ -1,0 +1,193 @@
+{
+ "id": "autosave",
+ "name": "쓰기와 자동 저장",
+ "where": "메모를 열고 글자를 치면 바로",
+ "summary": "저장 단추 없이 쓰기를 멈추면 저장합니다. 실패하면 두 번 더 해 봅니다. 창을 닫는 순간의 글은 지켜 주지 않습니다.",
+ "lanes": [
+  {
+   "name": "화면",
+   "nodes": [
+    {
+     "id": "editor",
+     "name": "쓰는 칸",
+     "code": "typed",
+     "desc": "글자를 메모에 넣고 바뀌었다고 알립니다.",
+     "files": [
+      "public/app.js:40-49"
+     ]
+    },
+    {
+     "id": "badge",
+     "name": "저장 표시",
+     "code": "LABELS",
+     "desc": "지금 상태를 한 낱말로 보여 줍니다.",
+     "files": [
+      "public/app.js:8"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "자동 저장",
+   "nodes": [
+    {
+     "id": "timer",
+     "name": "예약",
+     "code": "changed, later",
+     "desc": "마지막 글자부터 0.6초를 셉니다.",
+     "files": [
+      "public/autosave.js:14-23"
+     ]
+    },
+    {
+     "id": "run",
+     "name": "보내기",
+     "code": "run",
+     "desc": "보내고, 결과에 따라 상태를 정합니다.",
+     "files": [
+      "public/autosave.js:25-37"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "서버",
+   "nodes": [
+    {
+     "id": "server",
+     "name": "파일에 쓰기",
+     "code": "writeNotes",
+     "desc": "임시 파일에 쓴 뒤 이름을 바꿉니다.",
+     "files": [
+      "server.js:17-22"
+     ]
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "id": "save",
+   "name": "쓰고 저장되기",
+   "sub": "글자 하나가 파일에 닿기까지의 길입니다.",
+   "steps": [
+    {
+     "from": "editor",
+     "to": "timer",
+     "title": "바뀌었다고 알립니다",
+     "desc": "한 글자마다 알립니다. 저장은 아직입니다.",
+     "ref": "public/app.js:46-48"
+    },
+    {
+     "from": "timer",
+     "to": "timer",
+     "title": "앞의 예약을 지웁니다",
+     "desc": "그래서 계속 치는 동안에는 저장이 일어나지 않습니다.",
+     "ref": "public/autosave.js:20-23"
+    },
+    {
+     "from": "timer",
+     "to": "run",
+     "title": "조용해지면 보냅니다",
+     "desc": "앞 저장이 아직 끝나지 않았는지는 보지 않습니다.",
+     "ref": "public/autosave.js:25-28"
+    },
+    {
+     "from": "run",
+     "to": "server",
+     "title": "파일을 통째로 바꿉니다",
+     "desc": "받은 글이 올바른 JSON인지 먼저 확인합니다.",
+     "ref": "server.js:18-21"
+    },
+    {
+     "from": "run",
+     "to": "badge",
+     "title": "결과를 보여 줍니다",
+     "desc": "실패하면 2초 뒤 다시 합니다. 두 번 더 실패하면 멈추고 알립니다.",
+     "ref": "public/autosave.js:31-35"
+    }
+   ]
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "autosave-flow",
+   "kind": "flow",
+   "src": "diagrams/autosave-flow.mmd",
+   "question": "실패한 저장은 어디로 가나?",
+   "explain": "두 번까지는 2초 뒤 다시 보냅니다. 그 뒤에는 멈추고, 다시 글자를 치면 처음부터 시작합니다.",
+   "refs": [
+    {
+     "at": "public/autosave.js:14-18",
+     "note": "횟수를 0으로 되돌림"
+    },
+    {
+     "at": "public/autosave.js:31-35",
+     "note": "다시 시도"
+    }
+   ]
+  }
+ ],
+ "uses": [
+  "save-seq",
+  "save-activity",
+  "kinds",
+  "file-data",
+  "save-state",
+  "save-timing"
+ ],
+ "course": {
+  "title": "멈출 때까지 기다리기",
+  "intro": "좋은 자동 저장은 자주 저장하는 것이 아니라 알맞은 때에 저장합니다.",
+  "talk": [
+   [
+    "쓰는 칸",
+    "\"장\"이 들어왔어. 바뀌었다고 알릴게."
+   ],
+   [
+    "자동 저장",
+    "알았어. 0.6초를 셀게."
+   ],
+   [
+    "쓰는 칸",
+    "\"보\"도 들어왔어!"
+   ],
+   [
+    "자동 저장",
+    "그럼 처음부터 다시 셀게. … 조용하네. 이제 보낸다."
+   ],
+   [
+    "서버",
+    "받았어. 새 파일을 만들어서 바꿔 끼웠어."
+   ]
+  ],
+  "code": [
+   {
+    "ref": "public/autosave.js:21-22",
+    "say": "앞의 예약을 지우고 새로 예약합니다. 이 두 줄이 [[디바운스|멈출 때까지 기다렸다가 한 번만 일하는 방법]]입니다."
+   },
+   {
+    "ref": "public/autosave.js:30",
+    "say": "저장하는 동안 또 썼으면 \"저장됨\"이라고 하지 않습니다."
+   },
+   {
+    "ref": "server.js:21",
+    "say": "다 쓴 파일로 한 번에 바꿉니다. 반만 쓰인 파일이 남지 않습니다."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "글자를 치고 0.3초 만에 창을 닫으면 어떻게 될까요?",
+    "options": [
+     "저장된다",
+     "마지막에 친 글은 사라진다",
+     "서버가 알아서 가져간다"
+    ],
+    "answer": 1,
+    "why": "예약만 되어 있고 아직 보내지 않았습니다. 리뷰에 고치는 방법이 있습니다."
+   }
+  ]
+ },
+ "skipped": {},
+ "review": []
+}

@@ -1,0 +1,9 @@
+stateDiagram-v2
+  direction LR
+  state "자리가 빔<br/>removed = null" as Empty
+  state "메모를 들고 있음<br/>되돌리기 단추 보임" as Hold
+  [*] --> Empty
+  Empty --> Hold: 지우기
+  Hold --> Hold: 또 지우기<br/>앞의 메모는 잊음
+  Hold --> Empty: 되돌리기
+  Hold --> Empty: 5초 지남

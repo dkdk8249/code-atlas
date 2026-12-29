@@ -1,0 +1,17 @@
+stateDiagram-v2
+  direction LR
+  state "저장됨<br/>saved" as Saved
+  state "쓰는 중<br/>waiting" as Waiting
+  state "저장하는 중<br/>saving" as Saving
+  state "다시 시도하는 중<br/>retry" as Retry
+  state "저장하지 못함<br/>failed" as Failed
+  [*] --> Saved: 화면을 엶
+  Saved --> Waiting: 글자를 침
+  Waiting --> Saving: 0.6초 조용함
+  Saving --> Saved: 서버가 받음
+  Saving --> Waiting: 저장 중에 또 씀
+  Saving --> Retry: 실패
+  Retry --> Saving: 2초 뒤
+  Retry --> Waiting: 또 씀
+  Saving --> Failed: 다시 해도 두 번 실패
+  Failed --> Waiting: 또 씀

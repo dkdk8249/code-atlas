@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>메모장</title>
+<link rel="stylesheet" href="style.css">
+<aside>
+  <input id="search" type="search" placeholder="메모 찾기" aria-label="메모 찾기">
+  <div class="buttons"><button id="new-text">새 글</button><button id="new-todo">새 할 일</button></div>
+  <ul id="list"></ul>
+  <p id="empty" hidden>찾은 메모가 없습니다</p>
+</aside>
+<main>
+  <span id="state" data-state="saved">저장됨</span>
+  <section id="editor" hidden>
+    <input id="title" placeholder="제목" aria-label="제목">
+    <textarea id="body" aria-label="내용"></textarea>
+    <button id="remove">지우기</button>
+  </section>
+  <p id="undo" hidden>메모를 지웠습니다 <button id="undo-button">되돌리기</button></p>
+</main>
+<script type="module" src="app.js"></script>

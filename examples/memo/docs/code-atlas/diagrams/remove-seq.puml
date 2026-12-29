@@ -1,0 +1,22 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam maxMessageSize 230
+actor "사용자" as U
+participant "메모 화면\napp.js" as P
+participant "되돌리기 자리\nremoved" as B
+participant "자동 저장\nAutoSave" as X
+autonumber
+U -> P : 지우기 누르기
+P -> B : 지운 메모 하나를 맡김
+P -> P : 목록에서 빼고 5초 세기
+P ->> X : 바뀌었다고 알림
+alt 5초 안에
+  U -> P : 되돌리기 누르기
+  B --> P : 맡긴 메모를 돌려줌
+  P ->> X : 다시 바뀌었다고 알림
+else 5초가 지나면
+  P -> B : 자리를 비움
+  P --> U : 되돌리기 단추가 사라짐
+end
+@enduml

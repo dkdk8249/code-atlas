@@ -1,0 +1,10 @@
+flowchart LR
+  A1["새 글 · 새 할 일<br/><b>create</b>"]:::ui --> L[("화면의 메모들<br/><b>notes</b>")]:::data
+  L -->|"지우기"| B["되돌리기 자리<br/><b>removed</b>"]:::work
+  B -->|"5초 안에 되돌리기"| L
+  B -->|"5초 뒤"| X(["잊음"]):::ui
+  L -->|"바뀔 때마다"| S["자동 저장"]:::work
+
+  classDef ui fill:#DCE9F9,stroke:#2F6DB5,color:#14202B
+  classDef work fill:#FBE9D3,stroke:#C77B2B,color:#14202B
+  classDef data fill:#DDF1E4,stroke:#2E8B57,color:#14202B

@@ -1,0 +1,20 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam maxMessageSize 230
+actor "사용자" as U
+participant "메모 화면\napp.js" as P
+participant "메모 종류\nTextNote · TodoNote" as K
+participant "자동 저장\nAutoSave" as X
+autonumber
+alt 글을 적고 싶으면
+  U -> P : 새 글 누르기
+  P -> K : 글 메모 만들기
+else 할 일을 적고 싶으면
+  U -> P : 새 할 일 누르기
+  P -> K : 할 일 메모 만들기
+end
+K --> P : 새 번호가 붙은 빈 메모
+P -> P : 찾기 칸을 비우고 메모를 엶
+P ->> X : 바뀌었다고 알림
+@enduml

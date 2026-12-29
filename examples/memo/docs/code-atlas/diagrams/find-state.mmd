@@ -1,0 +1,15 @@
+stateDiagram-v2
+  direction LR
+  state "모두 보임" as All
+  state "기다리는 중<br/>searchTimer" as Wait
+  state "찾은 것만 보임" as Some
+  state "찾은 메모 없음<br/>empty" as None
+  [*] --> All
+  All --> Wait: 낱말을 씀
+  Wait --> Wait: 또 씀
+  Wait --> Some: 0.15초 뒤, 찾음
+  Wait --> None: 0.15초 뒤, 못 찾음
+  Wait --> All: 0.15초 뒤, 빈칸
+  Some --> Wait: 낱말을 고침
+  None --> Wait: 낱말을 고침
+  Some --> All: 새 메모를 만듦

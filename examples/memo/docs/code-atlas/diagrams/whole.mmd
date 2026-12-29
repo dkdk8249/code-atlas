@@ -1,0 +1,13 @@
+flowchart LR
+  U(["사용자"]):::ui --> P["메모 화면<br/><b>app.js</b>"]:::ui
+  P -->|"글자를 칠 때마다"| K["메모 하나<br/><b>TextNote · TodoNote</b>"]:::data
+  P -->|"찾기"| Q["찾기<br/><b>search</b>"]:::work
+  Q -->|"골라낸 메모"| P
+  P -->|"바뀌었다고 알림"| X["자동 저장<br/><b>AutoSave</b>"]:::work
+  X -->|"0.6초 뒤<br/>메모 전체"| H["서버<br/><b>server.js</b>"]:::work
+  H --> D[("저장 파일<br/><b>notes.json</b>")]:::data
+  D -.->|"처음 열 때 한 번"| P
+
+  classDef ui fill:#DCE9F9,stroke:#2F6DB5,color:#14202B
+  classDef work fill:#FBE9D3,stroke:#C77B2B,color:#14202B
+  classDef data fill:#DDF1E4,stroke:#2E8B57,color:#14202B

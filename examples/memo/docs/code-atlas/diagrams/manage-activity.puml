@@ -1,0 +1,21 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam maxMessageSize 230
+start
+switch (무엇을 눌렀나?)
+case ( 새 글, 새 할 일 )
+  :빈 메모를 만들어 목록에 넣음;
+  :찾기 칸을 비움;
+  :제목 칸에 커서를 둠;
+case ( 지우기 )
+  :자리에 있던 메모를 잊음; <<#FBE1DE>>
+  :지금 메모를 자리에 맡김;
+  :5초 세기 시작;
+case ( 되돌리기 )
+  :맡긴 메모를 목록에 넣음; <<#DDF1E4>>
+  :자리를 비움;
+endswitch
+:자동 저장에 알림;
+stop
+@enduml

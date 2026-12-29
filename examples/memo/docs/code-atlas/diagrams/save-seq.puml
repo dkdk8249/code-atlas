@@ -1,0 +1,30 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam maxMessageSize 230
+actor "사용자" as U
+participant "메모 화면\napp.js" as P
+participant "자동 저장\nAutoSave" as X
+participant "서버\nserver.js" as H
+database "저장 파일\nnotes.json" as D
+autonumber
+U -> P : 글자 쓰기
+P ->> X : 바뀌었다고 알림
+X -> X : 0.6초 예약
+opt 0.6초 안에 또 쓰면
+  U -> P : 이어서 쓰기
+  P ->> X : 다시 알림
+  X -> X : 앞 예약을 지우고 새로 예약
+end
+== 0.6초 동안 조용하면 ==
+X -> H : 메모 전체를 보냄
+alt 서버가 받음
+  H -> D : 임시 파일에 쓰고 이름 바꾸기
+  H --> X : 저장했음
+  X --> P : "저장됨" 표시
+else 서버가 실패
+  H --> X : 실패
+  X -> X : 2초 뒤 다시 예약
+  X --> P : "다시 시도하는 중" 표시
+end
+@enduml

@@ -66,6 +66,8 @@ node ATLAS check <폴더>      근거가 지금 코드와 맞는지 확인
 node ATLAS relocate <폴더>   내용은 같고 줄만 밀린 근거의 번호 고치기
 ```
 
+완성된 예가 필요하면 이 스킬 폴더의 `examples/memo/docs/code-atlas/`를 본다. 작은 메모장으로 만든 `atlas.json`, 기능 파일, 그림 원본이 있다.
+
 ## 전체 만들기
 
 1. **준비.** `doctor`를 실행하고 빠진 것이 있으면 `setup`으로 설치한다. 무엇을 어디서 받는지 사용자에게 한 줄로 알린다. 결과 폴더는 사용자가 정하지 않았으면 `docs/code-atlas`다. `init`으로 시작한다.

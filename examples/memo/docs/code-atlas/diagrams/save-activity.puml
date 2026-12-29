@@ -1,0 +1,30 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam maxMessageSize 230
+start
+:글자가 바뀜;
+:0.6초 예약;
+if (그 사이 또 썼나?) then (예)
+  :앞 예약을 지우고 다시 예약;
+else (아니요)
+endif
+:메모 전체를 서버로 보냄;
+if (서버가 받았나?) then (예)
+  if (보내는 동안 또 썼나?) then (예)
+    :"쓰는 중"으로 남겨 둠
+    다음 예약이 저장함;
+  else (아니요)
+    :"저장됨"; <<#DDF1E4>>
+  endif
+  stop
+else (아니요)
+  if (다시 해 본 횟수가 두 번보다 적나?) then (예)
+    :2초 뒤 다시 보냄; <<#FBE9D3>>
+    stop
+  else (아니요)
+    :"저장하지 못함"; <<#FBE1DE>>
+    stop
+  endif
+endif
+@enduml

@@ -1,0 +1,23 @@
+Table notes_json {
+  "메모들 · 배열" Note
+}
+Table Note {
+  kind "text, todo"
+  id string
+  title string
+  updated number
+}
+Table TextNote {
+  body string
+}
+Table TodoNote {
+  items "Item[]"
+}
+Table Item {
+  done boolean
+  label string
+}
+Ref: notes_json."메모들 · 배열" < Note.kind
+Ref: Note.kind - TextNote.body
+Ref: Note.kind - TodoNote.items
+Ref: TodoNote.items < Item.done

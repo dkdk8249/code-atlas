@@ -1,0 +1,9 @@
+notes.json
+*.tmp
+# build-map.mjs가 만든다. codebase-to-course의 파일이 들어가므로 올리지 않는다
+docs/code-atlas/index.html
+docs/code-atlas/atlas.lock.json
+docs/code-atlas/svg/
+docs/code-atlas/preview/
+docs/code-atlas/course/*
+!docs/code-atlas/course/modules/

@@ -1,0 +1,24 @@
+@startuml
+skinparam defaultFontName "Malgun Gothic"
+skinparam shadowing false
+skinparam maxMessageSize 230
+actor "사용자" as U
+participant "메모 화면\napp.js" as P
+participant "찾기\nsearch" as Q
+participant "메모\nNote" as K
+autonumber
+U -> P : 찾을 낱말 쓰기
+P -> P : 0.15초 기다림
+P -> Q : 메모 전체와 낱말을 넘김
+alt 낱말이 있음
+  loop 메모마다
+    Q -> K : 찾을 글을 달라고 함
+    K --> Q : 제목과 내용
+  end
+  Q -> Q : 제목에서 찾은 것을 위로
+else 빈칸
+  Q -> Q : 최근 순으로만 정렬
+end
+Q --> P : 남은 메모
+P --> U : 목록 다시 그림
+@enduml

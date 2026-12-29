@@ -1,0 +1,433 @@
+{
+ "id": "manage",
+ "name": "만들기와 지우기",
+ "where": "왼쪽의 새 글, 새 할 일 단추와 메모 아래의 지우기 단추",
+ "summary": "메모를 만들고 지웁니다. 지울 때 묻지 않는 대신 5초 동안 되돌릴 수 있습니다. 되돌릴 수 있는 것은 마지막에 지운 하나뿐입니다.",
+ "lanes": [
+  {
+   "name": "화면",
+   "nodes": [
+    {
+     "id": "buttons",
+     "name": "단추들",
+     "code": "onclick",
+     "desc": "새 글, 새 할 일, 지우기, 되돌리기입니다.",
+     "files": [
+      "public/app.js:83-86"
+     ]
+    },
+    {
+     "id": "notes",
+     "name": "화면의 메모들",
+     "code": "notes",
+     "desc": "지금 열려 있는 모든 메모입니다.",
+     "files": [
+      "public/app.js:10"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "일하는 곳",
+   "nodes": [
+    {
+     "id": "kinds",
+     "name": "메모 종류",
+     "code": "TextNote, TodoNote",
+     "desc": "빈 메모를 만들고 번호를 붙입니다.",
+     "files": [
+      {
+       "at": "public/notes.js:3-7",
+       "note": "번호를 붙임"
+      }
+     ]
+    },
+    {
+     "id": "held",
+     "name": "되돌리기 자리",
+     "code": "removed",
+     "desc": "지운 메모 하나를 5초 동안 들고 있습니다.",
+     "files": [
+      {
+       "at": "public/app.js:61-70",
+       "note": "지우기"
+      }
+     ]
+    },
+    {
+     "id": "saver",
+     "name": "자동 저장",
+     "code": "AutoSave",
+     "desc": "만들 때도 지울 때도 같은 길로 저장합니다.",
+     "files": [
+      "public/autosave.js:14-18"
+     ]
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "id": "remove",
+   "name": "지우고 되돌리기",
+   "sub": "지운 메모가 5초 동안 머무는 자리를 봅니다.",
+   "steps": [
+    {
+     "from": "buttons",
+     "to": "held",
+     "title": "지금 메모를 자리에 맡깁니다",
+     "desc": "앞서 맡긴 것이 있으면 덮어씁니다.",
+     "ref": "public/app.js:62-63"
+    },
+    {
+     "from": "held",
+     "to": "held",
+     "title": "5초를 셉니다",
+     "desc": "앞의 세기는 지우고 새로 셉니다.",
+     "ref": "public/app.js:66-67"
+    },
+    {
+     "from": "held",
+     "to": "notes",
+     "title": "되돌리면 목록에 넣습니다",
+     "desc": "목록은 고친 시각으로 줄을 서므로 원래 자리로 돌아갑니다.",
+     "ref": "public/app.js:73-78"
+    },
+    {
+     "from": "notes",
+     "to": "saver",
+     "title": "저장을 맡깁니다",
+     "desc": "지울 때 한 번, 되돌릴 때 한 번 알립니다.",
+     "ref": "public/app.js:76-79"
+    }
+   ]
+  },
+  {
+   "id": "create",
+   "name": "새 메모 만들기",
+   "sub": "단추 두 개가 함수 하나를 함께 씁니다.",
+   "steps": [
+    {
+     "from": "buttons",
+     "to": "kinds",
+     "title": "종류를 골라 빈 메모를 만듭니다",
+     "desc": "단추마다 다른 종류를 넘깁니다.",
+     "ref": "public/app.js:83-84"
+    },
+    {
+     "from": "kinds",
+     "to": "notes",
+     "title": "번호를 붙여 돌려줍니다",
+     "desc": "서버에 묻지 않고 화면에서 겹치지 않는 번호를 만듭니다.",
+     "ref": "public/notes.js:3-7"
+    },
+    {
+     "from": "notes",
+     "to": "saver",
+     "title": "열고 저장을 맡깁니다",
+     "desc": "찾기 칸을 비워야 새 메모가 목록에 보입니다.",
+     "ref": "public/app.js:53-57"
+    }
+   ]
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "manage-flow",
+   "kind": "flow",
+   "src": "diagrams/manage-flow.mmd",
+   "question": "지운 메모는 어디에 있나?",
+   "explain": "5초 동안 화면의 `removed`에 있습니다. 파일에는 이미 없습니다.",
+   "refs": [
+    {
+     "at": "public/app.js:61-70",
+     "note": "지우기"
+    },
+    {
+     "at": "public/app.js:73-80",
+     "note": "되돌리기"
+    }
+   ]
+  },
+  {
+   "id": "create-seq",
+   "kind": "sequence",
+   "src": "diagrams/create-seq.puml",
+   "question": "새 글 단추와 새 할 일 단추는 무엇이 다른가?",
+   "explain": "넘기는 메모 종류만 다릅니다. 나머지는 같은 함수가 합니다.",
+   "refs": [
+    {
+     "at": "public/app.js:83-84",
+     "note": "단추 두 개"
+    },
+    {
+     "at": "public/notes.js:3-7",
+     "note": "번호를 붙임"
+    },
+    {
+     "at": "public/app.js:51-58",
+     "note": "새 메모"
+    }
+   ],
+   "flow": "create",
+   "story": {
+    "icons": {
+     "U": "person",
+     "P": "window",
+     "K": "note",
+     "X": "clock"
+    },
+    "code": [
+     1,
+     3,
+     1,
+     3,
+     2,
+     3,
+     3
+    ],
+    "cuts": [
+     {
+      "at": 0,
+      "title": "단추 두 개",
+      "text": "새 글과 새 할 일이 나란히 있습니다.",
+      "pic": "win mlist(장보기)"
+     },
+     {
+      "at": 5,
+      "title": "빈 메모가 생김",
+      "text": "제목이 없으면 목록에는 \"제목 없음\"으로 보입니다.",
+      "pic": "win mlist(제목 없음|장보기)"
+     },
+     {
+      "at": 6,
+      "title": "바로 쓸 수 있음",
+      "text": "커서가 제목 칸에 가 있습니다.",
+      "pic": "win memo(제목) cur@92,66"
+     }
+    ],
+    "time": {
+     "rows": [
+      {
+       "name": "지금 방식: 화면에서 번호를 만듦",
+       "lanes": [
+        [
+         "화면",
+         [
+          [
+           "user",
+           15,
+           "새 글"
+          ],
+          [
+           "free",
+           85,
+           "바로 쓰기"
+          ]
+         ]
+        ],
+        [
+         "뒤에서",
+         [
+          [
+           "none",
+           35,
+           ""
+          ],
+          [
+           "bg",
+           25,
+           "저장"
+          ],
+          [
+           "none",
+           40,
+           ""
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "name": "서버가 번호를 준다면 (가상)",
+       "lanes": [
+        [
+         "화면",
+         [
+          [
+           "user",
+           15,
+           "새 글"
+          ],
+          [
+           "stop",
+           30,
+           "번호를 기다림"
+          ],
+          [
+           "free",
+           55,
+           "쓰기"
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "note": "번호를 화면에서 만들기 때문에 서버를 기다리지 않습니다."
+    },
+    "like": {
+     "intro": "문구점에서 새 공책을 꺼내는 일과 비슷합니다.",
+     "cards": [
+      [
+       "book",
+       "줄 공책 = 글 메모",
+       "글을 길게 적습니다."
+      ],
+      [
+       "note",
+       "체크 공책 = 할 일 메모",
+       "한 줄에 하나씩 적고 표시합니다."
+      ],
+      [
+       "stamp",
+       "일련번호 도장 = id",
+       "꺼내는 순간 찍힙니다."
+      ]
+     ]
+    },
+    "fork": {
+     "rows": [
+      [
+       "어느 단추를 눌렀나?",
+       "새 할 일",
+       "줄마다 항목이 되는 메모가 열립니다."
+      ]
+     ],
+     "no": [
+      "새 글"
+     ],
+     "last": "글을 길게 적는 메모가 열립니다."
+    }
+   }
+  },
+  {
+   "id": "manage-activity",
+   "kind": "activity",
+   "src": "diagrams/manage-activity.puml",
+   "question": "단추마다 무엇이 다르고 무엇이 같나?",
+   "explain": "하는 일은 다르지만 마지막에는 모두 자동 저장에 알립니다.",
+   "refs": [
+    {
+     "at": "public/app.js:51-58",
+     "note": "새 메모"
+    },
+    {
+     "at": "public/app.js:61-70",
+     "note": "지우기"
+    },
+    {
+     "at": "public/app.js:73-80",
+     "note": "되돌리기"
+    }
+   ]
+  },
+  {
+   "id": "manage-state",
+   "kind": "state",
+   "src": "diagrams/manage-state.mmd",
+   "question": "연달아 지우면 되돌리기는 어떻게 되나?",
+   "explain": "자리가 하나라서 마지막에 지운 메모만 돌아옵니다.",
+   "refs": [
+    {
+     "at": "public/app.js:61-70",
+     "note": "지우기"
+    },
+    {
+     "at": "public/app.js:71",
+     "note": "자리 비우기"
+    }
+   ]
+  },
+  {
+   "id": "manage-timing",
+   "kind": "timing",
+   "src": "diagrams/manage-timing.json",
+   "question": "되돌리기 5초 안에 파일에서도 지워지나?",
+   "explain": "네. 저장은 0.6초 뒤에 시작하므로 5초가 끝나기 전에 파일에서 사라집니다. 되돌리면 다시 저장합니다.",
+   "refs": [
+    {
+     "at": "public/app.js:7",
+     "note": "5초"
+    },
+    {
+     "at": "public/autosave.js:2",
+     "note": "0.6초"
+    },
+    {
+     "at": "public/app.js:61-70",
+     "note": "지우기"
+    }
+   ]
+  }
+ ],
+ "uses": [
+  "remove-seq",
+  "kinds",
+  "file-data"
+ ],
+ "course": {
+  "title": "묻지 않고 지우는 용기",
+  "intro": "확인 창 대신 되돌리기를 주면 빠르고 덜 귀찮습니다. 대신 되돌릴 수 있는 때를 놓치면 끝입니다.",
+  "talk": [
+   [
+    "사용자",
+    "이 메모를 지워 줘."
+   ],
+   [
+    "화면",
+    "지웠어. 5초 동안은 들고 있을게."
+   ],
+   [
+    "자동 저장",
+    "나는 0.6초 뒤에 파일에서도 지울게."
+   ],
+   [
+    "사용자",
+    "앗, 되돌려 줘!"
+   ],
+   [
+    "화면",
+    "여기 있어. 저장도 다시 부탁할게."
+   ]
+  ],
+  "code": [
+   {
+    "ref": "public/app.js:62",
+    "say": "지우기 전에 메모를 맡겨 둡니다."
+   },
+   {
+    "ref": "public/app.js:67",
+    "say": "5초 뒤에 [[자리|방금 지운 메모를 담아 두는 변수 removed]]를 비웁니다."
+   },
+   {
+    "ref": "public/app.js:83-84",
+    "say": "두 단추가 같은 함수에 종류만 바꿔 넘깁니다."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "메모 A를 지우고 2초 뒤 메모 B를 지웠습니다. 되돌리기를 누르면?",
+    "options": [
+     "A와 B가 모두 돌아온다",
+     "B만 돌아온다",
+     "A만 돌아온다"
+    ],
+    "answer": 1,
+    "why": "자리가 하나라서 B를 맡길 때 A를 잊습니다."
+   }
+  ]
+ },
+ "skipped": {},
+ "review": []
+}

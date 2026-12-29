@@ -1,0 +1,8 @@
+flowchart LR
+  I["찾기 칸"]:::ui -->|"0.15초 뒤"| K["낱말로 나누기<br/><b>keys</b>"]:::work
+  K -->|"낱말이 있음"| T["모두 들어 있는<br/>메모만 남기기"]:::work --> P["제목에 있는 것<br/>먼저"]:::work --> L["목록 그리기<br/><b>drawList</b>"]:::ui
+  K -->|"비어 있음"| N["최근 순"]:::work --> L
+
+  classDef ui fill:#DCE9F9,stroke:#2F6DB5,color:#14202B
+  classDef work fill:#FBE9D3,stroke:#C77B2B,color:#14202B
+  classDef data fill:#DDF1E4,stroke:#2E8B57,color:#14202B

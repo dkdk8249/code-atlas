@@ -1,0 +1,10 @@
+flowchart LR
+  T["글자가 바뀜<br/><b>typed</b>"]:::ui --> M["메모에 넣기"]:::data --> C["예약하기<br/><b>changed</b>"]:::work
+  C -->|"0.6초"| R["보내기<br/><b>run</b>"]:::work
+  R -->|"성공"| OK["저장됨"]:::data
+  R -->|"실패, 두 번까지"| W["2초 기다림"]:::work --> R
+  R -->|"또 실패"| NO["저장하지 못함"]:::ui
+
+  classDef ui fill:#DCE9F9,stroke:#2F6DB5,color:#14202B
+  classDef work fill:#FBE9D3,stroke:#C77B2B,color:#14202B
+  classDef data fill:#DDF1E4,stroke:#2E8B57,color:#14202B

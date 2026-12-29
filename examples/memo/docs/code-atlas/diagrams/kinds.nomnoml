@@ -1,0 +1,14 @@
+#font: Malgun Gothic
+#fontSize: 13
+#direction: down
+#stroke: #14202B
+#lineWidth: 1.5
+#spacing: 40
+#padding: 9
+#.n: fill=#DDF1E4
+#.t: fill=#DCE9F9
+[<n>Note|모든 메모의 공통 부분|id · title · updated|text();touch();toJSON()]
+[<t>TextNote|글 메모|body|text();toJSON()]
+[<t>TodoNote|할 일 메모|items|text();toJSON()]
+[Note]<:-[TextNote]
+[Note]<:-[TodoNote]
