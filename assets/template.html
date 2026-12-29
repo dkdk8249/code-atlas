@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>__TITLE__</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1a1d);--ink:light-dark(#14262b,#e4edef);--mute:light-dark(#526469,#a0b3b8);--line:light-dark(#cbd6d9,#33474d);--soft:light-dark(#eef3f4,#18272b);--band:light-dark(#123c47,#0b2a33);--hot:light-dark(#c93410,#ff8a66);--hotbg:light-dark(#fdeae4,#40211a);--act:light-dark(#123c47,#2a6f80);--wire:light-dark(#8fa3a8,#5d757c);--mono:"IBM Plex Mono",Consolas,"D2Coding",monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.w{max-width:1240px;margin:0 auto;padding:0 24px}
+header{background:var(--band);color:#fff;padding:36px 0 0}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.25;margin:0 0 12px;text-wrap:balance}
+header p{margin:0;max-width:62ch;color:#d5e4e8}
+h2{font-size:26px;line-height:1.35;margin:0 0 8px}h3{line-height:1.4}
+section{padding:44px 0 0}.lead{max-width:68ch;margin:0 0 20px;color:var(--mute)}
+button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+.tabs{display:flex;flex-wrap:wrap;gap:0 4px;margin-top:26px}
+.tabs a{min-height:48px;padding:11px 18px;color:#d5e4e8;text-decoration:none;border-radius:4px 4px 0 0}
+.tabs a:hover{color:#fff}.tabs a[aria-current=page]{background:var(--bg);color:var(--ink);font-weight:600}
+.btn,.flows button,.nav button{min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);border-radius:4px}
+.flows{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.flows button[aria-pressed=true]{background:var(--act);border-color:var(--act);color:#fff;font-weight:500}
+.stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px;align-items:start}
+.map{position:relative;display:grid;gap:8px 0}
+.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.lane h3{font-size:14px;font-weight:500;color:var(--mute);margin:0 0 16px;width:fit-content}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;padding-bottom:26px}
+.n{position:relative;z-index:1;text-align:left;border:1px solid var(--line);background:var(--soft);border-radius:4px;padding:10px 12px;min-height:74px;line-height:1.35;transition:background .15s,border-color .15s}
+.n b{display:block;font-weight:500}.n span{font:13px/1.4 var(--mono);color:var(--mute)}
+.n.in{border-color:var(--hot)}.n.on{background:var(--hotbg);border-color:var(--hot);box-shadow:0 0 0 1px var(--hot)}
+.panel h3{font-size:21px;margin:4px 0 8px}.panel p{margin:0 0 12px}
+.path{color:var(--hot);font-weight:500}.count{color:var(--mute);font-size:15px}
+.ref{font:14px/1.5 var(--mono);color:var(--mute);margin:0 0 6px}
+pre{margin:0;background:var(--soft);padding:14px;overflow-x:auto;font:13px/1.65 var(--mono);border-radius:4px;white-space:pre;word-break:normal;overflow-wrap:normal;tab-size:4}
+.nav{display:flex;gap:8px;margin:0 0 18px}.nav button:disabled{opacity:.45;cursor:default}
+.nav .go{background:var(--act);border-color:var(--act);color:#fff}
+.role{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}.role ul{margin:6px 0 0;padding-left:20px;font:14px/1.7 var(--mono)}.role li span{font-family:"IBM Plex Sans KR","Malgun Gothic",sans-serif;color:var(--mute)}
+.more{margin-top:28px;padding:20px 22px;background:var(--soft);border-radius:4px}.more h3{margin:0 0 8px;font-size:18px}
+.links{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.links a{display:flex;gap:12px;align-items:baseline;min-height:44px;padding:9px 0;text-decoration:none;border-bottom:1px solid var(--line)}
+.links a:hover span{text-decoration:underline}.links small{flex:none;width:9.5em;color:var(--mute);font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}.cols h3{font-size:18px;margin:0 0 6px}.cols ul{margin:0;padding-left:20px}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px}.notes h3{font-size:18px;margin:0 0 6px}.notes p{margin:0 0 12px}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:500;color:var(--mute);font-size:15px}td,th{padding:10px 16px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}td:last-child{font:14px/1.7 var(--mono)}
+code{font:.9em var(--mono)}
+.draw{display:grid;grid-template-columns:270px minmax(0,1fr);gap:40px;align-items:start}
+.list h3{font-size:14px;font-weight:500;color:var(--mute);margin:18px 0 2px}.list>div:first-child h3{margin-top:0}
+.list a{display:block;padding:8px 12px;margin-left:-12px;text-decoration:none;line-height:1.45;border-radius:4px}
+.list a:hover{background:var(--soft)}.list a[aria-current=true]{background:var(--act);color:#fff}
+.fig{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:4px;cursor:grab;touch-action:pan-x pan-y pinch-zoom}
+.fig.drag{cursor:grabbing;user-select:none}.fig img{display:block;margin:auto;max-width:none}
+.zoom{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 24px;align-items:center}
+.d h3{font-size:18px;margin:26px 0 8px}.d p{max-width:72ch;margin:0 0 12px}
+.legend{margin:0;padding-left:20px;max-width:72ch}
+details{border-bottom:1px solid var(--line)}summary{padding:11px 0;cursor:pointer;min-height:44px}details pre{margin:0 0 16px}
+summary .ref{margin:0 0 0 8px}
+.item>summary{font-weight:500;display:flex;gap:14px;align-items:baseline;list-style:none}.item>summary::-webkit-details-marker{display:none}
+.item>summary::after{content:"+";margin-left:auto;color:var(--mute);font-size:20px;line-height:1}.item[open]>summary::after{content:"−"}
+.lv{flex:none;width:3em;font-weight:500;color:var(--mute)}.lv.h{color:var(--hot)}
+.item .in{padding:0 0 22px calc(3em + 14px)}.item dl{margin:0 0 14px;display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px 16px;max-width:86ch}.item dt{color:var(--mute)}.item dd{margin:0}
+.item details{border:0}
+.list details{border:0}.list summary{min-height:0;padding:7px 0;font-size:15px;color:var(--mute)}.list details[open]{padding-bottom:8px}.list a small{display:block;font-size:13px;opacity:.75}
+.kinds{list-style:none;margin:0 0 8px;padding:0}.kinds li{display:grid;grid-template-columns:7em minmax(0,1fr);gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}.kinds b{font-weight:500}.kinds .no{color:var(--mute)}.kinds a{display:block}
+#part .stage{grid-template-columns:minmax(0,1fr);gap:20px}#part .n{min-height:62px}#part .row{padding-bottom:24px}#part .panel{order:0}#part h2+p{max-width:72ch}.sep{margin-top:44px;padding-top:24px;border-top:1px solid var(--line)}
+.tags{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 12px}
+iframe{display:block;width:100%;height:calc(100vh - 60px);min-height:560px;border:0;background:#fff}
+#course{padding:0}iframe.lesson{min-height:0;height:400px;background:none}
+.story{margin:0 0 20px}.story h4{font-size:16px;margin:0 0 6px}.story section{padding:22px 0 0}.story img{display:block}.story p{max-width:72ch}
+.s-play{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px}.s-who{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:30px 18px;padding:26px 0 14px}
+.s-who svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}.s-who path{fill:none;stroke:var(--hot);stroke-width:2.5}.s-who path.back{stroke-dasharray:6 4}.s-who polygon{fill:var(--hot)}
+.s-card{text-align:center;border:1px solid var(--line);border-radius:6px;padding:10px 6px;background:var(--soft);line-height:1.35;font-size:15px}.s-card img{width:44px;height:44px;margin:0 auto 6px}.s-card b{display:block;font-weight:500}.s-card span{font:12px/1.4 var(--mono);color:var(--mute)}.s-card.on{border-color:var(--hot);background:var(--hotbg);box-shadow:0 0 0 1px var(--hot)}
+.s-dot{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--hot);z-index:2}
+.s-hint{margin:0 0 8px!important;color:var(--mute);font-size:15px}.s-btns{display:flex;flex-wrap:wrap;gap:8px;min-height:46px;margin-bottom:16px}.s-btns .go{background:var(--act);border-color:var(--act);color:#fff}
+.s-now{min-height:120px}.s-say{font-size:20px;font-weight:600;margin:2px 0 8px!important;line-height:1.5}
+.s-screen img{width:100%;height:auto;border:1px solid var(--line);border-radius:4px}.s-screen p{margin:6px 0 18px;font-size:15px;color:var(--mute)}.s-log{margin:0;padding:0;list-style:none;max-height:210px;overflow:auto;font-size:14px;line-height:1.5}.s-log li{padding:5px 0;border-bottom:1px solid var(--line)}.s-log b{font-weight:500;color:var(--mute)}.s-log .s-note{color:var(--hot)}
+.s-cuts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}.s-cuts img{width:100%;height:auto;border:1px solid var(--line);border-radius:4px;margin-bottom:8px}.s-cuts p{margin:0;font-size:15px;line-height:1.6}
+.s-lane{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;align-items:center;margin:6px 0}.s-lane>span{font-size:15px;line-height:1.35}.s-bar{display:flex;gap:2px}.s-bar b{display:flex;align-items:center;justify-content:center;min-height:48px;padding:3px 5px;font-weight:500;font-size:14px;line-height:1.25;text-align:center;border-radius:3px;color:#14202b}.s-time h4:not(:first-child){margin-top:24px}.s-time p{margin:16px 0 0}
+.s-bar .stop{background:#b3261e;color:#fff}.s-bar .run{background:#23764a;color:#fff}.s-bar .free{background:#ddf1e4}.s-bar .bg{background:#f7d9b0}.s-bar .user{background:#cfe0f5}.s-bar .none{background:none}
+.s-like{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:24px}.s-like img{width:72px;height:72px;margin-bottom:8px}.s-like p{margin:0}
+.s-fork{display:grid;grid-template-columns:minmax(0,1.1fr) 5.5em minmax(0,1.6fr);align-items:center;gap:0 8px}.s-fork .ask{grid-column:1;border:2px solid var(--ink);border-radius:6px;padding:10px 14px;font-weight:600}.s-fork .yes{text-align:center;font-size:15px}.s-fork .res{padding:10px 14px;border-radius:6px;background:var(--soft);line-height:1.55}.s-fork .no{grid-column:1;text-align:center;font-size:15px;padding:5px}.s-fork .last{grid-column:1/-1;border-color:var(--hot);background:var(--hotbg);font-weight:500}
+@media(max-width:900px){.s-play{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.s-who{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 12px}.s-cuts{grid-template-columns:minmax(0,1fr)}.s-lane{grid-template-columns:minmax(0,1fr);gap:2px}.s-bar b{font-size:13px;padding:3px 2px}.s-fork{grid-template-columns:minmax(0,1fr)}.s-fork .yes{text-align:left;padding:4px 0 2px}.s-fork .res{margin-bottom:4px}}
+footer{margin-top:56px;padding:22px 0 44px;background:var(--soft);color:var(--mute);font-size:15px}
+@media(max-width:900px){.stage,.cols,.notes,.links,.draw{grid-template-columns:minmax(0,1fr);gap:22px}.links{gap:0}.w{padding:0 16px}.panel{order:-1}.row{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.tabs a{padding:11px 12px}}
+@media(max-width:560px){summary .ref{display:block;margin:0}table,tbody,tr,td{display:block}thead{display:none}td{padding:0;border:0}tr{padding:10px 0;border-bottom:1px solid var(--line)}td:first-child{font-weight:500}.item .in{padding-left:0}.item dl{grid-template-columns:minmax(0,1fr);gap:0}.item dd{margin-bottom:10px}.links a{display:block}.links small{display:block}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="w"><h1 id="title"></h1><p id="intro"></p><nav class="tabs" id="tabs" aria-label="보기 고르기"></nav></div></header>
+<main>
+<div id="v-map">
+<section><div class="w"><h2 id="maptitle"></h2><p class="lead" id="sub"></p>
+<div id="big"></div>
+<div id="seq"></div>
+<div class="more" id="more"></div></div></section>
+<section id="s-stores"><div class="w"><h2>저장되는 것과 아닌 것</h2><div class="cols" id="stores"></div></div></section>
+<section id="s-notes"><div class="w"><h2>알고 보면 쉬워지는 배경</h2><div class="notes" id="notes"></div></div></section>
+<section id="s-fix"><div class="w"><h2>고치고 싶은 것과 열어 볼 파일</h2><table><thead><tr><th>고치고 싶은 것</th><th>먼저 열 파일</th></tr></thead><tbody id="fix"></tbody></table></div></section>
+</div>
+<div id="v-part" hidden><section><div class="w draw"><nav class="list" id="plist" aria-label="기능 고르기"></nav><article class="d" id="part"></article></div></section></div>
+<div id="v-draw" hidden><section><div class="w draw"><nav class="list" id="list" aria-label="그림 고르기"></nav><article class="d" id="d"></article></div></section></div>
+<div id="v-review" hidden><section><div class="w"><h2>리뷰</h2><p class="lead" id="scope"></p><div id="review"></div></div></section></div>
+<div id="v-course" hidden><section id="course"></section></div>
+</main>
+<footer><div class="w" id="foot"></div></footer>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+__STORY__
+{
+const A=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
+// 글은 모두 글자로만 넣는다. `백틱`만 코드로 바꾼다.
+const rich=s=>String(s).split(/`([^`]+)`/).map((x,i)=>i%2?el('code','',x):x);
+const el=(t,c,...x)=>{const e=document.createElement(t);if(c)e.className=c;x.forEach(v=>v!=null&&e.append(v));return e};
+const txt=(t,c,s)=>el(t,c,...rich(s));
+// 긴 이름은 단어 경계에서 줄이 바뀌게 한다
+const soft=s=>s.replace(/([a-z0-9])(?=[A-Z][a-z]|\.[a-z])|_(?=\w)/g,'$&\u200b');
+const link=(h,c,...x)=>{const a=el('a',c,...x);a.href='#'+h;return a};
+const ref=r=>typeof r==='string'?{at:r}:r;
+const K={flow:['흐름',['상자는 하는 일, 화살표는 다음으로 가는 방향입니다.','마름모는 갈림길입니다. 화살표에 적힌 글이 그 길로 가는 조건입니다.','점선은 가끔 가거나 성격이 다른 길입니다.']],
+sequence:['순서',['위에서 아래로 시간이 흐릅니다.','세로줄 하나가 참여자 하나입니다. 실선 화살표는 부탁, 점선 화살표는 대답입니다.','loop 상자는 되풀이, alt 상자는 경우에 따라 갈리는 부분입니다.']],
+activity:['복잡한 갈래',['검은 점에서 시작해 테두리 있는 점에서 끝납니다.','마름모에서 갈라진 길은 아래에서 다시 만납니다.','어느 길로 가도 거치는 상자가 이 처리의 핵심입니다.']],
+inherit:['상속 관계',['빈 삼각형이 가리키는 쪽이 부모입니다. 자식은 부모의 기능을 물려받습니다. 점선이면 정해진 함수를 직접 채우기로 약속한 관계(인터페이스)입니다.','부모를 고치면 아래 자식이 모두 영향을 받습니다.']],
+data:['자료 구조',['표 하나가 자료 묶음 하나이고, 줄마다 이름과 종류가 적혀 있습니다.','선은 한쪽이 다른 쪽을 갖고 있거나 가리킨다는 뜻입니다. 1은 하나, *는 여러 개입니다.']],
+state:['상태',['상자는 머무는 상태, 화살표는 상태를 바꾸는 사건입니다.','검은 점이 처음 상태입니다. 나가는 화살표가 없는 상태에서는 스스로 빠져나오지 못합니다.']],
+timing:['타이밍',['왼쪽에서 오른쪽으로 시간이 흐릅니다. 선이 올라간 동안 그 일이 진행 중입니다.','굽은 화살표는 앞의 일이 뒤의 일을 일으킨다는 뜻입니다.','가로 길이는 순서를 보이기 위한 것으로, 실제 시간 비율과 다를 수 있습니다.']]};
+const D=Object.fromEntries(A.diagrams.map(d=>[d.id,d])),F=A.flows,P=A.featureById||{},PG=(A.features||[]).filter(g=>g.items.length);
+$('title').textContent=A.title;$('maptitle').textContent=A.mapTitle||'버튼을 누르면 어디를 지나가나';$('intro').append(...rich(A.intro));
+const go=h=>{try{history.replaceState(null,'','#'+h)}catch(e){}};
+const V=[['map','전체 지도'],...(PG.length?[['part','기능별 상세']]:[]),['draw','그림으로 보기'],...(A.courseHtml?[['course','학습 코스']]:[]),['review','리뷰']];
+V.forEach(([k,n])=>$('tabs').append(link(k,'',n)));
+const codeBox=r=>{r=ref(r);const c=A.code[r.at];if(c==null)return el('p','ref',r.at);const d=el('details','',el('summary','',...(r.note?rich(r.note):[]),el('span','ref',r.at)));const p=el('pre','',c);p.tabIndex=0;d.append(p);return d};
+const ask=(t,q)=>{const b=el('button','btn',t);b.type='button';b.onclick=async()=>{const s='/code-atlas '+q;try{await navigator.clipboard.writeText(s);b.textContent='복사했습니다. Claude에 붙여 넣으세요'}catch(e){b.textContent=s}setTimeout(()=>b.textContent=t,4000)};return b};
+
+// 작동 지도. 전체와 기능별 상세가 같은 부품을 쓴다
+function mapView(lanes,flows,onFlow){
+ let fi=0,si=0,pick=null;const N={},B={};
+ const bar=el('div','flows'),map=el('div','map'),NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),prev=el('button','','이전'),next=el('button','go','다음'),step=el('div'),info=el('div','role');
+ prev.type=next.type='button';step.setAttribute('aria-live','polite');bar.setAttribute('role','group');bar.setAttribute('aria-label','흐름 고르기');bar.hidden=flows.length<2;
+ svg.setAttribute('aria-hidden','true');map.append(svg);
+ for(const l of lanes){const r=el('div','row');for(const n of l.nodes){N[n.id]=n;const b=el('button','n',el('b','',n.name),el('span','',soft(n.code)));b.type='button';b.onclick=()=>{pick=n.id;role()};B[n.id]=b;r.append(b)}map.append(el('div','lane',el('h3','',l.name),r))}
+ flows.forEach((f,i)=>{const b=el('button','',f.name);b.type='button';b.onclick=()=>{fi=i;si=0;pick=null;show();onFlow&&onFlow(f,true)};bar.append(b)});
+ function role(){const n=N[pick||flows[fi].steps[si].to],u=el('ul');(n.files||[]).forEach(x=>{x=ref(x);u.append(el('li','',x.at,x.note?el('span','',' ('+x.note+')'):null))});info.replaceChildren(el('b','',n.name+' ('+n.code+')'),txt('p','',n.desc),u)}
+ function route(a,b){const M=map.getBoundingClientRect(),q=e=>{const r=e.getBoundingClientRect();return{l:r.left-M.left,r:r.right-M.left,t:r.top-M.top,b:r.bottom-M.top,x:(r.left+r.right)/2-M.left}};
+  const A=q(a),Z=q(b),g=11;
+  if(a===b)return[[A.x-14,A.b],[A.x-14,A.b+g+3],[A.x+14,A.b+g+3],[A.x+14,A.b]];
+  if(Math.abs(A.t-Z.t)<4){const y=(A.t+A.b)/2,gap=A.x<Z.x?Z.l-A.r:A.l-Z.r;if(gap<40)return A.x<Z.x?[[A.r,y],[Z.l,y]]:[[A.l,y],[Z.r,y]];return[[A.x,A.b],[A.x,A.b+g],[Z.x,Z.b+g],[Z.x,Z.b]]}
+  const down=Z.t>A.t,y1=down?A.b+g:A.t-g,y2=down?Z.t-g:Z.b+g;
+  const s=[[A.x+8,down?A.b:A.t],[A.x+8,y1]],e=[[Z.x-8,y2],[Z.x-8,down?Z.t:Z.b]];
+  if(down?y2-y1<50:y1-y2<50)return[...s,[Z.x-8,y1],e[1]];
+  const c=A.x<Z.x||(A.x===Z.x&&Z.l>30)?Z.l-g:Z.r+g;return[...s,[c,y1],[c,y2],...e]}
+ function wires(){svg.replaceChildren();if(!map.offsetParent)return;const st=flows[fi].steps;const put=(s,on)=>{const p=route(B[s.from],B[s.to]),k=document.createElementNS(NS,'polyline');k.setAttribute('points',p.map(v=>v.join()).join(' '));k.setAttribute('style','fill:none;stroke:var('+(on?'--hot':'--wire')+');stroke-width:'+(on?2.5:1.5)+';stroke-linejoin:round');svg.append(k);
+  if(on){const[z,y]=[p[p.length-1],p[p.length-2]],t=Math.atan2(z[1]-y[1],z[0]-y[0]),h=document.createElementNS(NS,'polygon'),v=o=>(z[0]-9*Math.cos(t+o))+','+(z[1]-9*Math.sin(t+o));h.setAttribute('points',z.join()+' '+v(.45)+' '+v(-.45));h.setAttribute('style','fill:var(--hot)');svg.append(h)}};
+  st.forEach((s,i)=>i!==si&&put(s,false));put(st[si],true)}
+ function show(){const f=flows[fi],s=f.steps[si],used=new Set(f.steps.flatMap(x=>[x.from,x.to]));
+  [...bar.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===fi));
+  for(const k in B)B[k].className='n'+(k===s.from||k===s.to?' on':used.has(k)?' in':'');
+  const p=el('p','',el('span','path',s.from===s.to?N[s.from].name:N[s.from].name+' → '+N[s.to].name),el('span','count','  '+f.steps.length+'단계 중 '+(si+1)));p.style.margin='0';
+  const c=el('pre','',A.code[s.ref]);c.tabIndex=0;step.replaceChildren(p,el('h3','',s.title),txt('p','',s.desc),el('div','ref',s.ref),c);
+  prev.disabled=si===0;next.disabled=si===f.steps.length-1;role();wires()}
+ prev.onclick=()=>{si--;pick=null;show()};next.onclick=()=>{si++;pick=null;show()};
+ new ResizeObserver(wires).observe(map);
+ return{el:el('div','',bar,el('div','stage',map,el('div','panel',el('div','nav',prev,next),step,info))),pick:id=>{const i=flows.findIndex(f=>f.id===id);if(i>=0&&i!==fi){fi=i;si=0;pick=null}show();return flows[fi]}}}
+function overall(f){const ds=A.diagrams.filter(d=>d.story&&!d.feature&&(d.flows||[]).includes(f.id));$('seq').replaceChildren(...(ds.length?[seqs(ds,'"'+f.name+'" 순서대로 따라가기').el]:[]))}
+const big=mapView(A.lanes,F,(f,hit)=>{overall(f);$('sub').replaceChildren(...rich(f.sub));deeper(f);if(hit)go('map/'+f.id)});$('big').append(big.el);
+function deeper(f){const u=el('ul','links');const add=(h,k,t)=>u.append(el('li','',link(h,'',el('small','',k),el('span','',t))));
+ (f.features||[]).forEach(i=>add('part/'+i,'기능별 상세',P[i].name));
+ A.diagrams.filter(d=>(d.flows||[]).includes(f.id)).forEach(d=>add('draw/'+d.id,K[d.kind][0],d.question));
+ A.review.filter(v=>(v.flows||[]).includes(f.id)).forEach(v=>add('review/'+v.id,'리뷰 · '+v.level,v.title));
+ if(A.courseHtml&&f.course)add('course/'+f.course.id,'학습 코스',f.course.title);
+ const b=ask('이 흐름을 더 자세히 물어보기','깊이 보기 '+f.name);b.style.marginTop='16px';
+ $('more').replaceChildren(el('h3','','"'+f.name+'" 더 깊이 보기'),u,b)}
+const fill=(k,f)=>{const a=A[k]||[];$('s-'+k).hidden=!a.length;a.forEach(x=>$(k).append(f(x)))};
+fill('stores',x=>{const u=el('ul');x.items.forEach(i=>u.append(txt('li','',i)));return el('div','',el('h3','',x.title),u)});
+fill('notes',x=>el('div','',el('h3','',x.title),...[].concat(x.body).map(p=>txt('p','',p))));
+fill('fix',x=>el('tr','',txt('td','',x.what),el('td','',x.files.map(r=>ref(r).at).join(', '))));
+
+// 그림
+for(const k in K){const ds=A.diagrams.filter(d=>d.kind===k),g=el('details','',el('summary','',K[k][0]+(ds.length?' '+ds.length+'장':'')));
+ if(ds.length)ds.forEach(d=>{const a=link('draw/'+d.id,'',d.question,d.feature?el('small','',P[d.feature].name):el('small','','전체'));a.dataset.id=d.id;g.append(a)});
+ else g.append(txt('p','count',A.skipped[k]));$('list').append(g)}
+// 시퀀스는 다섯 가지 방식으로 함께 보여 준다
+const story=d=>STORY.view({d,el,rich,codeBox,pics:A.pics||{},figure:()=>figure(d,false,true)});
+// 시퀀스 묶음. 여러 개면 단추로 고른다
+function seqs(ds,title){const box=el('div'),bar=el('div','tags');const pick=d=>{[...bar.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===d.id));const s=story(d);box.replaceChildren(el('h3','',d.question),...[].concat(d.explain).map(x=>txt('p','',x)),s.el,el('h3','','근거 코드'),...d.refs.map(codeBox))};
+ ds.forEach(d=>{const b=el('button','btn',d.question);b.type='button';b.dataset.id=d.id;b.onclick=()=>pick(d);bar.append(b)});bar.className='flows';bar.hidden=ds.length<2;if(ds.length)pick(ds[0]);return{el:el('div','sep',el('h2','',title),bar,box),pick}}
+function draw(id,mode){const d=D[id]||A.diagrams[0];[...$('list').querySelectorAll('a')].forEach(a=>{const on=a.dataset.id===d.id;a.setAttribute('aria-current',on);if(on)a.closest('details').open=true});const fig=figure(d,true);if(d.story){const s=story(d);if(mode)s.show(mode);fig.splice(fig.findIndex(e=>e.classList.contains('fig')),2,s.el)}$('d').replaceChildren(...fig)}
+function figure(d,full,bare){const img=new Image(),fig=el('div','fig',img),pct=el('span','count');let z=1;fig.tabIndex=0;fig.setAttribute('role','group');fig.setAttribute('aria-label','그림. 확대한 뒤 끌어서 움직일 수 있습니다');
+ const top=()=>Math.min(640,innerHeight*.66);
+ const set=v=>{const cx=(fig.scrollLeft+fig.clientWidth/2)/z,cy=(fig.scrollTop+fig.clientHeight/2)/z;z=Math.min(4,Math.max(.1,v));img.style.width=img.naturalWidth*z+'px';fig.style.height=Math.min(top(),img.naturalHeight*z+(img.naturalWidth*z>fig.clientWidth?20:2))+'px';pct.textContent=Math.round(z*100)+'%';fig.scrollLeft=cx*z-fig.clientWidth/2;fig.scrollTop=cy*z-fig.clientHeight/2};
+ const fit=()=>set(Math.min(1.25,(fig.clientWidth-2)/img.naturalWidth,(top()-2)/img.naturalHeight));
+ // 전체를 줄이면 글자가 안 보이는 큰 그림은 너비에 맞추거나 읽을 수 있는 크기로 연다
+ const open=()=>{const lo=innerWidth>900?.55:.7;fit();if(z<.7){set(Math.max(lo,Math.min(1,(fig.clientWidth-20)/img.naturalWidth)));fig.scrollLeft=['flow','activity','inherit'].includes(d.kind)?(fig.scrollWidth-fig.clientWidth)/2:0;fig.scrollTop=0}};
+ const btn=(t,f)=>{const b=el('button','btn',t);b.type='button';b.onclick=f;return b};
+ let p=null;fig.onpointerdown=e=>{if(e.pointerType!=='mouse'||e.button)return;p=[e.clientX+fig.scrollLeft,e.clientY+fig.scrollTop];fig.setPointerCapture(e.pointerId);fig.classList.add('drag');e.preventDefault();fig.focus({preventScroll:true})};
+ fig.onpointermove=e=>{if(p){fig.scrollLeft=p[0]-e.clientX;fig.scrollTop=p[1]-e.clientY}};fig.onpointerup=fig.onpointercancel=()=>{p=null;fig.classList.remove('drag')};
+ fig.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();set(z*(e.deltaY<0?1.15:1/1.15))}},{passive:false});
+ const lg=el('ul','legend');[...K[d.kind][1],...(d.legend||[])].forEach(x=>lg.append(txt('li','',x)));
+ const src=el('details','',el('summary','','그림 원본 ('+d.tool+')'),el('pre','',d.source));
+ const out=[el('div','count',K[d.kind][0]+' · '+d.tool),el(full?'h2':'h3','',d.question),...[].concat(d.explain).map(x=>txt('p','',x)),fig,el('div','zoom',btn('작게',()=>set(z/1.25)),btn('크게',()=>set(z*1.25)),btn('전체 보기',fit),pct),el('h3','','읽는 법'),lg];
+ const rv=A.review.filter(v=>(v.diagrams||[]).includes(d.id));
+ if(full&&rv.length){out.push(el('h3','','이 그림에서 살펴볼 문제'));rv.forEach(v=>out.push(item(v)))}
+ out.push(el('h3','','근거 코드'),...d.refs.map(codeBox),src);
+ const fl=F.filter(f=>(d.flows||[]).includes(f.id));
+ if(full&&d.feature)out.push(el('h3','','기능별 상세에서 보기'),el('div','tags',link('part/'+d.feature,'',P[d.feature].name)));
+ if(full&&fl.length)out.push(el('h3','','작동 지도에서 보기'),el('div','tags',...fl.map(f=>link('map/'+f.id,'',f.name))));
+ if(full){const q=ask('이 그림을 더 자세히 물어보기','깊이 보기 '+d.question);q.style.marginTop='14px';out.push(q)}
+ img.onload=()=>fig.isConnected&&open();img.alt=d.question;img.draggable=false;img.src=d.svg;return bare?out.slice(out.indexOf(fig),out.indexOf(fig)+2):out}
+
+// 기능별 상세
+PG.forEach(g=>{const s=el('div','',el('h3','',g.group));g.items.forEach(i=>{const a=link('part/'+i,'',P[i].name);a.dataset.id=i;s.append(a)});$('plist').append(s)});
+if(PG.length){const a=link('part','','모든 명령과 설명된 곳');a.dataset.id='';$('plist').append(el('div','',el('h3','','찾아보기'),a))}
+function part(id){const x=P[id],out=[];[...$('plist').querySelectorAll('a')].forEach(a=>a.setAttribute('aria-current',a.dataset.id===(x?id:'')));
+ if(!x){const tb=el('tbody');(A.inventory||[]).forEach(i=>{const td=el('td','',...(i.feature?[link('part/'+i.feature,'',P[i.feature].name)]:rich(i.why)));td.style.font='inherit';tb.append(el('tr','',el('td','',i.name),el('td','',el('code','',i.code||'')),td))});
+  $('part').replaceChildren(el('h2','','모든 명령과 설명된 곳'),el('p','','프로그램에서 쓸 수 있는 명령을 빠짐없이 적고, 각각이 어느 기능에서 설명되는지 이었습니다.'),el('table','',el('thead','',el('tr','',el('th','','명령'),el('th','','코드 이름'),el('th','','설명된 곳'))),tb));return}
+ const sq=A.diagrams.filter(d=>d.story&&(d.feature===id||(x.uses||[]).includes(d.id))),sv=seqs(sq,'순서대로 따라가기');
+ const m=mapView(x.lanes,x.flows,f=>{const d=sq.find(d=>d.feature===id&&d.flow===f.id);if(d)sv.pick(d)}),sub=txt('p','count',x.where);
+ out.push(sub,el('h2','',x.name),...[].concat(x.summary).map(s=>txt('p','',s)),m.el);
+ if(sq.length)out.push(sv.el);
+ const ds=A.diagrams.filter(d=>d.feature===id||(x.uses||[]).includes(d.id)),box=el('div'),ul=el('ul','kinds'),btn={};
+ const pickD=d=>{if(d.story){sv.pick(d);sv.el.scrollIntoView({block:'start'});return}for(const k in btn)btn[k].setAttribute('aria-current',k===d.id);box.replaceChildren(...figure(d))};
+ for(const k in K){const mine=ds.filter(d=>d.kind===k);const c=el('div');mine.forEach(d=>{const a=link('part/'+id+'/'+d.id,'',d.question);btn[d.id]=a;a.onclick=e=>{e.preventDefault();pickD(d);go('part/'+id+'/'+d.id);if(!d.story)box.scrollIntoView({block:'start'})};c.append(a)});
+  if(!mine.length){c.className='no';c.append(...rich(x.skipped[k]))}ul.append(el('li','',el('b','',K[k][0]),c))}
+ out.push(el('div','sep',el('h2','','그림으로 자세히'),ul,box));
+ // 기능마다 짧은 코스. 안쪽 문서의 높이에 맞춰 스크롤이 두 겹이 되지 않게 한다
+ const les=el('div','sep',el('h2','','이 기능의 학습 코스'));
+ if(x.course){const f=el('iframe','lesson');f.title=x.name+' 학습 코스';f.onload=()=>{const d=f.contentDocument,fit=()=>{const m=d.getElementById('main');if(m)f.style.height=Math.ceil(m.getBoundingClientRect().height)+8+'px'};new ResizeObserver(fit).observe(d.getElementById('main'));fit();f.dataset.ready=1};f.srcdoc=A.lessonShell.replace('__LESSON__',()=>x.course);les.append(f)}
+ else les.append(txt('p','',x.skipped.course));
+ {const c=el('div');if(x.course){const a=link('part/'+id+'/course','','대화, 코드 풀이, 퀴즈로 배우기');a.onclick=e=>{e.preventDefault();go('part/'+id+'/course');les.scrollIntoView({block:'start'})};c.append(a)}else{c.className='no';c.append(...rich(x.skipped.course))}ul.append(el('li','',el('b','','학습 코스'),c))}
+ out.push(les);
+ const rv=A.review.filter(v=>v.feature===id||(v.features||[]).includes(id));
+ out.push(el('div','sep',el('h2','','이 기능의 리뷰'),...(rv.length?rv.map(v=>item(v)):[el('p','','읽은 범위에서 적어 둘 만한 문제를 찾지 못했습니다.')])));
+ const q=ask('이 기능을 더 자세히 물어보기','깊이 보기 '+x.name);q.style.marginTop='20px';out.push(q);
+ $('part').replaceChildren(...out);m.pick();part.pick=i=>{const d=ds.find(d=>d.id===i)||ds.find(d=>d.feature===id&&!d.story)||ds.find(d=>!d.story);const s=d?.story&&d;const first=s?ds.find(d=>d.feature===id&&!d.story)||ds.find(d=>!d.story):d;if(first)pickD(first);if(s)pickD(s);if(i==='course')les.scrollIntoView();else if(!s&&i&&i===d?.id)box.scrollIntoView()};}
+
+// 리뷰
+function item(v,open){const dl=el('dl');const put=(k,x)=>x&&dl.append(el('dt','',k),el('dd','',...[].concat(x).flatMap((s,i)=>i?[el('br'),...rich(s)]:rich(s))));
+ put('무슨 일이',v.what);put('왜',v.why);put('확인 방법',v.verify);put('고치는 방향',v.fix);put('확인 정도',v.checked);
+ const t=el('div','tags',...(v.diagrams||[]).filter(i=>D[i]).map(i=>link('draw/'+i,'','그림: '+D[i].question)),...[v.feature,...(v.features||[])].filter(Boolean).map(i=>link('part/'+i,'','기능: '+P[i].name)),...F.filter(f=>(v.flows||[]).includes(f.id)).map(f=>link('map/'+f.id,'','지도: '+f.name)));
+ const e=el('details','item',el('summary','',el('span','lv'+(v.level==='높음'?' h':''),v.level),txt('span','',v.title)),el('div','in',dl,...v.refs.map(codeBox),t,ask('이 문제를 더 자세히 물어보기','리뷰 '+v.title)));e.open=!!open;return e}
+$('scope').append(...rich(A.reviewScope));
+const ORDER=['높음','보통','낮음','참고'];
+const RV=[...A.review].sort((a,b)=>ORDER.indexOf(a.level)-ORDER.indexOf(b.level));
+if(!RV.length)$('review').append(el('p','','읽은 범위에서 적어 둘 만한 문제를 찾지 못했습니다.'));
+const RI={};RV.forEach(v=>$('review').append(RI[v.id]=item(v)));
+
+// 학습 코스
+let cf;function course(id){if(!cf){cf=el('iframe');cf.title='학습 코스';cf.onload=()=>{cf.ready=true;jump()};cf.srcdoc=A.courseHtml;$('course').append(cf)}cf.want=id;if(cf.ready)jump()}
+function jump(){try{cf.want&&cf.contentDocument.getElementById(cf.want)?.scrollIntoView()}catch(e){}}
+
+function open(){let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}let[v,...r]=h.split('/');const id=r.join('/');if(!V.some(x=>x[0]===v))v='map';
+ V.forEach(([k],i)=>{$('v-'+k).hidden=k!==v;const a=$('tabs').children[i];k===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ document.querySelector('footer').hidden=v==='course';
+ if(v==='map'){const f=big.pick(id);$('sub').replaceChildren(...rich(f.sub));deeper(f);overall(f)}
+ if(v==='part')part(r[0]);if(v==='draw')draw(r[0],r[1]);if(v==='course')course(id);
+ if(v==='review'&&RI[id]){RI[id].open=true;RI[id].scrollIntoView({block:'center'})}else if(id||h)$('tabs').scrollIntoView({block:v==='course'?'end':'nearest'});
+ if(v==='course')$('course').scrollIntoView();
+ if(v==='draw'&&id&&innerWidth<=900)$('d').scrollIntoView();
+ if(v==='part'&&P[r[0]]){if(innerWidth<=900)$('part').scrollIntoView();part.pick(r[1])}}
+addEventListener('hashchange',open);open();
+const g=A.git;$('foot').textContent=A.date+(g?', 커밋 '+g.hash+(g.dirty?'에 커밋하지 않은 수정이 더해진':'의'):'의')+' 소스를 읽고 만들었습니다. 코드 조각은 원본 파일에서 그대로 가져왔습니다. 소스 코드가 들어 있으니 공유 범위에 주의하세요.';
+}
+</script></body></html>

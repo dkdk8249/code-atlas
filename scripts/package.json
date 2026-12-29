@@ -1,0 +1,16 @@
+{
+  "name": "code-atlas-tools",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "code-atlas 스킬의 다이어그램 렌더링 도구. 모두 이 PC 안에서 실행된다.",
+  "dependencies": {
+    "@plantuml/core": "1.2026.10",
+    "@softwaretechnik/dbml-renderer": "1.0.31",
+    "mermaid": "13.0.0",
+    "nomnoml": "1.7.0",
+    "onml": "2.5.0",
+    "playwright-core": "1.66.1",
+    "wavedrom": "3.11.1"
+  }
+}
