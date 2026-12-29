@@ -31,6 +31,8 @@ const sha = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16
 const slash = p => p.replace(/\\/g, '/');
 
 // UTF-8이 아니면 CP949로 읽는다. 한국어 레거시 소스에 두 인코딩이 섞여 있는 경우가 많다.
+// 그림 원본. git이 Windows에서 줄바꿈을 CRLF로 바꾸면 nomnoml이 읽지 못하므로 LF로 맞춘다
+const readSource = file => readText(file).replace(/\r\n/g, '\n');
 export function readText(file) {
   const b = fs.readFileSync(file);
   if (b[0] === 0xff && b[1] === 0xfe) return b.toString('utf16le').slice(1);
@@ -181,7 +183,7 @@ function validate(ctx) {
     else {
       if (path.extname(src) !== k.ext) err.push(`${w}: ${d.kind}의 확장자는 ${k.ext}입니다`);
       if (!k.starts.test(readText(src))) err.push(`${w}: 내용이 ${k.tool} 형식이 아닙니다`);
-      else if (d.kind === 'sequence') for (const e of STORY.check(d, readText(src), a.pics || {})) err.push(`${w}: ${e}`);
+      else if (d.kind === 'sequence') for (const e of STORY.check(d, readSource(src), a.pics || {})) err.push(`${w}: ${e}`);
     }
   }
   // 흐름마다 시퀀스가 하나씩 있어야 한다. 전체는 flows로, 기능은 flow로 잇는다
@@ -361,7 +363,7 @@ async function renderAll(ctx, force) {
   const open = async () => (web ??= await browserRenderer());
   try {
     for (const d of ctx.atlas.diagrams) {
-      const src = readText(path.join(ctx.dir, d.src)), key = sha(d.kind + '\n' + src), file = path.join(out, d.id + '.svg');
+      const src = readSource(path.join(ctx.dir, d.src)), key = sha(d.kind + '\n' + src), file = path.join(out, d.id + '.svg');
       if (!force && stamp[d.id] === key && fs.existsSync(file)) { svgs[d.id] = readText(file); continue; }
       try {
         svgs[d.id] = sized(cleanSvg(await renderOne(d.kind, src, open)), d.kind);
@@ -410,7 +412,7 @@ async function build(ctx, flags) {
 
   const a = structuredClone(ctx.atlas), code = {};
   for (const at of new Set(allRefs(a))) { const c = readRef(ctx, at).code; if (c != null) code[at] = c; }
-  for (const d of a.diagrams) { d.tool = KINDS[d.kind].tool; d.source = readText(path.join(ctx.dir, d.src)); d.svg = 'data:image/svg+xml;base64,' + Buffer.from(svgs[d.id]).toString('base64'); }
+  for (const d of a.diagrams) { d.tool = KINDS[d.kind].tool; d.source = readSource(path.join(ctx.dir, d.src)); d.svg = 'data:image/svg+xml;base64,' + Buffer.from(svgs[d.id]).toString('base64'); }
   for (const x of Object.values(a.featureById)) { delete x.diagrams; delete x.review; }
   a.code = code; a.git = commit(ctx.root); a.date = new Date().toLocaleDateString('sv-SE');
   a.courseHtml = a.course ? inlineCourse(path.join(ctx.dir, a.course)) : null;
