@@ -1,128 +1,132 @@
 # code-atlas
 
-낯선 코드베이스를 사람이 이해하고 검토할 수 있게 **작동 지도** HTML 한 파일로 만들어 주는 Claude Code 스킬입니다.
+**English** · [한국어](README.ko.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-![전체 지도에서 흐름을 한 단계씩 따라가는 모습](docs/images/map.gif)
+A Claude Code skill that turns an unfamiliar codebase into a **working map**: a single HTML file that helps people understand and review the code.
 
-그림은 모두 PC 안에서 그립니다. 코드를 외부 렌더링 서비스로 보내지 않고, 결과도 인터넷 없이 열립니다.
+![Following a flow step by step on the whole map](docs/images/map.gif)
 
-## 설치
+All diagrams are drawn on your own computer. Your code is not sent to any external rendering service, and the result opens without an internet connection.
 
-필요한 것: Git, Node.js, Chrome 또는 Edge
+> The maps this skill makes, including the screenshots below, are currently in Korean.
 
-```powershell
-git clone https://github.com/dkdk8249/code-atlas "$HOME\.claude\skills\code-atlas"
+## Install
+
+You need Git, Node.js, and Chrome or Edge.
+
+```sh
+git clone https://github.com/dkdk8249/code-atlas "$HOME/.claude/skills/code-atlas"
 ```
 
-```powershell
-node "$HOME\.claude\skills\code-atlas\scripts\atlas.mjs" setup
+```sh
+node "$HOME/.claude/skills/code-atlas/scripts/atlas.mjs" setup
 ```
 
-`setup`은 그림 도구와, 학습 코스에 쓰는 [codebase-to-course](https://github.com/zarazhangrui/codebase-to-course) 스킬을 함께 설치합니다. 이미 있는 것은 덮어쓰지 않습니다. codebase-to-course는 다른 사람이 만든 스킬이고 라이선스 표시가 없어서, 이 저장소에 복사하지 않고 설치할 때 원래 저장소에서 확인된 버전을 받습니다.
+`setup` installs the diagram tools and the [codebase-to-course](https://github.com/zarazhangrui/codebase-to-course) skill, which the learning course uses. It never overwrites anything you already have. codebase-to-course is someone else's work and shows no license, so it is not copied into this repository. `setup` downloads a checked version from its original repository instead.
 
-## 쓰기
+## Use
 
-프로젝트를 연 Claude Code에서 이렇게 말합니다.
+Open your project in Claude Code and type one of these:
 
-- `/code-atlas` 전체 만들기, 이미 있으면 갱신
-- `/code-atlas 깊이 보기 <흐름·그림·파일>`
-- `/code-atlas 리뷰 <대상>`
-- `/code-atlas 변경 [커밋 범위]` 커밋에서 추가·수정·삭제된 곳을 강조색으로 보기. 범위가 없으면 마지막 커밋
+- `/code-atlas`: make the whole map, or update it if there is one
+- `/code-atlas deep dive <flow, diagram, or file>`: look at one part in more detail
+- `/code-atlas review <target>`: find problems in one part, with the code that shows them
+- `/code-atlas changes [commit range]`: highlight what a commit added, modified, and deleted. Without a range, it shows the last commit
 
-결과는 `<프로젝트>/docs/code-atlas/index.html`입니다. **프로젝트의 소스 코드가 들어 있으니** 공유할 때 주의하세요.
+The result is `<project>/docs/code-atlas/index.html`. **It contains your project's source code**, so be careful about who you share it with.
 
-## 이렇게 나옵니다
+## What you get
 
-아래 화면은 모두 작은 메모장 예제([examples/memo](examples/memo))로 만든 실제 결과입니다. 저장 단추가 없고, 쓰기를 멈추면 0.6초 뒤에 스스로 저장하는 프로그램입니다.
+Every screen below is real output, made from a small notepad example ([examples/memo](examples/memo/README.md)). The notepad has no save button. It saves by itself 0.6 seconds after you stop typing.
 
-### 전체 지도
+### Whole map
 
-맨 위의 움직이는 그림입니다. 흐름을 고르고 "다음"을 누르면 코드가 어디를 지나가는지 따라가고, 단계마다 실제 코드가 나옵니다.
+This is the animation at the top. Pick a flow and press "다음" (Next) to follow where the code goes. Each step shows the actual code.
 
-### 기능별 상세
+### Feature details
 
-기능마다 자기 지도, 시퀀스, 일곱 가지 그림, 학습 코스, 리뷰가 한 화면에 모입니다.
+Each feature has its own map, sequences, seven kinds of diagram, learning course, and review on one screen.
 
-![기능 하나의 지도, 시퀀스, 그림 목록, 학습 코스를 차례로 보는 모습](docs/images/feature.gif)
+![The map, sequence, diagram list, and learning course of one feature](docs/images/feature.gif)
 
-### 일곱 가지 그림
+### Seven kinds of diagram
 
-그림마다 질문 하나에 답합니다.
+Each kind of diagram answers one question.
 
-**흐름** (Mermaid): 무엇이 어디를 거쳐 가나
+**Flow** (Mermaid): where does it go, and through what?
 
-![흐름도](docs/images/diagram-flow.png)
+![Flowchart](docs/images/diagram-flow.png)
 
-**순서** (PlantUML 시퀀스): 누가 차례로 일하나
+**Order** (PlantUML sequence): who does what, in what order?
 
-![시퀀스 그림](docs/images/diagram-sequence.png)
+![Sequence diagram](docs/images/diagram-sequence.png)
 
-**복잡한 갈래** (PlantUML 액티비티): 어디서 갈라지고 어떻게 끝나나
+**Complex branches** (PlantUML activity): where does it split, and how does each path end?
 
-![액티비티 그림](docs/images/diagram-activity.png)
+![Activity diagram](docs/images/diagram-activity.png)
 
-**상속 관계** (nomnoml): 무엇을 물려받고 무엇을 더하나
+**Inheritance** (nomnoml): what is inherited, and what is added?
 
-![상속 그림](docs/images/diagram-inherit.png)
+![Inheritance diagram](docs/images/diagram-inherit.png)
 
-**자료 구조** (DBML): 파일이나 표에 무엇이 들어 있나
+**Data structure** (DBML): what is inside a file or table?
 
-![자료 구조 그림](docs/images/diagram-data.png)
+![Data structure diagram](docs/images/diagram-data.png)
 
-**상태** (Mermaid 상태도): 언제 무엇으로 바뀌나
+**State** (Mermaid state diagram): what changes the state, and when?
 
-![상태도](docs/images/diagram-state.png)
+![State diagram](docs/images/diagram-state.png)
 
-**타이밍** (WaveDrom): 때가 어떻게 겹치나
+**Timing** (WaveDrom): what overlaps in time?
 
-![타이밍 그림](docs/images/diagram-timing.png)
+![Timing diagram](docs/images/diagram-timing.png)
 
-### 시퀀스를 보는 다른 방법
+### Other ways to see a sequence
 
-시퀀스 그림이 낯선 사람을 위해 같은 순서를 다섯 가지로 더 보여 줍니다.
+Sequence diagrams can be hard to read at first, so the same order is shown in five more ways.
 
-**직접 움직이기**: 단추를 누르면 한 단계씩 진행되고, 갈라지는 곳에서는 경우를 고릅니다.
+**Play it yourself**: press a button to move one step at a time, and choose a case where the path splits.
 
-![시퀀스를 한 단계씩 움직이는 모습](docs/images/sequence-play.gif)
+![Moving through a sequence one step at a time](docs/images/sequence-play.gif)
 
-**그림으로 보기**: 그때마다 사용자가 보는 화면입니다.
+**Pictures**: what the user sees at each moment.
 
-![컷 그림 다섯 장](docs/images/sequence-cuts.png)
+![Five picture panels](docs/images/sequence-cuts.png)
 
-**시간 비교**: 다른 방식과 견주어 무엇을 기다리는지 봅니다. 코드에 없는 방식에는 "(가상)"이 붙습니다.
+**Time comparison**: what has to wait, compared with another approach. An approach that is not in the code is marked "(가상)", meaning hypothetical.
 
-![두 방식의 시간 막대](docs/images/sequence-time.png)
+![Time bars for two approaches](docs/images/sequence-time.png)
 
-**비유**: 일상의 일에 빗댑니다.
+**Analogy**: the same thing in everyday terms.
 
-![비유 카드](docs/images/sequence-like.png)
+![Analogy cards](docs/images/sequence-like.png)
 
-**갈림길**: 결과가 언제 달라지는지 봅니다.
+**Fork in the road**: when the result turns out differently.
 
-![질문을 따라 내려가는 갈림길](docs/images/sequence-fork.png)
+![Questions leading down to each result](docs/images/sequence-fork.png)
 
-### 학습 코스
+### Learning course
 
-부품끼리 나누는 대화, 코드 풀이, 퀴즈로 배웁니다. 화면은 codebase-to-course의 것을 씁니다.
+Learn through a conversation between the parts, code explained in plain words, and a quiz. The screens come from codebase-to-course.
 
-![대화를 넘기고 퀴즈를 푸는 모습](docs/images/course.gif)
+![Going through the conversation and answering the quiz](docs/images/course.gif)
 
-### 리뷰
+### Review
 
-문제마다 무슨 일이 생기는지, 왜 그런지, 확인하는 방법, 고치는 방향, 근거 코드가 붙습니다.
+Each problem comes with what happens, why, how to check it, which way to fix it, and the code behind it.
 
-![펼친 리뷰 항목](docs/images/review.png)
+![An open review item](docs/images/review.png)
 
-### 커밋 변경분
+### Commit changes
 
-커밋이 무엇을 바꿨는지 강조색으로 보여 줍니다. 초록은 추가, 파랑은 수정, 빨강은 삭제입니다. 수정된 줄은 옛 줄과 나란히 나오고 달라진 글자가 더 진합니다. 설명에서 빠진 변경이 있으면 완성되지 않습니다.
+Colors show what a commit changed: green for added, blue for modified, red for deleted. A modified line appears below its old version, with the changed characters in a darker shade. The map is not finished until every change is either explained or listed with a reason for leaving it out.
 
-![변경 전과 후, 추가된 줄이 초록으로 표시된 코드](docs/images/change.png)
+![Before and after a change, with added lines in green](docs/images/change.png)
 
-같은 색이 지도, 단계별 코드, 그림에도 나옵니다. "강조 끄기"를 누르면 평소 화면이 됩니다.
+The same colors appear on the map, in the code for each step, and in the diagrams. Press "강조 끄기" (Turn off highlights) to go back to the normal view.
 
-![바뀐 부품과 화살표에 색이 칠해진 지도](docs/images/change-map.png)
+![A map with the changed part and arrow in color](docs/images/change-map.png)
 
-![새로 생긴 갈래가 초록, 바뀐 갈래가 파랑으로 표시된 그림](docs/images/change-diagram.png)
+![A diagram with a new branch in green and a modified branch in blue](docs/images/change-diagram.png)
 
-이 화면은 메모장 예제의 사본에 시험 삼아 고친 커밋을 하나 만들어 찍었습니다.
+These screens come from a copy of the notepad example with one trial commit.

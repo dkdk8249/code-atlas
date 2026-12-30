@@ -19,7 +19,7 @@ const id = (root, x) => {
 // 범위 읽기: 없으면 마지막 커밋, `A..B`, `A...B`(갈라진 곳부터), 커밋 하나, `작업중`(커밋하지 않은 수정)
 export function range(root, s) {
   try { git(root, 'rev-parse', '--git-dir'); } catch { throw new Error('git 저장소가 아니라서 변경분을 읽을 수 없습니다: ' + root); }
-  if (s === '작업중') return { base: id(root, 'HEAD'), head: '' };
+  if (s === '작업중' || s === 'working') return { base: id(root, 'HEAD'), head: '' };
   const m = /^(.*?)(\.{2,3})(.*)$/.exec(s || '');
   if (m) {
     const a = id(root, m[1] || 'HEAD'), b = id(root, m[3] || 'HEAD');

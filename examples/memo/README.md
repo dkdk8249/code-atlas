@@ -1,19 +1,21 @@
-# 메모장 예제
+# Notepad example
 
-code-atlas의 결과를 보여 주려고 만든 작은 프로그램입니다. 설치할 것 없이 Node.js로 돌아갑니다.
+**English** · [한국어](README.ko.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-![메모장 화면](../../docs/images/example-app.png)
+A small program made to show what code-atlas produces. It runs on Node.js with nothing else to install.
 
-프로그램 실행(http://localhost:4170):
+![The notepad](../../docs/images/example-app.png)
 
-```
+Run the program (http://localhost:4170):
+
+```sh
 node server.js
 ```
 
-작동 지도 만들기. 끝나면 `docs/code-atlas/index.html`을 엽니다. 먼저 code-atlas의 `setup`을 마쳐야 합니다.
+Make the working map, then open `docs/code-atlas/index.html`. Run the code-atlas `setup` first.
 
-```
+```sh
 node build-map.mjs
 ```
 
-이 프로그램에는 저장이 겹치는 문제처럼 고치지 않은 것이 있습니다. 리뷰 화면이 어떻게 나오는지 보여 주기 위해 남겨 두었습니다.
+Some problems, such as overlapping saves, are left unfixed on purpose to show what the review screen looks like. The program and its map are in Korean.
