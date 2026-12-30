@@ -255,7 +255,7 @@ function part(id){const x=P[id],out=[];[...$('plist').querySelectorAll('a')].for
  out.push(el('div','sep',el('h2','','그림으로 자세히'),ul,box));
  // 기능마다 짧은 코스. 안쪽 문서의 높이에 맞춰 스크롤이 두 겹이 되지 않게 한다
  const les=el('div','sep',el('h2','','이 기능의 학습 코스'));
- if(x.course){const f=el('iframe','lesson');f.title=x.name+' 학습 코스';f.onload=()=>{const d=f.contentDocument,fit=()=>{const m=d.getElementById('main');if(m)f.style.height=Math.ceil(m.getBoundingClientRect().height)+8+'px'};new ResizeObserver(fit).observe(d.getElementById('main'));fit();f.dataset.ready=1};f.srcdoc=A.lessonShell.replace('__LESSON__',()=>x.course);les.append(f)}
+ if(x.course){const f=el('iframe','lesson');f.title=x.name+' 학습 코스';f.onload=()=>{const d=f.contentDocument,fit=()=>{const m=d.getElementById('main');if(m)f.style.height=Math.ceil(m.getBoundingClientRect().height)+8+'px'};/* 안쪽 문서의 것을 쓴다. 바깥 것으로 지켜보면 기능을 바꿔 iframe이 사라진 뒤에도 매 순간 오류를 낸다 */new f.contentWindow.ResizeObserver(()=>f.contentWindow?.requestAnimationFrame(fit)).observe(d.getElementById('main'));fit();f.dataset.ready=1};f.srcdoc=A.lessonShell.replace('__LESSON__',()=>x.course);les.append(f)}
  else les.append(txt('p','',x.skipped.course));
  {const c=el('div');if(x.course){const a=link('part/'+id+'/course','','대화, 코드 풀이, 퀴즈로 배우기');a.onclick=e=>{e.preventDefault();go('part/'+id+'/course');les.scrollIntoView({block:'start'})};c.append(a)}else{c.className='no';c.append(...rich(x.skipped.course))}ul.append(el('li','',el('b','','학습 코스'),c))}
  out.push(les);

@@ -626,6 +626,8 @@ async function shot(ctx, only) {
     // 화면마다 새로 여는 대신 탭을 계속 쓰며 주소만 바꾼다. 실제로 쓰는 방식과도 같다.
     const screens = ([name, width, height]) => run([...views], 3, async jobs => {
       const p = watch(await b.newPage({ viewport: { width, height } }), name);
+      // ResizeObserver 오류는 pageerror로 오지 않아 화면 안에서 직접 모은다
+      await p.addInitScript(() => { const t = window.top; t.atlasErrors ??= []; addEventListener('error', e => { if (e.message) t.atlasErrors.push(e.message); }); });
       for (let v; (v = jobs.shift());) {
         p.at = v;
         await p.goto(url + '#' + v);
@@ -633,6 +635,7 @@ async function shot(ctx, only) {
         await p.waitForFunction(() => [...document.images].filter(i => i.offsetParent).every(i => i.complete) && [...document.querySelectorAll('iframe.lesson')].every(f => f.dataset.ready));
         await p.waitForTimeout(v === 'course' ? 1200 : 120);
         const r = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, broken: [...document.images].filter(i => i.offsetParent && !i.naturalWidth).length }));
+        for (const m of new Set(await p.evaluate(() => (window.atlasErrors || []).splice(0)))) bad.push(`${name} ${v}: 화면 오류 ${m}`);
         if (r.over > 0) bad.push(`${name} ${v}: 가로로 ${r.over}px 넘칩니다`);
         if (r.broken) bad.push(`${name} ${v}: 깨진 그림 ${r.broken}개`);
         await p.screenshot({ path: path.join(out, `${name}-${v.replaceAll('/', '-')}.png`), fullPage: v !== 'course' });
