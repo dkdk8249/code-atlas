@@ -106,7 +106,7 @@ const guess=w=>w.type==='actor'?'person':w.type==='database'?'disk':w.type==='qu
 // ── 화면
 const MODES=[['play','직접 움직이기'],['cuts','그림으로 보기'],['time','시간 비교'],['like','비유'],['fork','갈림길']];
 const KINDS=['stop','run','free','bg','user','none'];
-function view({d,el,rich,codeBox,pics,figure}){
+function view({d,el,rich,codeBox,pics,figure,tone=()=>null}){
  const S=d.story,G=parse(d.source),uri=s=>'data:image/svg+xml,'+encodeURIComponent(s);
  const img=(s,alt,c)=>{const i=new Image();i.src=uri(s);i.alt=alt||'';if(c)i.className=c;return i};
  const say=(t,c,s)=>el(t,c,...rich(s)),still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -131,8 +131,8 @@ function view({d,el,rich,codeBox,pics,figure}){
   function step(k){clearTimeout(timer);const x=next.value;
    if(x.t==='msg'){line=x;for(const i in cards)cards[i].classList.toggle('on',i===x.from||i===x.to);
     const a=G.who[x.from].name,b=G.who[x.to].name,r=d.refs[(S.code?.[x.n-1]||0)-1];
-    now.replaceChildren(el('div','path',(x.from===x.to?a+' (스스로)':a+' → '+b)+(x.back?' · 대답':x.async?' · 맡기고 기다리지 않음':'')),el('p','s-say',x.text),...(r?[codeBox(r)]:[]));
-    log.append(el('li','',el('b','',x.from===x.to?a:a+' → '+b),' '+x.text));screen(x.n);const w=wire();
+    now.replaceChildren(el('div','path',(x.from===x.to?a+' (스스로)':a+' → '+b)+(x.back?' · 대답':x.async?' · 맡기고 기다리지 않음':''),tone(x.text)),el('p','s-say',x.text),...(r?[codeBox(r)]:[]));
+    log.append(el('li','',el('b','',x.from===x.to?a:a+' → '+b),' '+x.text,tone(x.text)||''));screen(x.n);const w=wire();
     if(w&&!still()){dot.hidden=false;const len=w.getTotalLength(),t0=performance.now(),me=x;const go=t=>{const q=Math.min(1,(t-t0)/600);if(!dot.isConnected||line!==me)return;const p=w.getPointAtLength(len*q);dot.style.transform=`translate(${p.x-7}px,${p.y-7}px)`;q<1?requestAnimationFrame(go):dot.hidden=true};requestAnimationFrame(go)}}
    else if(x.t==='note'){log.append(el('li','s-note',x.text));if(!x.loop)now.replaceChildren(el('p','s-say',x.text))}
    else if(x.t==='ask')log.append(el('li','s-note','고른 경우: '+x.ways[k].label));

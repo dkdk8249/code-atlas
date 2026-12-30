@@ -3,7 +3,7 @@
 <title>__TITLE__</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1a1d);--ink:light-dark(#14262b,#e4edef);--mute:light-dark(#526469,#a0b3b8);--line:light-dark(#cbd6d9,#33474d);--soft:light-dark(#eef3f4,#18272b);--band:light-dark(#123c47,#0b2a33);--hot:light-dark(#c93410,#ff8a66);--hotbg:light-dark(#fdeae4,#40211a);--act:light-dark(#123c47,#2a6f80);--wire:light-dark(#8fa3a8,#5d757c);--mono:"IBM Plex Mono",Consolas,"D2Coding",monospace}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1a1d);--ink:light-dark(#14262b,#e4edef);--mute:light-dark(#526469,#a0b3b8);--line:light-dark(#cbd6d9,#33474d);--soft:light-dark(#eef3f4,#18272b);--band:light-dark(#123c47,#0b2a33);--hot:light-dark(#c93410,#ff8a66);--hotbg:light-dark(#fdeae4,#40211a);--act:light-dark(#123c47,#2a6f80);--wire:light-dark(#8fa3a8,#5d757c);--add:light-dark(#1a7f37,#5fd07f);--addbg:light-dark(#d9f5e0,#12391f);--mod:light-dark(#1f5fd0,#83b1ff);--modbg:light-dark(#dfeaff,#172f57);--del:light-dark(#b3261e,#ff9a90);--delbg:light-dark(#fbe3e1,#431c19);--mono:"IBM Plex Mono",Consolas,"D2Coding",monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
@@ -82,6 +82,19 @@ iframe{display:block;width:100%;height:calc(100vh - 60px);min-height:560px;borde
 .s-fork{display:grid;grid-template-columns:minmax(0,1.1fr) 5.5em minmax(0,1.6fr);align-items:center;gap:0 8px}.s-fork .ask{grid-column:1;border:2px solid var(--ink);border-radius:6px;padding:10px 14px;font-weight:600}.s-fork .yes{text-align:center;font-size:15px}.s-fork .res{padding:10px 14px;border-radius:6px;background:var(--soft);line-height:1.55}.s-fork .no{grid-column:1;text-align:center;font-size:15px;padding:5px}.s-fork .last{grid-column:1/-1;border-color:var(--hot);background:var(--hotbg);font-weight:500}
 @media(max-width:900px){.s-play{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.s-who{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 12px}.s-cuts{grid-template-columns:minmax(0,1fr)}.s-lane{grid-template-columns:minmax(0,1fr);gap:2px}.s-bar b{font-size:13px;padding:3px 2px}.s-fork{grid-template-columns:minmax(0,1fr)}.s-fork .yes{text-align:left;padding:4px 0 2px}.s-fork .res{margin-bottom:4px}}
+/* 커밋 변경분. 색만으로 가리지 않도록 늘 글자 이름표나 기호를 함께 쓴다 */
+.k1{--k:var(--add);--kb:var(--addbg)}.k2{--k:var(--mod);--kb:var(--modbg)}.k3{--k:var(--del);--kb:var(--delbg)}
+.ch{display:inline-block;flex:none;margin:0 0 0 6px;padding:0 7px;border-radius:3px;background:var(--k);color:light-dark(#fff,#0f1a1d);font:600 12px/1.6 "IBM Plex Sans KR","Malgun Gothic",sans-serif;white-space:nowrap;vertical-align:middle;text-decoration:none}
+pre.rows{padding:14px 0}.rows>span{display:block;width:max-content;min-width:100%;padding:0 14px 0 30px;position:relative;min-height:1.65em}
+.rows .k1,.rows .k2,.rows .k3{background:var(--kb);box-shadow:inset 4px 0 0 var(--k)}.rows>span::before{position:absolute;left:12px;color:var(--k);font-weight:700}.rows .k1::before{content:"+"}.rows .k2::before{content:"~"}.rows .k3::before{content:"−"}
+.rows .k3{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--del)}.rows mark{background:color-mix(in srgb,var(--k) 30%,transparent);color:inherit;border-radius:2px}
+.n.k1,.n.k2{border-left:5px solid var(--k);background:var(--kb)}.n.on.k1,.n.on.k2{background:var(--hotbg);border-left-color:var(--k)}.n .ch{position:absolute;right:8px;top:-10px;margin:0;color:light-dark(#fff,#0f1a1d);font:600 12px/1.6 "IBM Plex Sans KR","Malgun Gothic",sans-serif}
+.keys{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding-top:14px;font-size:15px;color:var(--mute)}.keys .ch{margin:0 6px 0 0}.keys button{margin-left:auto}
+.c-item{margin:0 0 36px;padding:4px 0 0 20px;border-left:5px solid var(--k)}.c-item h3{font-size:21px;margin:0 0 12px}.c-item h3 .ch{margin:0 10px 0 0;font-size:14px}.c-item>p{max-width:72ch;margin:0 0 12px}
+.c-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:0 0 14px}.c-two>div{background:var(--kb);padding:12px 16px;border-radius:4px}.c-two b{display:block;color:var(--k);font-weight:600;font-size:14px}
+.c-code{margin:0 0 14px}.c-code .rows+.rows{margin-top:6px}.c-files td:last-child{font:inherit}.c-files .ch{margin:0 8px 0 0}
+.off .ch:not(.keep),.off .rows .k3{display:none}.off .rows .k1,.off .rows .k2{background:none;box-shadow:none}.off .rows>span::before{content:none!important}.off .rows mark{background:none}.off .n.k1,.off .n.k2{border-left:1px solid var(--line);background:var(--soft)}.off .n.on{background:var(--hotbg)!important;border-color:var(--hot)!important}.off .n.in{border-color:var(--hot)!important}
+.off #v-change .rows .k3{display:block}.off #v-change .rows .k1,.off #v-change .rows .k2{background:var(--kb)}
 footer{margin-top:56px;padding:22px 0 44px;background:var(--soft);color:var(--mute);font-size:15px}
 @media(max-width:900px){.stage,.cols,.notes,.links,.draw{grid-template-columns:minmax(0,1fr);gap:22px}.links{gap:0}.w{padding:0 16px}.panel{order:-1}.row{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.tabs a{padding:11px 12px}}
 @media(max-width:560px){summary .ref{display:block;margin:0}table,tbody,tr,td{display:block}thead{display:none}td{padding:0;border:0}tr{padding:10px 0;border-bottom:1px solid var(--line)}td:first-child{font-weight:500}.item .in{padding-left:0}.item dl{grid-template-columns:minmax(0,1fr);gap:0}.item dd{margin-bottom:10px}.links a{display:block}.links small{display:block}}
@@ -89,6 +102,8 @@ footer{margin-top:56px;padding:22px 0 44px;background:var(--soft);color:var(--mu
 </style></head><body>
 <header><div class="w"><h1 id="title"></h1><p id="intro"></p><nav class="tabs" id="tabs" aria-label="보기 고르기"></nav></div></header>
 <main>
+<div class="w keys" id="keys" hidden></div>
+<div id="v-change" hidden><section style="padding-top:16px"><div class="w" id="change"></div></section></div>
 <div id="v-map">
 <section><div class="w"><h2 id="maptitle"></h2><p class="lead" id="sub"></p>
 <div id="big"></div>
@@ -127,9 +142,23 @@ timing:['타이밍',['왼쪽에서 오른쪽으로 시간이 흐릅니다. 선�
 const D=Object.fromEntries(A.diagrams.map(d=>[d.id,d])),F=A.flows,P=A.featureById||{},PG=(A.features||[]).filter(g=>g.items.length);
 $('title').textContent=A.title;$('maptitle').textContent=A.mapTitle||'버튼을 누르면 어디를 지나가나';$('intro').append(...rich(A.intro));
 const go=h=>{try{history.replaceState(null,'','#'+h)}catch(e){}};
-const V=[['map','전체 지도'],...(PG.length?[['part','기능별 상세']]:[]),['draw','그림으로 보기'],...(A.courseHtml?[['course','학습 코스']]:[]),['review','리뷰']];
+// 커밋 변경분. 무엇이 바뀌었는지는 도구가 git에서 읽어 넣은 것이다
+const C=A.change,T=C?C.touched:{},KC={'추가':'k1','수정':'k2','삭제':'k3'};let markOn=true;
+const tag=(k,t)=>k?el('span','ch '+KC[k],t||k):null;
+const strongest=l=>{l=l.filter(Boolean);return!l.length?null:l.every(k=>k==='추가')?'추가':'수정'};
+const at=r=>T[ref(r).at]?.kind;
+const drawn=d=>strongest((C?.draws[d.id]||[]).map(m=>m.as));
+const flowMark=f=>f.steps.filter(s=>at(s.ref)).length;
+function rowsEl(rows){const p=el('pre','rows');const part=(t,o)=>{let a=0,b=0;while(a<t.length&&a<o.length&&t[a]===o[a])a++;while(b<t.length-a&&b<o.length-a&&t[t.length-1-b]===o[o.length-1-b])b++;
+  // 낱말 가운데서 끊기지 않게 넓힌다
+  const w=/[\p{L}\p{N}_]/u;while(a>0&&w.test(t[a-1]))a--;while(b>0&&w.test(t[t.length-b]))b--;
+  const m=t.slice(a,t.length-b);return[t.slice(0,a),m?el('mark','',m):null,t.slice(t.length-b)]};
+ for(const r of rows){if(r.w!=null)p.append(el('span','k3',r.w||' '));const e=el('span',KC[r.k]||'',...(r.w!=null?part(r.t,r.w):[r.t||' ']));if(r.k)e.title=r.k;p.append(e)}p.tabIndex=0;return p}
+// 근거 코드. 변경분에 닿은 줄은 강조한다
+const codeEl=a=>{if(T[a]?.rows)return rowsEl(T[a].rows);const p=el('pre','',A.code[a]);p.tabIndex=0;return p};
+const V=[...(C?[['change','변경분']]:[]),['map','전체 지도'],...(PG.length?[['part','기능별 상세']]:[]),['draw','그림으로 보기'],...(A.courseHtml?[['course','학습 코스']]:[]),['review','리뷰']];
 V.forEach(([k,n])=>$('tabs').append(link(k,'',n)));
-const codeBox=r=>{r=ref(r);const c=A.code[r.at];if(c==null)return el('p','ref',r.at);const d=el('details','',el('summary','',...(r.note?rich(r.note):[]),el('span','ref',r.at)));const p=el('pre','',c);p.tabIndex=0;d.append(p);return d};
+const codeBox=r=>{r=ref(r);const c=A.code[r.at];if(c==null)return el('p','ref',r.at);const d=el('details','',el('summary','',...(r.note?rich(r.note):[]),el('span','ref',r.at),tag(at(r))));d.append(codeEl(r.at));return d};
 const ask=(t,q)=>{const b=el('button','btn',t);b.type='button';b.onclick=async()=>{const s='/code-atlas '+q;try{await navigator.clipboard.writeText(s);b.textContent='복사했습니다. Claude에 붙여 넣으세요'}catch(e){b.textContent=s}setTimeout(()=>b.textContent=t,4000)};return b};
 
 // 작동 지도. 전체와 기능별 상세가 같은 부품을 쓴다
@@ -138,8 +167,8 @@ function mapView(lanes,flows,onFlow){
  const bar=el('div','flows'),map=el('div','map'),NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),prev=el('button','','이전'),next=el('button','go','다음'),step=el('div'),info=el('div','role');
  prev.type=next.type='button';step.setAttribute('aria-live','polite');bar.setAttribute('role','group');bar.setAttribute('aria-label','흐름 고르기');bar.hidden=flows.length<2;
  svg.setAttribute('aria-hidden','true');map.append(svg);
- for(const l of lanes){const r=el('div','row');for(const n of l.nodes){N[n.id]=n;const b=el('button','n',el('b','',n.name),el('span','',soft(n.code)));b.type='button';b.onclick=()=>{pick=n.id;role()};B[n.id]=b;r.append(b)}map.append(el('div','lane',el('h3','',l.name),r))}
- flows.forEach((f,i)=>{const b=el('button','',f.name);b.type='button';b.onclick=()=>{fi=i;si=0;pick=null;show();onFlow&&onFlow(f,true)};bar.append(b)});
+ for(const l of lanes){const r=el('div','row');for(const n of l.nodes){N[n.id]=n;const b=el('button','n',el('b','',n.name),el('span','',soft(n.code))),k=n.mark=strongest([...(n.files||[]).map(at),...flows.flatMap(f=>f.steps).filter(s=>s.to===n.id&&s.from===n.id).map(s=>at(s.ref))]);if(k)b.append(tag(k));b.type='button';b.onclick=()=>{pick=n.id;role()};B[n.id]=b;r.append(b)}map.append(el('div','lane',el('h3','',l.name),r))}
+ flows.forEach((f,i)=>{const b=el('button','',f.name),c=flowMark(f);if(c)b.append(tag('수정','변경 '+c));b.type='button';b.onclick=()=>{fi=i;si=0;pick=null;show();onFlow&&onFlow(f,true)};bar.append(b)});
  function role(){const n=N[pick||flows[fi].steps[si].to],u=el('ul');(n.files||[]).forEach(x=>{x=ref(x);u.append(el('li','',x.at,x.note?el('span','',' ('+x.note+')'):null))});info.replaceChildren(el('b','',n.name+' ('+n.code+')'),txt('p','',n.desc),u)}
  function route(a,b){const M=map.getBoundingClientRect(),q=e=>{const r=e.getBoundingClientRect();return{l:r.left-M.left,r:r.right-M.left,t:r.top-M.top,b:r.bottom-M.top,x:(r.left+r.right)/2-M.left}};
   const A=q(a),Z=q(b),g=11;
@@ -149,24 +178,25 @@ function mapView(lanes,flows,onFlow){
   const s=[[A.x+8,down?A.b:A.t],[A.x+8,y1]],e=[[Z.x-8,y2],[Z.x-8,down?Z.t:Z.b]];
   if(down?y2-y1<50:y1-y2<50)return[...s,[Z.x-8,y1],e[1]];
   const c=A.x<Z.x||(A.x===Z.x&&Z.l>30)?Z.l-g:Z.r+g;return[...s,[c,y1],[c,y2],...e]}
- function wires(){svg.replaceChildren();if(!map.offsetParent)return;const st=flows[fi].steps;const put=(s,on)=>{const p=route(B[s.from],B[s.to]),k=document.createElementNS(NS,'polyline');k.setAttribute('points',p.map(v=>v.join()).join(' '));k.setAttribute('style','fill:none;stroke:var('+(on?'--hot':'--wire')+');stroke-width:'+(on?2.5:1.5)+';stroke-linejoin:round');svg.append(k);
+ function wires(){svg.replaceChildren();if(!map.offsetParent)return;const st=flows[fi].steps;const put=(s,on)=>{const p=route(B[s.from],B[s.to]),k=document.createElementNS(NS,'polyline');k.setAttribute('points',p.map(v=>v.join()).join(' '));k.setAttribute('style','fill:none;stroke:var('+(on?'--hot':markOn&&at(s.ref)?at(s.ref)==='추가'?'--add':'--mod':'--wire')+');stroke-width:'+(on||markOn&&at(s.ref)?2.5:1.5)+';stroke-linejoin:round');svg.append(k);
   if(on){const[z,y]=[p[p.length-1],p[p.length-2]],t=Math.atan2(z[1]-y[1],z[0]-y[0]),h=document.createElementNS(NS,'polygon'),v=o=>(z[0]-9*Math.cos(t+o))+','+(z[1]-9*Math.sin(t+o));h.setAttribute('points',z.join()+' '+v(.45)+' '+v(-.45));h.setAttribute('style','fill:var(--hot)');svg.append(h)}};
   st.forEach((s,i)=>i!==si&&put(s,false));put(st[si],true)}
  function show(){const f=flows[fi],s=f.steps[si],used=new Set(f.steps.flatMap(x=>[x.from,x.to]));
   [...bar.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===fi));
-  for(const k in B)B[k].className='n'+(k===s.from||k===s.to?' on':used.has(k)?' in':'');
-  const p=el('p','',el('span','path',s.from===s.to?N[s.from].name:N[s.from].name+' → '+N[s.to].name),el('span','count','  '+f.steps.length+'단계 중 '+(si+1)));p.style.margin='0';
-  const c=el('pre','',A.code[s.ref]);c.tabIndex=0;step.replaceChildren(p,el('h3','',s.title),txt('p','',s.desc),el('div','ref',s.ref),c);
+  for(const k in B)B[k].className='n'+(k===s.from||k===s.to?' on':used.has(k)?' in':'')+(N[k].mark?' '+KC[N[k].mark]:'');
+  const p=el('p','',el('span','path',s.from===s.to?N[s.from].name:N[s.from].name+' → '+N[s.to].name),el('span','count','  '+f.steps.length+'단계 중 '+(si+1)),tag(at(s.ref)));p.style.margin='0';
+  const c=codeEl(s.ref);step.replaceChildren(p,el('h3','',s.title),txt('p','',s.desc),el('div','ref',s.ref),c);
   prev.disabled=si===0;next.disabled=si===f.steps.length-1;role();wires()}
  prev.onclick=()=>{si--;pick=null;show()};next.onclick=()=>{si++;pick=null;show()};
- new ResizeObserver(wires).observe(map);
+ new ResizeObserver(wires).observe(map);addEventListener('marks',wires);
  return{el:el('div','',bar,el('div','stage',map,el('div','panel',el('div','nav',prev,next),step,info))),pick:id=>{const i=flows.findIndex(f=>f.id===id);if(i>=0&&i!==fi){fi=i;si=0;pick=null}show();return flows[fi]}}}
+const partMark=x=>strongest([...x.flows.flatMap(f=>f.steps.map(s=>at(s.ref))),...x.lanes.flatMap(l=>l.nodes.flatMap(n=>(n.files||[]).map(at)))]);
 function overall(f){const ds=A.diagrams.filter(d=>d.story&&!d.feature&&(d.flows||[]).includes(f.id));$('seq').replaceChildren(...(ds.length?[seqs(ds,'"'+f.name+'" 순서대로 따라가기').el]:[]))}
 const big=mapView(A.lanes,F,(f,hit)=>{overall(f);$('sub').replaceChildren(...rich(f.sub));deeper(f);if(hit)go('map/'+f.id)});$('big').append(big.el);
-function deeper(f){const u=el('ul','links');const add=(h,k,t)=>u.append(el('li','',link(h,'',el('small','',k),el('span','',t))));
- (f.features||[]).forEach(i=>add('part/'+i,'기능별 상세',P[i].name));
- A.diagrams.filter(d=>(d.flows||[]).includes(f.id)).forEach(d=>add('draw/'+d.id,K[d.kind][0],d.question));
- A.review.filter(v=>(v.flows||[]).includes(f.id)).forEach(v=>add('review/'+v.id,'리뷰 · '+v.level,v.title));
+function deeper(f){const u=el('ul','links');const add=(h,k,t,c)=>u.append(el('li','',link(h,'',el('small','',k),el('span','',t),tag(c))));
+ (f.features||[]).forEach(i=>add('part/'+i,'기능별 상세',P[i].name,partMark(P[i])));
+ A.diagrams.filter(d=>(d.flows||[]).includes(f.id)).forEach(d=>add('draw/'+d.id,K[d.kind][0],d.question,drawn(d)));
+ A.review.filter(v=>(v.flows||[]).includes(f.id)).forEach(v=>add('review/'+v.id,'리뷰 · '+v.level,v.title,strongest(v.refs.map(at))));
  if(A.courseHtml&&f.course)add('course/'+f.course.id,'학습 코스',f.course.title);
  const b=ask('이 흐름을 더 자세히 물어보기','깊이 보기 '+f.name);b.style.marginTop='16px';
  $('more').replaceChildren(el('h3','','"'+f.name+'" 더 깊이 보기'),u,b)}
@@ -177,13 +207,14 @@ fill('fix',x=>el('tr','',txt('td','',x.what),el('td','',x.files.map(r=>ref(r).at
 
 // 그림
 for(const k in K){const ds=A.diagrams.filter(d=>d.kind===k),g=el('details','',el('summary','',K[k][0]+(ds.length?' '+ds.length+'장':'')));
- if(ds.length)ds.forEach(d=>{const a=link('draw/'+d.id,'',d.question,d.feature?el('small','',P[d.feature].name):el('small','','전체'));a.dataset.id=d.id;g.append(a)});
+ if(ds.length)ds.forEach(d=>{const a=link('draw/'+d.id,'',d.question,d.feature?el('small','',P[d.feature].name):el('small','','전체'));if(drawn(d))a.append(tag(drawn(d)));a.dataset.id=d.id;g.append(a)});
  else g.append(txt('p','count',A.skipped[k]));$('list').append(g)}
 // 시퀀스는 다섯 가지 방식으로 함께 보여 준다
-const story=d=>STORY.view({d,el,rich,codeBox,pics:A.pics||{},figure:()=>figure(d,false,true)});
+const flat=s=>s.replace(/[\s\u00a0\u200b]+/g,''),tone=(d,t)=>tag((C?.draws[d.id]||[]).find(m=>flat(t).includes(flat(m.text)))?.as);
+const story=d=>STORY.view({d,el,rich,codeBox,pics:A.pics||{},tone:t=>tone(d,t),figure:()=>figure(d,false,true)});
 // 시퀀스 묶음. 여러 개면 단추로 고른다
 function seqs(ds,title){const box=el('div'),bar=el('div','tags');const pick=d=>{[...bar.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===d.id));const s=story(d);box.replaceChildren(el('h3','',d.question),...[].concat(d.explain).map(x=>txt('p','',x)),s.el,el('h3','','근거 코드'),...d.refs.map(codeBox))};
- ds.forEach(d=>{const b=el('button','btn',d.question);b.type='button';b.dataset.id=d.id;b.onclick=()=>pick(d);bar.append(b)});bar.className='flows';bar.hidden=ds.length<2;if(ds.length)pick(ds[0]);return{el:el('div','sep',el('h2','',title),bar,box),pick}}
+ ds.forEach(d=>{const b=el('button','btn',d.question);b.type='button';b.dataset.id=d.id;b.onclick=()=>pick(d);if(drawn(d))b.append(tag(drawn(d)));bar.append(b)});bar.className='flows';bar.hidden=ds.length<2;if(ds.length)pick(ds[0]);return{el:el('div','sep',el('h2','',title),bar,box),pick}}
 function draw(id,mode){const d=D[id]||A.diagrams[0];[...$('list').querySelectorAll('a')].forEach(a=>{const on=a.dataset.id===d.id;a.setAttribute('aria-current',on);if(on)a.closest('details').open=true});const fig=figure(d,true);if(d.story){const s=story(d);if(mode)s.show(mode);fig.splice(fig.findIndex(e=>e.classList.contains('fig')),2,s.el)}$('d').replaceChildren(...fig)}
 function figure(d,full,bare){const img=new Image(),fig=el('div','fig',img),pct=el('span','count');let z=1;fig.tabIndex=0;fig.setAttribute('role','group');fig.setAttribute('aria-label','그림. 확대한 뒤 끌어서 움직일 수 있습니다');
  const top=()=>Math.min(640,innerHeight*.66);
@@ -197,7 +228,7 @@ function figure(d,full,bare){const img=new Image(),fig=el('div','fig',img),pct=e
  fig.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();set(z*(e.deltaY<0?1.15:1/1.15))}},{passive:false});
  const lg=el('ul','legend');[...K[d.kind][1],...(d.legend||[])].forEach(x=>lg.append(txt('li','',x)));
  const src=el('details','',el('summary','','그림 원본 ('+d.tool+')'),el('pre','',d.source));
- const out=[el('div','count',K[d.kind][0]+' · '+d.tool),el(full?'h2':'h3','',d.question),...[].concat(d.explain).map(x=>txt('p','',x)),fig,el('div','zoom',btn('작게',()=>set(z/1.25)),btn('크게',()=>set(z*1.25)),btn('전체 보기',fit),pct),el('h3','','읽는 법'),lg];
+ const out=[el('div','count',K[d.kind][0]+' · '+d.tool,tag(drawn(d))),el(full?'h2':'h3','',d.question),...[].concat(d.explain).map(x=>txt('p','',x)),fig,el('div','zoom',btn('작게',()=>set(z/1.25)),btn('크게',()=>set(z*1.25)),btn('전체 보기',fit),pct),el('h3','','읽는 법'),lg];
  const rv=A.review.filter(v=>(v.diagrams||[]).includes(d.id));
  if(full&&rv.length){out.push(el('h3','','이 그림에서 살펴볼 문제'));rv.forEach(v=>out.push(item(v)))}
  out.push(el('h3','','근거 코드'),...d.refs.map(codeBox),src);
@@ -205,10 +236,10 @@ function figure(d,full,bare){const img=new Image(),fig=el('div','fig',img),pct=e
  if(full&&d.feature)out.push(el('h3','','기능별 상세에서 보기'),el('div','tags',link('part/'+d.feature,'',P[d.feature].name)));
  if(full&&fl.length)out.push(el('h3','','작동 지도에서 보기'),el('div','tags',...fl.map(f=>link('map/'+f.id,'',f.name))));
  if(full){const q=ask('이 그림을 더 자세히 물어보기','깊이 보기 '+d.question);q.style.marginTop='14px';out.push(q)}
- img.onload=()=>fig.isConnected&&open();img.alt=d.question;img.draggable=false;img.src=d.svg;return bare?out.slice(out.indexOf(fig),out.indexOf(fig)+2):out}
+ img.onload=()=>fig.isConnected&&open();img.alt=d.question;img.draggable=false;img.pair=[d.svg,d.marked];img.src=markOn&&d.marked||d.svg;return bare?out.slice(out.indexOf(fig),out.indexOf(fig)+2):out}
 
 // 기능별 상세
-PG.forEach(g=>{const s=el('div','',el('h3','',g.group));g.items.forEach(i=>{const a=link('part/'+i,'',P[i].name);a.dataset.id=i;s.append(a)});$('plist').append(s)});
+PG.forEach(g=>{const s=el('div','',el('h3','',g.group));g.items.forEach(i=>{const a=link('part/'+i,'',P[i].name,tag(partMark(P[i])));a.dataset.id=i;s.append(a)});$('plist').append(s)});
 if(PG.length){const a=link('part','','모든 명령과 설명된 곳');a.dataset.id='';$('plist').append(el('div','',el('h3','','찾아보기'),a))}
 function part(id){const x=P[id],out=[];[...$('plist').querySelectorAll('a')].forEach(a=>a.setAttribute('aria-current',a.dataset.id===(x?id:'')));
  if(!x){const tb=el('tbody');(A.inventory||[]).forEach(i=>{const td=el('td','',...(i.feature?[link('part/'+i.feature,'',P[i.feature].name)]:rich(i.why)));td.style.font='inherit';tb.append(el('tr','',el('td','',i.name),el('td','',el('code','',i.code||'')),td))});
@@ -219,7 +250,7 @@ function part(id){const x=P[id],out=[];[...$('plist').querySelectorAll('a')].for
  if(sq.length)out.push(sv.el);
  const ds=A.diagrams.filter(d=>d.feature===id||(x.uses||[]).includes(d.id)),box=el('div'),ul=el('ul','kinds'),btn={};
  const pickD=d=>{if(d.story){sv.pick(d);sv.el.scrollIntoView({block:'start'});return}for(const k in btn)btn[k].setAttribute('aria-current',k===d.id);box.replaceChildren(...figure(d))};
- for(const k in K){const mine=ds.filter(d=>d.kind===k);const c=el('div');mine.forEach(d=>{const a=link('part/'+id+'/'+d.id,'',d.question);btn[d.id]=a;a.onclick=e=>{e.preventDefault();pickD(d);go('part/'+id+'/'+d.id);if(!d.story)box.scrollIntoView({block:'start'})};c.append(a)});
+ for(const k in K){const mine=ds.filter(d=>d.kind===k);const c=el('div');mine.forEach(d=>{const a=link('part/'+id+'/'+d.id,'',d.question,tag(drawn(d)));btn[d.id]=a;a.onclick=e=>{e.preventDefault();pickD(d);go('part/'+id+'/'+d.id);if(!d.story)box.scrollIntoView({block:'start'})};c.append(a)});
   if(!mine.length){c.className='no';c.append(...rich(x.skipped[k]))}ul.append(el('li','',el('b','',K[k][0]),c))}
  out.push(el('div','sep',el('h2','','그림으로 자세히'),ul,box));
  // 기능마다 짧은 코스. 안쪽 문서의 높이에 맞춰 스크롤이 두 겹이 되지 않게 한다
@@ -237,22 +268,43 @@ function part(id){const x=P[id],out=[];[...$('plist').querySelectorAll('a')].for
 function item(v,open){const dl=el('dl');const put=(k,x)=>x&&dl.append(el('dt','',k),el('dd','',...[].concat(x).flatMap((s,i)=>i?[el('br'),...rich(s)]:rich(s))));
  put('무슨 일이',v.what);put('왜',v.why);put('확인 방법',v.verify);put('고치는 방향',v.fix);put('확인 정도',v.checked);
  const t=el('div','tags',...(v.diagrams||[]).filter(i=>D[i]).map(i=>link('draw/'+i,'','그림: '+D[i].question)),...[v.feature,...(v.features||[])].filter(Boolean).map(i=>link('part/'+i,'','기능: '+P[i].name)),...F.filter(f=>(v.flows||[]).includes(f.id)).map(f=>link('map/'+f.id,'','지도: '+f.name)));
- const e=el('details','item',el('summary','',el('span','lv'+(v.level==='높음'?' h':''),v.level),txt('span','',v.title)),el('div','in',dl,...v.refs.map(codeBox),t,ask('이 문제를 더 자세히 물어보기','리뷰 '+v.title)));e.open=!!open;return e}
+ const e=el('details','item',el('summary','',el('span','lv'+(v.level==='높음'?' h':''),v.level),txt('span','',v.title),strongest(v.refs.map(at))?tag('수정','바뀐 코드'):null),el('div','in',dl,...v.refs.map(codeBox),t,ask('이 문제를 더 자세히 물어보기','리뷰 '+v.title)));e.open=!!open;return e}
 $('scope').append(...rich(A.reviewScope));
 const ORDER=['높음','보통','낮음','참고'];
 const RV=[...A.review].sort((a,b)=>ORDER.indexOf(a.level)-ORDER.indexOf(b.level));
 if(!RV.length)$('review').append(el('p','','읽은 범위에서 적어 둘 만한 문제를 찾지 못했습니다.'));
 const RI={};RV.forEach(v=>$('review').append(RI[v.id]=item(v)));
 
+// 변경분
+const CI={};
+if(C){const n={'추가':0,'수정':0,'삭제':0};C.files.forEach(f=>{for(const k in n)n[k]+=f.count[k]});
+ const what={'추가':'새로 생긴 곳','수정':'있던 것이 바뀐 곳','삭제':'없어진 곳'},sw=el('button','btn','강조 끄기');sw.type='button';
+ sw.onclick=()=>{markOn=!markOn;document.body.classList.toggle('off',!markOn);sw.textContent=markOn?'강조 끄기':'강조 켜기';document.querySelectorAll('.fig img').forEach(i=>{if(i.pair[1]){i.onload=null;i.src=i.pair[+markOn]}});dispatchEvent(new Event('marks'))};
+ $('keys').append(...Object.keys(n).map(k=>{const t=tag(k);t.classList.add('keep');return el('span','',t,what[k])}),sw);$('keys').hidden=false;
+ const range=C.head?'커밋 '+C.base+' → '+C.head:'커밋 '+C.base+' 뒤로 아직 커밋하지 않은 수정';
+ $('change').append(el('p','count',range+' · 파일 '+C.files.length+'개 · 추가 '+n['추가']+'줄, 수정 '+n['수정']+'줄, 삭제 '+n['삭제']+'줄'),el('h2','',C.title),...[].concat(C.summary).map(x=>txt('p','lead',x)));
+ for(const i of C.items){const t=tag(i.kind);t.classList.add('keep');
+  const two=el('div','c-two',...[['before','전에는'],['after','이제는']].filter(([k])=>i[k]).map(([k,t])=>{const d=el('div',k==='before'?'k3':i.kind==='삭제'?'k2':KC[i.kind],el('b','',t));d.append(...rich(i[k]));return d}));
+  const links=[...(i.flows||[]).map(x=>link('map/'+x,'','지도: '+F.find(f=>f.id===x).name)),...(i.features||[]).map(x=>link('part/'+x,'','기능: '+P[x].name)),...(i.diagrams||[]).map(x=>link('draw/'+x,'','그림: '+D[x].question)),...(i.review||[]).map(x=>link('review/'+x,'','리뷰: '+A.review.find(v=>v.id===x).title))];
+  const code=i.code.map(c=>{const t=tag(c.status==='수정'?null:c.status,c.status==='추가'?'새 파일':'지운 파일');t?.classList.add('keep');const long=c.blocks.reduce((a,b)=>a+b.length,0)>60;
+   const lines=c.blocks.flatMap(b=>{const l=b.filter(r=>r.n);return l.length?[l[0].n+'~'+l[l.length-1].n+'줄']:[]}).join(', ');
+   const d=el('details','c-code',el('summary','',el('span','ref',c.file+(lines?' · '+lines:'')+(c.old?' (전 이름 '+c.old+')':'')),t),...(c.binary?[el('p','','글이 아닌 파일이라 내용은 보여 주지 않습니다.')]:c.blocks.map(rowsEl)));d.open=!long;return d});
+  $('change').append(CI[i.id]=el('div','c-item '+KC[i.kind],el('h3','',t,...rich(i.title)),two,el('p','',el('b','','왜 바꿨나 '),...rich(i.why)),el('p','',el('b','','확인 방법 '),...rich(i.check)),...code,links.length?el('div','tags',...links):null,ask('이 변경을 더 자세히 물어보기','깊이 보기 '+i.title)))}
+ const tb=el('tbody');C.files.forEach(f=>{const t=tag(f.status);t.classList.add('keep');tb.append(el('tr','',el('td','',t,el('code','',f.file),f.old?el('span','count',' (전 이름 '+f.old+')'):null),el('td','',Object.keys(n).filter(k=>f.count[k]).map(k=>k+' '+f.count[k]).join(', ')||'내용은 그대로'),el('td','',...(f.items.length?f.items.flatMap((x,j)=>[j?', ':null,link('change/'+x,'',C.items.find(i=>i.id===x).title)]):[]),f.skip?txt('span','count',(f.items.length?' · ':'')+'설명하지 않음: '+f.skip):null)))});
+ $('change').append(el('h2','','바뀐 파일 모두'),el('table','c-files',el('thead','',el('tr','',el('th','','파일'),el('th','','줄 수'),el('th','','설명'))),tb));
+ if(C.log.length>1)$('change').append(el('details','',el('summary','','이 범위의 커밋 '+C.log.length+'개'),el('ul','legend',...C.log.map(([h,s])=>el('li','',el('code','',h),' '+s)))))}
+
 // 학습 코스
 let cf;function course(id){if(!cf){cf=el('iframe');cf.title='학습 코스';cf.onload=()=>{cf.ready=true;jump()};cf.srcdoc=A.courseHtml;$('course').append(cf)}cf.want=id;if(cf.ready)jump()}
 function jump(){try{cf.want&&cf.contentDocument.getElementById(cf.want)?.scrollIntoView()}catch(e){}}
 
-function open(){let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}let[v,...r]=h.split('/');const id=r.join('/');if(!V.some(x=>x[0]===v))v='map';
+function open(){let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}let[v,...r]=h.split('/');const id=r.join('/');if(!V.some(x=>x[0]===v))v=V[0][0];
  V.forEach(([k],i)=>{$('v-'+k).hidden=k!==v;const a=$('tabs').children[i];k===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  document.querySelector('footer').hidden=v==='course';
  if(v==='map'){const f=big.pick(id);$('sub').replaceChildren(...rich(f.sub));deeper(f);overall(f)}
  if(v==='part')part(r[0]);if(v==='draw')draw(r[0],r[1]);if(v==='course')course(id);
+ $('keys').hidden=!C||v==='course';
+ if(v==='change'&&CI[id]){CI[id].scrollIntoView();return}
  if(v==='review'&&RI[id]){RI[id].open=true;RI[id].scrollIntoView({block:'center'})}else if(id||h)$('tabs').scrollIntoView({block:v==='course'?'end':'nearest'});
  if(v==='course')$('course').scrollIntoView();
  if(v==='draw'&&id&&innerWidth<=900)$('d').scrollIntoView();

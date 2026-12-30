@@ -27,6 +27,7 @@ node "$HOME\.claude\skills\code-atlas\scripts\atlas.mjs" setup
 - `/code-atlas` 전체 만들기, 이미 있으면 갱신
 - `/code-atlas 깊이 보기 <흐름·그림·파일>`
 - `/code-atlas 리뷰 <대상>`
+- `/code-atlas 변경 [커밋 범위]` 커밋에서 추가·수정·삭제된 곳을 강조색으로 보기. 범위가 없으면 마지막 커밋
 
 결과는 `<프로젝트>/docs/code-atlas/index.html`입니다. **프로젝트의 소스 코드가 들어 있으니** 공유할 때 주의하세요.
 
@@ -111,3 +112,17 @@ node "$HOME\.claude\skills\code-atlas\scripts\atlas.mjs" setup
 문제마다 무슨 일이 생기는지, 왜 그런지, 확인하는 방법, 고치는 방향, 근거 코드가 붙습니다.
 
 ![펼친 리뷰 항목](docs/images/review.png)
+
+### 커밋 변경분
+
+커밋이 무엇을 바꿨는지 강조색으로 보여 줍니다. 초록은 추가, 파랑은 수정, 빨강은 삭제입니다. 수정된 줄은 옛 줄과 나란히 나오고 달라진 글자가 더 진합니다. 설명에서 빠진 변경이 있으면 완성되지 않습니다.
+
+![변경 전과 후, 추가된 줄이 초록으로 표시된 코드](docs/images/change.png)
+
+같은 색이 지도, 단계별 코드, 그림에도 나옵니다. "강조 끄기"를 누르면 평소 화면이 됩니다.
+
+![바뀐 부품과 화살표에 색이 칠해진 지도](docs/images/change-map.png)
+
+![새로 생긴 갈래가 초록, 바뀐 갈래가 파랑으로 표시된 그림](docs/images/change-diagram.png)
+
+이 화면은 메모장 예제의 사본에 시험 삼아 고친 커밋을 하나 만들어 찍었습니다.

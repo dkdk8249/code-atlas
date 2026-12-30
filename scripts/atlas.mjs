@@ -8,6 +8,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import * as change from './change.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const MODULES = path.join(HERE, 'node_modules');
@@ -30,15 +31,9 @@ const die = m => { console.error(m); process.exit(1); };
 const sha = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
 const slash = p => p.replace(/\\/g, '/');
 
-// UTF-8이 아니면 CP949로 읽는다. 한국어 레거시 소스에 두 인코딩이 섞여 있는 경우가 많다.
+export const readText = file => change.decode(fs.readFileSync(file));
 // 그림 원본. git이 Windows에서 줄바꿈을 CRLF로 바꾸면 nomnoml이 읽지 못하므로 LF로 맞춘다
 const readSource = file => readText(file).replace(/\r\n/g, '\n');
-export function readText(file) {
-  const b = fs.readFileSync(file);
-  if (b[0] === 0xff && b[1] === 0xfe) return b.toString('utf16le').slice(1);
-  try { return new TextDecoder('utf-8', { fatal: true }).decode(b); }
-  catch { return new TextDecoder('euc-kr').decode(b); }
-}
 
 function load(dir) {
   const file = path.join(dir, 'atlas.json');
@@ -57,7 +52,21 @@ function load(dir) {
     for (const v of x.review || []) (atlas.review ??= []).push({ ...v, feature: id });
   }
   atlas.featureById = byId;
-  return { dir, file, files, atlas, root: path.resolve(dir, atlas.root || '../..') };
+  // 변경분 리뷰만을 위한 작은 지도는 변경과 상관없는 칸을 비워도 된다
+  if (atlas.scope === 'change') {
+    const why = '이번 변경과 이어지지 않아 만들지 않았습니다.';
+    for (const m of [atlas, ...Object.values(byId)]) {
+      const has = k => (atlas.diagrams || []).some(d => d.kind === k && (m === atlas || d.feature === m.id || (m.uses || []).includes(d.id)));
+      m.skipped ??= {};
+      for (const k of Object.keys(KINDS)) if (!has(k)) m.skipped[k] ??= why;
+      if (!m.course) m.skipped.course ??= why;
+    }
+    if (!Object.keys(byId).length) atlas.skipped.features ??= why;
+  }
+  const cf = path.join(dir, 'change.json');
+  let plan = null;
+  if (fs.existsSync(cf)) try { plan = JSON.parse(readText(cf)); } catch (e) { die(`change.json 문법 오류: ${e.message}`); }
+  return { dir, file, files, atlas, plan, root: path.resolve(dir, atlas.root || '../..') };
 }
 
 const parseRef = s => {
@@ -75,8 +84,9 @@ function lines(full) {
   return cache.get(full);
 }
 // 공통 들여쓰기를 걷어 낸다. 글자는 바꾸지 않는다.
+const padOf = rows => Math.min(...rows.filter(r => r.trim()).map(r => /^[ \t]*/.exec(r)[0].length));
 function dedent(rows) {
-  const pad = Math.min(...rows.filter(r => r.trim()).map(r => /^[ \t]*/.exec(r)[0].length));
+  const pad = padOf(rows);
   return rows.map(r => r.slice(Number.isFinite(pad) ? pad : 0).trimEnd()).join('\n');
 }
 function readRef(ctx, at) {
@@ -167,11 +177,11 @@ function validate(ctx) {
     }
   }
   checkLessons(a, err);
-  if (feats.size && !(a.inventory || []).length) err.push('inventory: 사용자가 쓸 수 있는 명령 목록과 각각을 설명한 기능을 적으세요');
+  if (feats.size && a.scope !== 'change' && !(a.inventory || []).length) err.push('inventory: 사용자가 쓸 수 있는 명령 목록과 각각을 설명한 기능을 적으세요');
   for (const i of a.inventory || []) {
     if (i.feature ? !feats.has(i.feature) : !i.why) err.push(`inventory "${i.name}": 있는 기능 id를 적거나, 설명하지 않은 이유(why)를 적으세요`);
   }
-  for (const f of feats) if (!(a.inventory || []).some(i => i.feature === f)) warn.push(`기능 ${f}에 이어진 명령이 inventory에 없습니다`);
+  if (a.scope !== 'change') for (const f of feats) if (!(a.inventory || []).some(i => i.feature === f)) warn.push(`기능 ${f}에 이어진 명령이 inventory에 없습니다`);
   for (const d of a.diagrams) {
     const w = `그림 ${d.id}`, k = KINDS[d.kind];
     need(d, ['id', 'kind', 'question', 'explain', 'src'], w);
@@ -188,8 +198,8 @@ function validate(ctx) {
   }
   // 흐름마다 시퀀스가 하나씩 있어야 한다. 전체는 flows로, 기능은 flow로 잇는다
   const seq = a.diagrams.filter(d => d.kind === 'sequence');
-  if (!a.skipped?.sequence) for (const f of a.flows) if (!seq.some(d => !d.feature && (d.flows || []).includes(f.id))) err.push(`흐름 ${f.id}: 이 흐름의 시퀀스가 없습니다`);
-  for (const x of Object.values(a.featureById)) if (!x.skipped?.sequence) for (const f of x.flows || []) if (!seq.some(d => d.feature === x.id && d.flow === f.id) && !seq.some(d => (x.uses || []).includes(d.id) && [].concat(d.flow || []).includes(x.id + '/' + f.id))) err.push(`기능 ${x.id}: 흐름 ${f.id}의 시퀀스가 없습니다. 시퀀스의 flow에 이 id를 적으세요`);
+  if (!a.skipped?.sequence && a.scope !== 'change') for (const f of a.flows) if (!seq.some(d => !d.feature && (d.flows || []).includes(f.id))) err.push(`흐름 ${f.id}: 이 흐름의 시퀀스가 없습니다`);
+  for (const x of Object.values(a.featureById)) if (!x.skipped?.sequence && a.scope !== 'change') for (const f of x.flows || []) if (!seq.some(d => d.feature === x.id && d.flow === f.id) && !seq.some(d => (x.uses || []).includes(d.id) && [].concat(d.flow || []).includes(x.id + '/' + f.id))) err.push(`기능 ${x.id}: 흐름 ${f.id}의 시퀀스가 없습니다. 시퀀스의 flow에 이 id를 적으세요`);
   for (const k of Object.keys(KINDS)) {
     const has = a.diagrams.some(d => d.kind === k), why = a.skipped?.[k];
     if (!has && !why) err.push(`${KINDS[k].tool}(${k})이 없습니다. 그리거나 skipped.${k}에 그리지 않은 이유를 적으세요`);
@@ -207,7 +217,101 @@ function validate(ctx) {
   if (a.course && !fs.existsSync(path.join(ctx.dir, a.course))) err.push(`course 파일이 없습니다 (${a.course})`);
   if (!a.course && !a.skipped?.course) err.push('course가 없습니다. 코스를 만들거나 skipped.course에 이유를 적으세요');
   for (const at of new Set(allRefs(a))) { const r = readRef(ctx, at); if (r.error) err.push(r.error); }
+  if (a.scope === 'change' && !ctx.plan) err.push('scope가 change인데 change.json이 없습니다. `change` 명령으로 만드세요');
+  if (ctx.plan) checkChange(ctx, err, warn);
   return { err, warn };
+}
+
+// ── 커밋 변경분. 무엇이 추가, 수정, 삭제됐는지는 사람이 적지 않고 git에서 읽는다
+const MARKS = ['추가', '수정', '삭제'];
+const diffOf = ctx => ctx.diff ??= (() => { try { return change.read(ctx.root, ctx.plan.base, ctx.plan.head, ctx.dir); } catch (e) { die(e.message); } })();
+// 근거 위치가 변경분에 닿으면 추가나 수정, 아니면 null
+function touch(ctx, at) {
+  const r = parseRef(at), diff = diffOf(ctx), f = diff.byPath.get(locate(ctx, r.file));
+  if (!f) return null;
+  if (!r.from) return { kind: f.status === '추가' ? '추가' : '수정' };
+  const all = lines(locate(ctx, r.file)), rows = change.lined(f, r.from, r.to, n => diff.then(f, n), all);
+  if (!rows.some(x => x.k)) return null;
+  const pad = padOf(all.slice(r.from - 1, r.to)), cut = t => t.slice(Math.min(pad, /^[ \t]*/.exec(t)[0].length)).trimEnd();
+  return { kind: rows.every(x => x.k === '추가' || !x.t.trim()) ? '추가' : '수정', rows: rows.map(({ k, t, w }) => ({ ...(k && { k }), t: cut(t), ...(w != null && { w: cut(w) }) })) };
+}
+const inRange = (h, r) => { const [a, b] = change.reach(h); return !r.from || (a <= r.to && b >= r.from); };
+const hunkName = (f, h) => f.status === '삭제' ? f.path : `${f.path}:${change.reach(h).join('-')}`;
+// 설명에 들어가지 않은 덩어리. 하나라도 빠지면 읽는 사람은 그 변경이 있는 줄 모른다
+function uncovered(ctx) {
+  const p = ctx.plan, skip = new Set((p.skip || []).map(x => x.file)), refs = (p.items || []).flatMap(i => i.code || []).map(parseRef), left = [];
+  for (const f of diffOf(ctx).files) {
+    if (skip.has(f.path)) continue;
+    const mine = refs.filter(r => r.file === f.path);
+    if (!f.hunks.length) { if (!mine.length) left.push(f.path); continue; }
+    for (const h of f.hunks) if (!mine.some(r => inRange(h, r))) left.push(hunkName(f, h));
+  }
+  return left;
+}
+function checkChange(ctx, err, warn) {
+  const p = ctx.plan, a = ctx.atlas, diff = diffOf(ctx), byPath = new Map(diff.files.map(f => [f.path, f]));
+  if (!p.title || !p.summary) err.push('change.json: title과 summary를 적으세요');
+  if (!diff.files.length) return err.push('change.json: 이 범위에는 바뀐 파일이 없습니다');
+  const sets = { flows: a.flows, diagrams: a.diagrams, review: a.review }, seen = new Set();
+  for (const i of p.items || []) {
+    const w = `변경 ${i.id}`;
+    if (!i.id || seen.has(i.id)) err.push(`${w}: id가 없거나 겹칩니다`); seen.add(i.id);
+    if (!MARKS.includes(i.kind)) err.push(`${w}: kind는 ${MARKS.join(', ')} 중 하나여야 합니다`);
+    for (const k of ['title', 'why', 'check', ...(i.kind === '추가' ? [] : ['before']), ...(i.kind === '삭제' ? [] : ['after'])]) if (!i[k]) err.push(`${w}: ${k} 값이 없습니다`);
+    if (!i.code?.length) err.push(`${w}: code에 바뀐 파일이나 줄을 적으세요`);
+    for (const c of i.code || []) { const r = parseRef(c), f = byPath.get(r.file); if (!f) err.push(`${w}: 이 범위에서 바뀌지 않은 파일입니다 (${c})`); else if (r.from && !f.hunks.some(h => inRange(h, r))) err.push(`${w}: 이 줄에는 변경이 없습니다 (${c})`); }
+    for (const [k, list] of Object.entries(sets)) for (const x of i[k] || []) if (!list.some(o => o.id === x)) err.push(`${w}: 없는 id를 가리킵니다 (${k}: ${x})`);
+    for (const x of i.features || []) if (!a.featureById[x]) err.push(`${w}: 없는 id를 가리킵니다 (features: ${x})`);
+  }
+  for (const s of p.skip || []) if (!byPath.has(s.file) || !s.why) err.push(`change.json skip: 바뀐 파일과 이유(why)를 적으세요 (${s.file})`);
+  for (const x of uncovered(ctx)) err.push(`설명하지 않은 변경: ${x}. items의 code에 넣거나 skip에 이유를 적으세요`);
+  for (const [id, list] of Object.entries(p.draws || {})) {
+    if (!a.diagrams.some(d => d.id === id)) err.push(`change.json draws: 없는 그림입니다 (${id})`);
+    for (const m of list) if (!m.text || !['추가', '수정'].includes(m.as)) err.push(`change.json draws ${id}: text와 as(추가 또는 수정)를 적으세요`);
+  }
+  for (const d of a.diagrams) if (!p.draws?.[d.id] && (d.refs || []).some(r => touch(ctx, asRef(r).at))) warn.push(`그림 ${d.id}: 근거 코드가 바뀌었는데 draws에 표시가 없습니다. 그림을 고칠 곳이 있는지 보세요`);
+}
+// 화면에 넣을 변경분
+function changeData(ctx) {
+  const p = ctx.plan, diff = diffOf(ctx), touched = {}, short = h => h ? h.slice(0, 7) : '';
+  for (const at of new Set(allRefs(ctx.atlas))) { const t = touch(ctx, at); if (t) touched[at] = t; }
+  const items = (p.items || []).map(i => {
+    const wanted = new Map();
+    for (const c of i.code) { const r = parseRef(c), f = diff.files.find(f => f.path === r.file); (wanted.get(f) || wanted.set(f, new Set()).get(f)); f.hunks.filter(h => inRange(h, r)).forEach(h => wanted.get(f).add(h)); }
+    return { ...i, code: [...wanted].map(([f, hs]) => ({ file: f.path, status: f.status, binary: f.binary, old: f.renamed ? f.old : undefined, blocks: change.blocks(f, f.hunks.filter(h => hs.has(h))) })) };
+  });
+  const files = diff.files.map(f => ({ file: f.path, status: f.status, old: f.renamed ? f.old : undefined, count: f.count, items: items.filter(i => i.code.some(c => c.file === f.path)).map(i => i.id), skip: (p.skip || []).find(s => s.file === f.path)?.why }));
+  return { title: p.title, summary: p.summary, base: short(p.base), head: short(p.head), log: diff.log, items, files, touched, draws: p.draws || {} };
+}
+// 변경분을 고르고, 무엇이 바뀌었고 지도의 어디에 닿는지 알려 준다
+function changeCmd(ctx, args) {
+  const file = path.join(ctx.dir, 'change.json'), want = args.find(x => !x.startsWith('--'));
+  if (!ctx.plan || want || args.includes('--replace')) {
+    let r; try { r = change.range(ctx.root, want); } catch (e) { die(e.message); }
+    const same = ctx.plan && ctx.plan.base === r.base && ctx.plan.head === r.head;
+    if (ctx.plan && !same && !args.includes('--replace')) die(`다른 변경분의 change.json이 있습니다 (${ctx.plan.title || ctx.plan.base.slice(0, 7)}). 바꾸려면 --replace를 붙이세요.`);
+    if (!same) {
+      ctx.plan = { ...r, title: '', summary: '', items: [], skip: [], draws: {} };
+      if (!diffOf(ctx).files.length) die('이 범위에는 바뀐 파일이 없습니다.');
+      fs.writeFileSync(file, JSON.stringify(ctx.plan, null, 2) + '\n');
+      console.log('만들었습니다: ' + slash(file));
+    }
+  }
+  const diff = diffOf(ctx), a = ctx.atlas;
+  console.log(`범위 ${ctx.plan.base.slice(0, 7)} → ${ctx.plan.head.slice(0, 7) || '커밋하지 않은 수정'}`);
+  diff.log.forEach(([h, s]) => console.log(`  ${h} ${s}`));
+  console.log('바뀐 파일');
+  for (const f of diff.files) console.log(`  [${f.status}] ${f.renamed ? f.old + ' → ' : ''}${f.path}  추가 ${f.count.추가} 수정 ${f.count.수정} 삭제 ${f.count.삭제}${f.binary ? ' (글이 아닌 파일)' : ''}\n${f.status === '수정' ? f.hunks.map(h => '      ' + hunkName(f, h)).join('\n') + '\n' : ''}`.trimEnd());
+  const { moved, changed } = drift(ctx);
+  if (moved.length) console.log(`근거 ${moved.length}곳의 줄이 밀렸습니다. relocate를 먼저 실행하세요. 아래 목록은 그 전까지 정확하지 않습니다.`);
+  if (changed.length) console.log('다시 읽을 근거\n' + changed.map(c => '  ' + c).join('\n'));
+  const hit = [], add = (name, refs) => { const t = refs.filter(Boolean).map(at => fs.existsSync(locate(ctx, parseRef(at).file)) && !readRef(ctx, at).error && touch(ctx, at)).filter(Boolean); if (t.length) hit.push(`  ${name}`); };
+  for (const [tag, m] of [['', a], ...Object.values(a.featureById).map(x => [`기능 ${x.id} `, x])]) for (const f of m.flows || []) (f.steps || []).forEach((s, i) => add(`${tag}흐름 ${f.id} ${i + 1}단계: ${s.title}`, [s.ref]));
+  for (const d of a.diagrams || []) add(`그림 ${d.id}: ${d.question}`, (d.refs || []).map(r => asRef(r).at));
+  for (const v of a.review || []) add(`리뷰 ${v.id}: ${v.title}`, (v.refs || []).map(r => asRef(r).at));
+  console.log(hit.length ? '변경이 닿는 곳\n' + hit.join('\n') : '지도에서 이 변경이 닿는 곳이 없습니다. 바뀐 코드를 지나는 흐름을 더하세요.');
+  const left = uncovered(ctx);
+  console.log(left.length ? '아직 설명하지 않은 변경\n' + left.map(x => '  ' + x).join('\n') : '모든 변경을 설명했습니다.');
 }
 
 // 기능별 학습 코스. 글은 features/<id>.json의 course에 있고, 모양은 codebase-to-course의 CSS와 JS를 쓴다.
@@ -292,6 +396,45 @@ async function browserRenderer() {
         return new Promise((ok, no) => m.renderToString(s.split(/\r?\n/), ok, e => no(new Error(String(e)))));
       }, src.trim());
     },
+    // 그림에서 글자를 찾아 그 글자를 담은 상자에 색을 칠한다. 일곱 도구의 그림에 모두 통한다
+    mark: (svg, marks) => page.evaluate(([svg, marks]) => {
+      const flat = s => s.replace(/[\s\u00a0\u200b]+/g, ''), NS = 'http://www.w3.org/2000/svg';
+      document.body.replaceChildren(document.importNode(new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement, true));
+      const root = document.body.firstElementChild, inv = root.getScreenCTM().inverse(), vb = root.viewBox.baseVal;
+      const box = e => { const r = e.getBoundingClientRect(), p = new DOMPoint(r.left, r.top).matrixTransform(inv), q = new DOMPoint(r.right, r.bottom).matrixTransform(inv); return { x: p.x, y: p.y, w: q.x - p.x, h: q.y - p.y }; };
+      const texts = [...root.querySelectorAll('text,foreignObject')].filter(e => !e.closest('defs') && flat(e.textContent)), shapes = [...root.querySelectorAll('rect,polygon,path,circle,ellipse')].filter(e => !e.closest('defs,marker')).map(box).filter(b => b.w > 8 && b.h > 8);
+      // 낱말마다 따로 그리는 도구가 있어, 한 줄에 이어진 글자는 하나로 묶는다
+      const units = [];
+      for (const e of texts) {
+        const b = box(e), t = flat(e.textContent), p = units.at(-1);
+        if (p && Math.abs(p.b.y - b.y) < b.h * .25 && Math.abs(p.b.h - b.h) < b.h * .3 && b.x - (p.b.x + p.b.w) < b.h * .8 && b.x >= p.b.x + p.b.w - 2) { p.t += t; p.b = { x: p.b.x, y: Math.min(p.b.y, b.y), w: b.x + b.w - p.b.x, h: Math.max(p.b.h, b.h) }; p.parts.push({ t, b }); }
+        else units.push({ t, b, parts: [{ t, b }] });
+      }
+      const every = [...units.flatMap(u => u.parts), ...units.filter(u => u.parts.length > 1)];
+      const missing = [], put = [], used = new Set();
+      for (const m of marks) {
+        const want = flat(m.text), exact = every.filter(e => e.t === want), part = units.flatMap(u => u.parts).filter(e => e.t.includes(want)), hit = exact.length ? exact : part.length ? part : units.filter(e => e.t.includes(want));
+        if (!hit.length) missing.push(m.text);
+        for (const e of hit) {
+          const t = e.b, area = t.w * t.h;
+          const near = shapes.filter(b => b.x <= t.x + 2 && b.y <= t.y + 2 && b.x + b.w >= t.x + t.w - 2 && b.y + b.h >= t.y + t.h - 2 && b.w * b.h < area * 7).sort((a, b) => a.w * a.h - b.w * b.h)[0];
+          const b = near || t, key = [b.x, b.y, b.w, b.h].map(Math.round).join();
+          if (!used.has(key)) { used.add(key); put.push([m.as, b]); }
+        }
+      }
+      const make = (n, o) => { const e = document.createElementNS(NS, n); for (const k in o) e.setAttribute(k, o[k]); return e; };
+      // 그림마다 화면에 나오는 배율이 달라 이름표 크기를 맞춘다
+      const u = vb.width / root.getBoundingClientRect().width;
+      for (const [as, b] of put) {
+        const c = as === '추가' ? '#1A7F37' : '#1F5FD0', p = 2.5 * u, x = Math.max(vb.x + u, b.x - p), y = Math.max(vb.y + u, b.y - p), X = Math.min(vb.x + vb.width - u, b.x + b.w + p), Y = Math.min(vb.y + vb.height - u, b.y + b.h + p);
+        root.append(make('rect', { x, y, width: X - x, height: Y - y, rx: 4 * u, fill: c, 'fill-opacity': .16, stroke: c, 'stroke-width': 2.5 * u }));
+        const w = 30 * u, h = 17 * u, tx = Math.max(vb.x, X - w - (X - x > w * 2.5 ? 14 * u : 0)), ty = Math.max(vb.y, y - h * .7);
+        root.append(make('rect', { x: tx, y: ty, width: w, height: h, rx: 3 * u, fill: c }));
+        const t = make('text', { x: tx + w / 2, y: ty + 12.5 * u, 'text-anchor': 'middle', style: `font:700 ${11 * u}px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;fill:#fff;stroke:none` });
+        t.textContent = as; root.append(t);
+      }
+      return { svg: new XMLSerializer().serializeToString(root), missing };
+    }, [svg, marks]),
     close: async () => { await browser.close(); srv.close(); },
   };
 }
@@ -355,10 +498,11 @@ function sized(s, kind) {
 }
 const cleanSvg = s => s.replace(/<\?xml[^>]*\?>/g, '').replace(/<!DOCTYPE[^>]*>/gi, '').replace(/<!--[\s\S]*?-->/g, '').replace(/<desc[\s\S]*?<\/desc>/g, '').trim();
 
+const markedFile = (ctx, id) => path.join(ctx.dir, 'svg', id + '.changed.svg');
 async function renderAll(ctx, force) {
   const out = path.join(ctx.dir, 'svg'), stampFile = path.join(out, '.stamp.json');
   fs.mkdirSync(out, { recursive: true });
-  const stamp = fs.existsSync(stampFile) ? JSON.parse(readText(stampFile)) : {}, svgs = {}, failed = [];
+  const stamp = fs.existsSync(stampFile) ? JSON.parse(readText(stampFile)) : {}, svgs = {}, marked = {}, failed = [];
   let web;
   const open = async () => (web ??= await browserRenderer());
   try {
@@ -372,10 +516,17 @@ async function renderAll(ctx, force) {
         console.log(`  그림 ${d.id} (${KINDS[d.kind].tool})`);
       } catch (e) { failed.push(`그림 ${d.id} (${d.src}): ${String(e?.message || e).slice(0, 600)}`); }
     }
+    for (const d of ctx.atlas.diagrams) {
+      const list = ctx.plan?.draws?.[d.id], file = markedFile(ctx, d.id);
+      if (!list?.length || !svgs[d.id]) { fs.rmSync(file, { force: true }); continue; }
+      const r = await (await open()).mark(svgs[d.id], list);
+      if (r.missing.length) failed.push(`그림 ${d.id}: 변경 표시를 할 글자가 그림에 없습니다 (${r.missing.join(', ')}). 그림에 보이는 한 줄을 그대로 적으세요`);
+      fs.writeFileSync(file, marked[d.id] = r.svg);
+    }
     for (const [id, s] of Object.entries(svgs)) { const w = +/^<svg width="(\d+)/.exec(s)?.[1]; if (w > 1250) console.log(`  참고: 그림 ${id}: 폭이 ${w}px라 PC에서도 줄여서 보입니다. 방향을 바꾸거나 나누세요`); }
     if (web?.blocked.length) console.log('  막은 외부 요청:', [...new Set(web.blocked)].join(', '));
   } finally { await web?.close(); fs.writeFileSync(stampFile, JSON.stringify(stamp, null, 1)); }
-  return { svgs, failed };
+  return { svgs, marked, failed };
 }
 
 // 코스를 파일 하나로 합친다. 글꼴 서버 연결도 빼서 오프라인에서 열리게 한다.
@@ -407,12 +558,13 @@ async function build(ctx, flags) {
   const { err, warn } = validate(ctx);
   warn.forEach(w => console.log('  참고:', w));
   if (err.length) die('고칠 곳이 있습니다.\n' + err.map(e => '  ' + e).join('\n'));
-  const { svgs, failed } = await renderAll(ctx, flags.has('--force'));
+  const { svgs, marked, failed } = await renderAll(ctx, flags.has('--force'));
   if (failed.length) die('그리지 못한 그림이 있습니다.\n' + failed.map(e => '  ' + e).join('\n'));
 
   const a = structuredClone(ctx.atlas), code = {};
   for (const at of new Set(allRefs(a))) { const c = readRef(ctx, at).code; if (c != null) code[at] = c; }
-  for (const d of a.diagrams) { d.tool = KINDS[d.kind].tool; d.source = readSource(path.join(ctx.dir, d.src)); d.svg = 'data:image/svg+xml;base64,' + Buffer.from(svgs[d.id]).toString('base64'); }
+  for (const d of a.diagrams) { d.tool = KINDS[d.kind].tool; d.source = readSource(path.join(ctx.dir, d.src)); const uri = s => 'data:image/svg+xml;base64,' + Buffer.from(s).toString('base64'); d.svg = uri(svgs[d.id]); if (marked[d.id]) d.marked = uri(marked[d.id]); }
+  if (ctx.plan) a.change = changeData(ctx);
   for (const x of Object.values(a.featureById)) { delete x.diagrams; delete x.review; }
   a.code = code; a.git = commit(ctx.root); a.date = new Date().toLocaleDateString('sv-SE');
   a.courseHtml = a.course ? inlineCourse(path.join(ctx.dir, a.course)) : null;
@@ -434,6 +586,7 @@ async function build(ctx, flags) {
   fs.writeFileSync(path.join(ctx.dir, 'atlas.lock.json'), JSON.stringify({ built: a.date, git: a.git, refs: code }, null, 1));
   const kinds = Object.keys(KINDS).filter(k => a.diagrams.some(d => d.kind === k)).length;
   console.log(`완성: ${slash(out)} (${Math.round(html.length / 1024)}KB)\n  흐름 ${a.flows.length}개, 기능 상세 ${Object.keys(a.featureById).length}개, 그림 ${a.diagrams.length}장(${kinds}종), 리뷰 ${a.review.length}건, 코스 ${a.course ? '전체 1개와 기능별 ' + Object.values(a.featureById).filter(x => x.course).length + '개' : '없음'}, 확인된 근거 ${Object.keys(code).length}곳`);
+  if (a.change) console.log(`  변경분 ${a.change.base} → ${a.change.head || '작업 중'}: 설명 ${a.change.items.length}개, 파일 ${a.change.files.length}개, 강조한 근거 ${Object.keys(a.change.touched).length}곳`);
 }
 
 function check(ctx) {
@@ -461,7 +614,7 @@ function relocate(ctx) {
 // 화면을 실제로 열어 넘침, 깨진 그림, 스크립트 오류, 외부 요청을 찾고 화면을 찍는다
 async function shot(ctx, only) {
   const out = path.join(ctx.dir, 'preview'), url = 'file:///' + slash(path.resolve(ctx.dir, 'index.html')).replace(/^\//, '').split('/').map(encodeURIComponent).join('/').replace('%3A', ':');
-  const every = ['map', ...ctx.atlas.flows.slice(1).map(f => 'map/' + f.id), ...Object.keys(ctx.atlas.featureById).map(f => 'part/' + f), ...(Object.keys(ctx.atlas.featureById).length ? ['part'] : []), ...ctx.atlas.diagrams.map(d => 'draw/' + d.id + (d.story ? '/all' : '')), 'review', ...(ctx.atlas.course ? ['course'] : [])];
+  const every = [...(ctx.plan ? ['change'] : []), 'map', ...ctx.atlas.flows.slice(1).map(f => 'map/' + f.id), ...Object.keys(ctx.atlas.featureById).map(f => 'part/' + f), ...(Object.keys(ctx.atlas.featureById).length ? ['part'] : []), ...ctx.atlas.diagrams.map(d => 'draw/' + d.id + (d.story ? '/all' : '')), 'review', ...(ctx.atlas.course ? ['course'] : [])];
   const views = only.length ? every.filter(v => only.some(o => v === o || v.startsWith(o + '/'))) : every;
   if (!views.length) throw new Error('찍을 화면이 없습니다: ' + only.join(', '));
   if (!only.length) fs.rmSync(out, { recursive: true, force: true });
@@ -489,7 +642,7 @@ async function shot(ctx, only) {
     const whole = run([...pics], 2, async jobs => {
       const p = await b.newPage();
       for (let d; (d = jobs.shift());) {
-        await p.setContent(`<body style="margin:0;background:#fff"><img src="data:image/svg+xml;base64,${fs.readFileSync(path.join(ctx.dir, 'svg', d.id + '.svg')).toString('base64')}">`);
+        await p.setContent(`<body style="margin:0;background:#fff"><img src="data:image/svg+xml;base64,${fs.readFileSync(fs.existsSync(markedFile(ctx, d.id)) ? markedFile(ctx, d.id) : path.join(ctx.dir, 'svg', d.id + '.svg')).toString('base64')}">`);
         await p.waitForFunction(() => document.images[0].complete);
         await p.locator('img').screenshot({ path: path.join(out, `whole-${d.id}.png`) });
       }
@@ -558,6 +711,7 @@ const HELP = `node atlas.mjs <명령> [지도 폴더]
   check <폴더>      근거가 현재 코드와 맞는지 확인
   relocate <폴더>   내용은 같고 줄만 밀린 근거의 번호 고치기
   build <폴더>      그림을 그리고 index.html 만들기 (--accept 바뀐 근거 인정, --force 모두 다시 그리기)
+  change <폴더> [범위]  커밋 변경분을 골라 change.json을 만들고 지도의 어디에 닿는지 보기 (범위: 없으면 마지막 커밋, A..B, 커밋 하나, 작업중)
   shot <폴더>       PC와 휴대폰 화면을 찍고 문제 찾기`;
 if (!cmd || cmd === 'help') console.log(HELP);
 else if (cmd === 'setup') setup();
@@ -565,6 +719,7 @@ else if (cmd === 'doctor') doctor();
 else if (!target) die(HELP);
 else if (cmd === 'init') { fs.mkdirSync(target, { recursive: true }); init(path.resolve(target)); }
 else if (cmd === 'check') check(load(path.resolve(target)));
+else if (cmd === 'change') changeCmd(load(path.resolve(target)), rest);
 else if (cmd === 'relocate') relocate(load(path.resolve(target)));
 else if (cmd === 'build') { await build(load(path.resolve(target)), flags); process.exit(process.exitCode || 0); }
 else if (cmd === 'shot') await shot(load(path.resolve(target)), rest);
