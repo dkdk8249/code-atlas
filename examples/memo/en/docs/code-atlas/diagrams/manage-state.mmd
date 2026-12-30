@@ -1,0 +1,9 @@
+stateDiagram-v2
+  direction LR
+  state "Slot is empty<br/>removed = null" as Empty
+  state "Holding a note<br/>Undo button shown" as Hold
+  [*] --> Empty
+  Empty --> Hold: delete
+  Hold --> Hold: delete again<br/>forgets the earlier note
+  Hold --> Empty: undo
+  Hold --> Empty: 5 s pass

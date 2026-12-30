@@ -1,0 +1,230 @@
+{
+ "id": "find",
+ "name": "查找笔记",
+ "where": "左上角的搜索框",
+ "summary": "在标题和正文中查找词语，缩短列表。输入多个词时，只留下全部包含的笔记。不会询问服务器。",
+ "lanes": [
+  {
+   "name": "画面",
+   "nodes": [
+    {
+     "id": "box",
+     "name": "搜索框",
+     "code": "#search",
+     "desc": "0.15 秒内不再输入，就开始搜索。",
+     "files": [
+      {
+       "at": "public/app.js:87",
+       "note": "0.15 秒预约"
+      }
+     ]
+    },
+    {
+     "id": "list",
+     "name": "笔记列表",
+     "code": "drawList",
+     "desc": "绘制剩下的笔记。一条也没有时显示提示。",
+     "files": [
+      {
+       "at": "public/app.js:18-28",
+       "note": "搜索并绘制"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "搜索",
+   "nodes": [
+    {
+     "id": "search",
+     "name": "挑选和排序",
+     "code": "search",
+     "desc": "不了解画面的纯函数。",
+     "files": [
+      {
+       "at": "public/search.js:8-10",
+       "note": "挑选和排序"
+      }
+     ]
+    },
+    {
+     "id": "text",
+     "name": "可搜索的文字",
+     "code": "text()",
+     "desc": "由每种笔记决定可以搜索什么。",
+     "files": [
+      "public/notes.js:17",
+      "public/notes.js:24"
+     ]
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "id": "find",
+   "name": "按词查找",
+   "sub": "从输入文字到列表变短的过程。",
+   "steps": [
+    {
+     "from": "box",
+     "to": "list",
+     "title": "0.15 秒后要求绘制列表",
+     "desc": "再次输入就取消之前的预约。",
+     "ref": "public/app.js:87"
+    },
+    {
+     "from": "list",
+     "to": "search",
+     "title": "交出全部笔记",
+     "desc": "只看已经在画面上的笔记。",
+     "ref": "public/app.js:18-20"
+    },
+    {
+     "from": "search",
+     "to": "text",
+     "title": "取得每条笔记的文字",
+     "desc": "待办笔记会连同事项一起返回。",
+     "ref": "public/notes.js:24"
+    },
+    {
+     "from": "search",
+     "to": "list",
+     "title": "排好顺序再返回",
+     "desc": "标题中有这个词的笔记排到上面。",
+     "ref": "public/search.js:7-10"
+    }
+   ]
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "find-flow",
+   "kind": "flow",
+   "src": "diagrams/find-flow.mmd",
+   "question": "搜索结果的顺序由谁决定？",
+   "explain": "`search` 先按标题中包含的词数排列，相同时按最近的顺序排列。",
+   "refs": [
+    {
+     "at": "public/search.js:8-10",
+     "note": "挑选和排序"
+    },
+    {
+     "at": "public/app.js:18-28",
+     "note": "搜索并绘制"
+    }
+   ]
+  },
+  {
+   "id": "find-activity",
+   "kind": "activity",
+   "src": "diagrams/find-activity.puml",
+   "question": "哪些笔记会被去掉？",
+   "explain": "只要缺少一个词，就会被去掉。",
+   "refs": [
+    {
+     "at": "public/search.js:3-5",
+     "note": "分成词"
+    },
+    {
+     "at": "public/search.js:8-10",
+     "note": "挑选和排序"
+    }
+   ]
+  },
+  {
+   "id": "find-state",
+   "kind": "state",
+   "src": "diagrams/find-state.mmd",
+   "question": "列表什么时候恢复原样？",
+   "explain": "清空搜索框或新建笔记时恢复。",
+   "refs": [
+    {
+     "at": "public/app.js:87",
+     "note": "0.15 秒预约"
+    },
+    {
+     "at": "public/app.js:18-28",
+     "note": "搜索并绘制"
+    },
+    {
+     "at": "public/app.js:54-55",
+     "note": "新建笔记时"
+    }
+   ]
+  },
+  {
+   "id": "find-timing",
+   "kind": "timing",
+   "src": "diagrams/find-timing.json",
+   "question": "输入期间也会搜索吗？",
+   "explain": "不会。最后一个字之后过了 0.15 秒才搜索一次。",
+   "refs": [
+    {
+     "at": "public/app.js:7",
+     "note": "等待的时间"
+    },
+    {
+     "at": "public/app.js:87",
+     "note": "0.15 秒预约"
+    }
+   ]
+  }
+ ],
+ "uses": [
+  "search-seq",
+  "kinds",
+  "file-data"
+ ],
+ "course": {
+  "title": "直接问笔记",
+  "intro": "搜索不知道笔记的种类。它只会问笔记：“把可搜索的文字给我。”",
+  "talk": [
+   [
+    "搜索",
+    "我在找含有“鸡蛋”的笔记。把可搜索的文字给我。"
+   ],
+   [
+    "文字笔记",
+    "是“购物、牛奶和鸡蛋”。"
+   ],
+   [
+    "待办笔记",
+    "我把标题和事项连起来给你。“待办、打扫、洗衣”。"
+   ],
+   [
+    "搜索",
+    "只留下文字笔记。"
+   ]
+  ],
+  "code": [
+   {
+    "ref": "public/search.js:3",
+    "say": "把输入的内容按空格分开，去掉空的词。"
+   },
+   {
+    "ref": "public/search.js:9",
+    "say": "包含全部词语才会留下。"
+   },
+   {
+    "ref": "public/notes.js:24",
+    "say": "待办笔记会把事项也合成一整段返回。"
+   }
+  ],
+  "quiz": [
+   {
+    "q": "新做了一种图片笔记。想让图片说明也能被搜索到，应该改哪里？",
+    "options": [
+     "`search` 函数",
+     "新笔记种类的 `text()`",
+     "服务器"
+    ],
+    "answer": 1,
+    "why": "搜索只看 `text()` 返回的文字。"
+   }
+  ]
+ },
+ "skipped": {},
+ "review": []
+}

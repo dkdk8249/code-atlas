@@ -1,0 +1,24 @@
+@startuml
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam maxMessageSize 230
+actor "User" as U
+participant "Note screen\napp.js" as P
+participant "Search\nsearch" as Q
+participant "Note\nNote" as K
+autonumber
+U -> P : Type words to find
+P -> P : Wait 0.15 s
+P -> Q : Pass all notes and the words
+alt there are words
+  loop for each note
+    Q -> K : Ask for the text to search
+    K --> Q : Title and text
+  end
+  Q -> Q : Move title matches up
+else the box is empty
+  Q -> Q : Only sort newest first
+end
+Q --> P : Notes that are left
+P --> U : Draw the list again
+@enduml

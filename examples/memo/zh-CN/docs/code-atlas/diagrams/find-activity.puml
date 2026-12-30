@@ -1,0 +1,25 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam maxMessageSize 230
+start
+:把搜索框的文字分成词;
+if (有词吗？) then (是)
+  while (还有笔记吗？) is (是)
+    if (包含全部词语吗？) then (是)
+      :留下; <<#DDF1E4>>
+    else (否)
+      :去掉;
+    endif
+  endwhile (否)
+  :标题中找到的词越多越靠前;
+else (否)
+  :最近修改的在前;
+endif
+if (还有剩下的笔记吗？) then (是)
+  :绘制列表;
+else (否)
+  :“没有找到笔记”; <<#FBE9D3>>
+endif
+stop
+@enduml

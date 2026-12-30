@@ -1,0 +1,37 @@
+{
+ "signal": [
+  {
+   "name": "Delete",
+   "wave": "010.........."
+  },
+  {},
+  {
+   "name": "Undo for 5 s",
+   "wave": "01.........0.",
+   "node": "...........b."
+  },
+  {
+   "name": "0.6 s to save",
+   "wave": "01.0.........",
+   "node": "...a........."
+  },
+  {
+   "name": "Save to server",
+   "wave": "0..1.0.......",
+   "node": "...c........."
+  },
+  {},
+  {
+   "name": "Undo button",
+   "wave": "01.........0.",
+   "node": "...........d."
+  }
+ ],
+ "edge": [
+  "a~>c",
+  "b~>d"
+ ],
+ "config": {
+  "hscale": 1
+ }
+}

@@ -4,18 +4,18 @@
 
 A small program made to show what code-atlas produces. It runs on Node.js with nothing else to install.
 
-![The notepad](../../docs/images/example-app.png)
+![The notepad](../../docs/images/en/example-app.png)
 
 Run the program (http://localhost:4170):
 
 ```sh
-node server.js
+node en/server.js
 ```
 
-Make the working map, then open `docs/code-atlas/index.html`. Run the code-atlas `setup` first.
+Make the working map, then open `en/docs/code-atlas/index.html`. Run the code-atlas `setup` first.
 
 ```sh
-node build-map.mjs
+node build-map.mjs en
 ```
 
-Some problems, such as overlapping saves, are left unfixed on purpose to show what the review screen looks like. The program and its map are in Korean.
+Some problems, such as overlapping saves, are left unfixed on purpose to show what the review screen looks like.

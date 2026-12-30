@@ -1,0 +1,24 @@
+@startuml
+skinparam defaultFontName "Yu Gothic UI"
+skinparam shadowing false
+skinparam maxMessageSize 230
+actor "ユーザー" as U
+participant "メモ画面\napp.js" as P
+participant "検索\nsearch" as Q
+participant "メモ\nNote" as K
+autonumber
+U -> P : 探す言葉を打つ
+P -> P : 0.15 秒待つ
+P -> Q : メモ全部と言葉を渡す
+alt 言葉がある
+  loop メモごとに
+    Q -> K : 検索用の文字をもらう
+    K --> Q : タイトルと本文
+  end
+  Q -> Q : タイトルで見つかったものを上へ
+else 空なら
+  Q -> Q : 新しい順に並べるだけ
+end
+Q --> P : 残ったメモ
+P --> U : 一覧を描き直す
+@enduml

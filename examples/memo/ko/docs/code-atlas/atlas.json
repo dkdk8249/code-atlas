@@ -1,0 +1,1228 @@
+{
+ "lang": "ko",
+ "title": "메모장 작동 지도",
+ "intro": "글과 할 일을 적는 작은 메모장입니다. 저장 단추가 없습니다. 쓰기를 멈추면 0.6초 뒤에 스스로 저장합니다.",
+ "root": "../..",
+ "roots": {},
+ "lanes": [
+  {
+   "name": "사용자가 만지는 곳",
+   "nodes": [
+    {
+     "id": "screen",
+     "name": "메모 화면",
+     "code": "app.js",
+     "desc": "글자와 단추를 받아 메모를 바꿉니다. 저장은 직접 하지 않고 맡깁니다.",
+     "files": [
+      {
+       "at": "public/app.js:82-88",
+       "note": "단추와 함수를 잇는 곳"
+      }
+     ]
+    },
+    {
+     "id": "list",
+     "name": "메모 목록",
+     "code": "drawList",
+     "desc": "찾기 칸의 낱말에 맞는 메모만 그립니다.",
+     "files": [
+      "public/app.js:18-28"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "일하는 곳",
+   "nodes": [
+    {
+     "id": "kinds",
+     "name": "메모의 종류",
+     "code": "Note",
+     "desc": "글 메모와 할 일 메모입니다. 저장할 모양과 찾을 글을 스스로 압니다.",
+     "files": [
+      "public/notes.js"
+     ]
+    },
+    {
+     "id": "search",
+     "name": "찾기",
+     "code": "search",
+     "desc": "낱말이 모두 들어 있는 메모를 고르고 순서를 정합니다.",
+     "files": [
+      "public/search.js"
+     ]
+    },
+    {
+     "id": "saver",
+     "name": "자동 저장",
+     "code": "AutoSave",
+     "desc": "쓰기를 멈출 때까지 기다렸다가 저장하고, 실패하면 다시 해 봅니다.",
+     "files": [
+      "public/autosave.js"
+     ]
+    },
+    {
+     "id": "undo",
+     "name": "되돌리기 자리",
+     "code": "removed",
+     "desc": "방금 지운 메모 하나를 5초 동안 들고 있습니다.",
+     "files": [
+      "public/app.js:61-70"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "저장하는 곳",
+   "nodes": [
+    {
+     "id": "server",
+     "name": "서버",
+     "code": "server.js",
+     "desc": "메모를 내주고 받습니다. 받은 것을 통째로 파일에 씁니다.",
+     "files": [
+      "server.js:32-39"
+     ]
+    },
+    {
+     "id": "file",
+     "name": "저장 파일",
+     "code": "notes.json",
+     "desc": "모든 메모가 들어 있는 파일 하나입니다.",
+     "files": [
+      "server.js:8"
+     ]
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "id": "write",
+   "name": "쓰면 저장되기",
+   "sub": "저장 단추가 없는데 언제 저장될까요?",
+   "features": [
+    "autosave"
+   ],
+   "course": {
+    "id": "module-1",
+    "title": "저장 단추가 없는 메모장"
+   },
+   "steps": [
+    {
+     "from": "screen",
+     "to": "kinds",
+     "title": "친 글자를 메모에 넣습니다",
+     "desc": "글 메모면 내용으로, 할 일 메모면 줄마다 항목으로 바꿔 넣습니다.",
+     "ref": "public/app.js:41-45"
+    },
+    {
+     "from": "screen",
+     "to": "saver",
+     "title": "바뀌었다고 알립니다",
+     "desc": "여기서는 저장하지 않습니다. 알리기만 하고 바로 다음 글자를 받습니다.",
+     "ref": "public/app.js:46-48"
+    },
+    {
+     "from": "saver",
+     "to": "saver",
+     "title": "0.6초를 셉니다",
+     "desc": "또 알림이 오면 앞의 예약을 지우고 처음부터 셉니다.",
+     "ref": "public/autosave.js:20-23"
+    },
+    {
+     "from": "saver",
+     "to": "server",
+     "title": "메모 전체를 보냅니다",
+     "desc": "고친 메모 하나가 아니라 모든 메모를 한꺼번에 보냅니다.",
+     "ref": "public/app.js:13-16"
+    },
+    {
+     "from": "server",
+     "to": "file",
+     "title": "새 파일을 만들어 바꿔 끼웁니다",
+     "desc": "쓰다가 멈춰도 원래 파일이 망가지지 않게 하려는 순서입니다.",
+     "ref": "server.js:18-21"
+    },
+    {
+     "from": "saver",
+     "to": "screen",
+     "title": "\"저장됨\"을 보여 줍니다",
+     "desc": "보내는 동안 또 썼으면 \"쓰는 중\"으로 남겨 둡니다. 다음 예약이 저장합니다.",
+     "ref": "public/autosave.js:28-30"
+    }
+   ]
+  },
+  {
+   "id": "search",
+   "name": "메모 찾기",
+   "sub": "찾기 칸에 쓴 낱말로 목록이 줄어드는 길입니다.",
+   "features": [
+    "find"
+   ],
+   "course": {
+    "id": "module-2",
+    "title": "찾기와 지우기"
+   },
+   "steps": [
+    {
+     "from": "screen",
+     "to": "screen",
+     "title": "0.15초 기다립니다",
+     "desc": "글자를 치는 동안 목록이 자꾸 바뀌지 않게 합니다.",
+     "ref": "public/app.js:87"
+    },
+    {
+     "from": "list",
+     "to": "search",
+     "title": "메모 전체와 낱말을 넘깁니다",
+     "desc": "찾기는 화면을 모릅니다. 받은 것만 보고 골라서 돌려줍니다.",
+     "ref": "public/app.js:18-20"
+    },
+    {
+     "from": "search",
+     "to": "kinds",
+     "title": "메모마다 찾을 글을 물어봅니다",
+     "desc": "할 일 메모는 항목까지 이어 붙여 답합니다. 그래서 종류가 늘어도 찾기는 고치지 않습니다.",
+     "ref": "public/search.js:8-10"
+    },
+    {
+     "from": "search",
+     "to": "list",
+     "title": "제목에서 찾은 것을 위로 올립니다",
+     "desc": "점수가 같으면 최근에 고친 메모가 먼저입니다.",
+     "ref": "public/search.js:7-10"
+    }
+   ]
+  },
+  {
+   "id": "remove",
+   "name": "지우고 되돌리기",
+   "sub": "묻지 않고 지우는 대신 5초를 줍니다.",
+   "features": [
+    "manage"
+   ],
+   "course": {
+    "id": "module-2",
+    "title": "찾기와 지우기"
+   },
+   "steps": [
+    {
+     "from": "screen",
+     "to": "undo",
+     "title": "지운 메모를 맡깁니다",
+     "desc": "자리는 하나뿐입니다. 연달아 지우면 앞의 것은 잊습니다.",
+     "ref": "public/app.js:62-63"
+    },
+    {
+     "from": "undo",
+     "to": "undo",
+     "title": "5초를 셉니다",
+     "desc": "시간이 지나면 자리를 비우고 단추를 감춥니다.",
+     "ref": "public/app.js:66-67"
+    },
+    {
+     "from": "screen",
+     "to": "saver",
+     "title": "지운 상태로 저장을 맡깁니다",
+     "desc": "5초를 기다리지 않고 저장합니다. 그래서 되돌리지 않고 닫으면 지워진 채로 남습니다.",
+     "ref": "public/app.js:67-69"
+    },
+    {
+     "from": "undo",
+     "to": "screen",
+     "title": "되돌리면 그대로 돌아옵니다",
+     "desc": "맡겨 둔 메모를 목록에 다시 넣고 한 번 더 저장합니다.",
+     "ref": "public/app.js:73-80"
+    }
+   ]
+  }
+ ],
+ "stores": [
+  {
+   "title": "파일에 저장됩니다",
+   "items": [
+    "메모의 제목, 내용, 할 일 항목",
+    "마지막으로 고친 시각"
+   ]
+  },
+  {
+   "title": "다시 만듭니다",
+   "items": [
+    "목록의 순서와 찾기 결과"
+   ]
+  },
+  {
+   "title": "창을 닫으면 사라집니다",
+   "items": [
+    "방금 지운 메모",
+    "아직 0.6초가 지나지 않은 글"
+   ]
+  }
+ ],
+ "notes": [
+  {
+   "title": "디바운스",
+   "body": "글자를 칠 때마다 일하지 않고, 멈출 때까지 기다렸다가 한 번만 하는 방법입니다. 이 프로그램은 저장(0.6초)과 찾기(0.15초)에 씁니다."
+  },
+  {
+   "title": "상속",
+   "body": "`TextNote`와 `TodoNote`는 `Note`의 공통 부분을 물려받고, 다른 부분만 덧붙입니다."
+  }
+ ],
+ "fix": [
+  {
+   "what": "저장까지 기다리는 시간",
+   "files": [
+    "public/autosave.js:2"
+   ]
+  },
+  {
+   "what": "되돌릴 수 있는 시간",
+   "files": [
+    "public/app.js:7"
+   ]
+  },
+  {
+   "what": "새 메모 종류 더하기",
+   "files": [
+    "public/notes.js:28-30"
+   ]
+  }
+ ],
+ "pics": {
+  "mlist": "<path d=\"M4 29h82v117H4z\" fill=\"#F1F4F6\"/><path d=\"M10 36h70v14H10z\" fill=\"#fff\" stroke=\"#8FA3A8\"/><text x=\"12\" y=\"70\" font-size=\"12\" fill=\"#14202B\">$1</text><text x=\"12\" y=\"94\" font-size=\"12\" fill=\"#14202B\">$2</text><text x=\"12\" y=\"118\" font-size=\"12\" fill=\"#14202B\">$3</text><path d=\"M100 66h110v6H100zM100 82h90v6H100zM100 98h102v6H100z\" fill=\"#C9D3D6\"/>",
+  "memo": "<path d=\"M4 29h62v117H4z\" fill=\"#F1F4F6\"/><path d=\"M10 38h50v14H10z\" fill=\"#DCE9F9\"/><path d=\"M10 58h44v6H10zM10 72h48v6H10z\" fill=\"#C9D3D6\"/><text x=\"78\" y=\"68\" font-size=\"15\" font-weight=\"700\" fill=\"#14202B\">$1</text><path d=\"M78 82h120v6H78zM78 96h96v6H78zM78 110h108v6H78z\" fill=\"#C9D3D6\"/>",
+  "memo-s": "<rect x=\"80\" y=\"58\" width=\"80\" height=\"60\" rx=\"4\" fill=\"#fff\" stroke=\"#14202B\" stroke-width=\"1.6\"/><path d=\"M90 70h40v7H90z\" fill=\"#2F6DB5\"/><path d=\"M90 84h60v5H90zM90 96h52v5H90z\" fill=\"#C9D3D6\"/>"
+ },
+ "diagrams": [
+  {
+   "id": "whole",
+   "kind": "flow",
+   "src": "diagrams/whole.mmd",
+   "question": "쓴 글은 어디를 거쳐 파일에 남나?",
+   "explain": "화면이 메모를 바꾸고, 자동 저장이 0.6초 뒤에 서버로 보내고, 서버가 파일 하나에 씁니다. 파일을 읽는 것은 처음 열 때 한 번뿐입니다.",
+   "refs": [
+    {
+     "at": "public/app.js:40-48",
+     "note": "글자를 칠 때마다"
+    },
+    {
+     "at": "public/app.js:13-16",
+     "note": "메모 전체를 보냄"
+    },
+    {
+     "at": "server.js:17-22",
+     "note": "임시 파일에 쓰고 이름 바꾸기"
+    },
+    {
+     "at": "public/app.js:89-90",
+     "note": "처음 열 때"
+    }
+   ],
+   "flows": [
+    "write",
+    "search",
+    "remove"
+   ]
+  },
+  {
+   "id": "save-seq",
+   "kind": "sequence",
+   "src": "diagrams/save-seq.puml",
+   "question": "쓰기를 멈추면 누가 차례로 일하나?",
+   "explain": "화면은 알리기만 합니다. 자동 저장이 때를 정하고, 서버가 파일에 씁니다. 그래서 저장하는 동안에도 계속 쓸 수 있습니다.",
+   "refs": [
+    {
+     "at": "public/app.js:40-48",
+     "note": "글자를 칠 때마다"
+    },
+    {
+     "at": "public/autosave.js:14-17",
+     "note": "앞 예약을 지우고 다시 셈"
+    },
+    {
+     "at": "public/autosave.js:20-23",
+     "note": "타이머"
+    },
+    {
+     "at": "public/app.js:13-16",
+     "note": "메모 전체를 보냄"
+    },
+    {
+     "at": "server.js:17-22",
+     "note": "임시 파일에 쓰고 이름 바꾸기"
+    },
+    {
+     "at": "public/autosave.js:28-30",
+     "note": "저장한 뒤"
+    },
+    {
+     "at": "public/autosave.js:31-35",
+     "note": "다시 시도"
+    }
+   ],
+   "flows": [
+    "write"
+   ],
+   "flow": "autosave/save",
+   "story": {
+    "icons": {
+     "U": "person",
+     "P": "window",
+     "X": "clock",
+     "H": "server",
+     "D": "file"
+    },
+    "code": [
+     1,
+     2,
+     3,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     4,
+     5,
+     7,
+     4
+    ],
+    "cuts": [
+     {
+      "at": 0,
+      "title": "쓰기 전",
+      "text": "화면 오른쪽 위에 \"저장됨\"이 보입니다.",
+      "pic": "win memo(장보기) label(저장됨)@200,40*.8"
+     },
+     {
+      "at": 1,
+      "title": "글자를 칩니다",
+      "text": "표시가 \"쓰는 중\"으로 바뀝니다. 아직 아무것도 보내지 않았습니다.",
+      "pic": "win memo(장보기) label(쓰는 중)@200,40*.8 cur@150,86"
+     },
+     {
+      "at": 3,
+      "title": "0.6초를 셉니다",
+      "text": "또 치면 처음부터 다시 셉니다. 그래서 한 글자마다 저장하지 않습니다.",
+      "pic": "win memo(장보기) label(쓰는 중)@200,40*.8 label(0.6초 세는 중)@185,132*.8"
+     },
+     {
+      "at": 7,
+      "title": "서버로 보냅니다",
+      "text": "바뀐 메모 하나가 아니라 메모 전체를 보냅니다.",
+      "pic": "server(서버)@185,84 arrow@120,84 memo-s@60,84"
+     },
+     {
+      "at": 10,
+      "title": "파일에 남았습니다",
+      "text": "이제 창을 닫아도 글이 남아 있습니다.",
+      "pic": "win memo(장보기) label(저장됨)@200,40*.8 ok@200,116*.8"
+     }
+    ],
+    "time": {
+     "rows": [
+      {
+       "name": "지금 방식: 멈추면 저장",
+       "lanes": [
+        [
+         "화면",
+         [
+          [
+           "user",
+           45,
+           "글자 다섯 개"
+          ],
+          [
+           "free",
+           55,
+           "계속 쓸 수 있음"
+          ]
+         ]
+        ],
+        [
+         "뒤에서",
+         [
+          [
+           "none",
+           60,
+           ""
+          ],
+          [
+           "bg",
+           20,
+           "저장 1번"
+          ],
+          [
+           "none",
+           20,
+           ""
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "name": "글자마다 저장했다면 (가상)",
+       "lanes": [
+        [
+         "화면",
+         [
+          [
+           "user",
+           45,
+           "글자 다섯 개"
+          ],
+          [
+           "free",
+           55,
+           "계속 쓸 수 있음"
+          ]
+         ]
+        ],
+        [
+         "뒤에서",
+         [
+          [
+           "none",
+           5,
+           ""
+          ],
+          [
+           "bg",
+           19,
+           "저장"
+          ],
+          [
+           "bg",
+           19,
+           "저장"
+          ],
+          [
+           "bg",
+           19,
+           "저장"
+          ],
+          [
+           "bg",
+           19,
+           "저장"
+          ],
+          [
+           "bg",
+           19,
+           "저장"
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "note": "기다렸다가 한 번만 보내면 저장 횟수가 줄어듭니다. 대신 마지막 0.6초 동안 쓴 글은 아직 화면에만 있습니다."
+    },
+    "like": {
+     "intro": "말이 끝날 때까지 기다렸다가 받아 적는 서기와 비슷합니다.",
+     "cards": [
+      [
+       "person",
+       "말하는 사람 = 글자 치기",
+       "말을 이어 가면 서기는 계속 기다립니다."
+      ],
+      [
+       "clock",
+       "잠깐의 침묵 = 0.6초",
+       "조용해지면 말이 끝났다고 보고 적기 시작합니다."
+      ],
+      [
+       "book",
+       "회의록 = notes.json",
+       "한 줄만 고치지 않고 전체를 새로 적습니다."
+      ],
+      [
+       "bell",
+       "\"못 적었어요\" = 다시 시도",
+       "두 번 더 해 보고, 그래도 안 되면 알립니다."
+      ]
+     ]
+    },
+    "fork": {
+     "rows": [
+      [
+       "0.6초 동안 조용했나?",
+       "아니요",
+       "처음부터 다시 셉니다."
+      ],
+      [
+       "서버가 받았나?",
+       "아니요",
+       "2초 뒤 다시 보냅니다. 두 번 더 실패하면 \"저장하지 못함\"이 뜹니다."
+      ],
+      [
+       "보내는 동안 가만히 있었나?",
+       "아니요",
+       "\"쓰는 중\"으로 남고 곧 한 번 더 저장합니다."
+      ]
+     ],
+     "no": [
+      "예",
+      "예",
+      "예"
+     ],
+     "last": "\"저장됨\"이 보입니다."
+    }
+   }
+  },
+  {
+   "id": "search-seq",
+   "kind": "sequence",
+   "src": "diagrams/search-seq.puml",
+   "question": "찾기 칸에 쓰면 무슨 일이 이어지나?",
+   "explain": "0.15초 기다린 뒤 메모마다 찾을 글을 받아 견줍니다. 서버에는 묻지 않습니다.",
+   "refs": [
+    {
+     "at": "public/app.js:87",
+     "note": "기다림"
+    },
+    {
+     "at": "public/app.js:18-28",
+     "note": "찾고 그리기"
+    },
+    {
+     "at": "public/search.js:9",
+     "note": "메모마다 견줌"
+    },
+    {
+     "at": "public/notes.js:17",
+     "note": "찾을 글"
+    },
+    {
+     "at": "public/search.js:10",
+     "note": "제목이 먼저"
+    },
+    {
+     "at": "public/search.js:5",
+     "note": "빈칸일 때"
+    }
+   ],
+   "flows": [
+    "search"
+   ],
+   "flow": "find/find",
+   "story": {
+    "icons": {
+     "U": "person",
+     "P": "window",
+     "Q": "scissors",
+     "K": "note"
+    },
+    "code": [
+     1,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     2,
+     2
+    ],
+    "cuts": [
+     {
+      "at": 0,
+      "title": "모두 보입니다",
+      "text": "찾기 칸이 비어 있으면 최근에 고친 순서로 나옵니다.",
+      "pic": "win mlist(장보기|여행 준비|회의 기록)"
+     },
+     {
+      "at": 2,
+      "title": "낱말을 씁니다",
+      "text": "0.15초 동안 더 치지 않으면 찾기 시작합니다.",
+      "pic": "win mlist(장보기|여행 준비|회의 기록) label(찾기: 달걀)@175,48*.8"
+     },
+     {
+      "at": 5,
+      "title": "메모마다 살핍니다",
+      "text": "제목과 내용을 함께 봅니다. 할 일 메모는 항목도 봅니다.",
+      "pic": "win mlist(장보기|여행 준비|회의 기록) cur@120,60"
+     },
+     {
+      "at": 8,
+      "title": "맞는 것만 남습니다",
+      "text": "제목에서 찾은 메모가 위로 올라갑니다.",
+      "pic": "win mlist(장보기) ok@190,60*.8"
+     }
+    ],
+    "time": {
+     "rows": [
+      {
+       "name": "지금 방식: 0.15초 모아서 찾기",
+       "lanes": [
+        [
+         "화면",
+         [
+          [
+           "user",
+           30,
+           "\"달걀\" 치기"
+          ],
+          [
+           "none",
+           10,
+           "0.15초"
+          ],
+          [
+           "run",
+           12,
+           "찾기 1번"
+          ],
+          [
+           "free",
+           48,
+           "결과"
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "name": "글자마다 찾았다면 (가상)",
+       "lanes": [
+        [
+         "화면",
+         [
+          [
+           "user",
+           15,
+           "달"
+          ],
+          [
+           "run",
+           12,
+           "찾기"
+          ],
+          [
+           "user",
+           15,
+           "걀"
+          ],
+          [
+           "run",
+           12,
+           "찾기"
+          ],
+          [
+           "free",
+           46,
+           "결과"
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "note": "글자를 치는 동안 목록이 자꾸 바뀌지 않게 하려는 짧은 기다림입니다."
+    },
+    "like": {
+     "intro": "도서관에서 사서에게 책을 부탁하는 일과 비슷합니다.",
+     "cards": [
+      [
+       "person",
+       "부탁하는 말 = 찾을 낱말",
+       "말을 마칠 때까지 사서가 잠깐 기다립니다."
+      ],
+      [
+       "book",
+       "책의 소개 글 = text()",
+       "책 종류마다 소개하는 내용이 다릅니다."
+      ],
+      [
+       "tray",
+       "책 수레 = 찾은 목록",
+       "제목이 맞는 책을 맨 위에 올려 줍니다."
+      ]
+     ]
+    },
+    "fork": {
+     "rows": [
+      [
+       "찾기 칸에 낱말이 있나?",
+       "아니요",
+       "전체를 최근 순으로 보여 줍니다."
+      ],
+      [
+       "낱말이 모두 들어 있나?",
+       "아니요",
+       "그 메모는 목록에서 빠집니다."
+      ],
+      [
+       "제목에도 있나?",
+       "예",
+       "다른 메모보다 위에 놓입니다."
+      ]
+     ],
+     "no": [
+      "예",
+      "예",
+      "아니요"
+     ],
+     "last": "찾은 메모끼리 최근 순으로 놓입니다."
+    }
+   }
+  },
+  {
+   "id": "remove-seq",
+   "kind": "sequence",
+   "src": "diagrams/remove-seq.puml",
+   "question": "지운 메모는 언제까지 돌아올 수 있나?",
+   "explain": "5초입니다. 그동안 화면이 메모를 들고 있습니다. 저장은 5초를 기다리지 않습니다.",
+   "refs": [
+    {
+     "at": "public/app.js:62-69",
+     "note": "지우기"
+    },
+    {
+     "at": "public/app.js:73-80",
+     "note": "되돌리기"
+    },
+    {
+     "at": "public/app.js:71",
+     "note": "자리 비우기"
+    }
+   ],
+   "flows": [
+    "remove"
+   ],
+   "flow": "manage/remove",
+   "story": {
+    "icons": {
+     "U": "person",
+     "P": "window",
+     "B": "box",
+     "X": "clock"
+    },
+    "code": [
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     3,
+     3
+    ],
+    "cuts": [
+     {
+      "at": 0,
+      "title": "메모가 두 개",
+      "text": "지울 메모를 열어 둔 모습입니다.",
+      "pic": "win mlist(장보기|여행 준비)"
+     },
+     {
+      "at": 4,
+      "title": "바로 사라집니다",
+      "text": "\"정말 지울까요?\"라고 묻지 않습니다. 대신 되돌리기 단추가 나옵니다.",
+      "pic": "win mlist(여행 준비) msg(지웠습니다)@120,118*.8"
+     },
+     {
+      "at": 7,
+      "title": "5초 안에 되돌리면",
+      "text": "맡겨 둔 메모가 그대로 돌아옵니다.",
+      "pic": "win mlist(장보기|여행 준비) ok@190,60*.8"
+     },
+     {
+      "at": 9,
+      "title": "5초가 지나면",
+      "text": "단추가 사라지고 메모를 되살릴 길이 없습니다.",
+      "pic": "win mlist(여행 준비) no@190,60*.8"
+     }
+    ],
+    "time": {
+     "rows": [
+      {
+       "name": "지금 방식: 지우고 5초 기다림",
+       "lanes": [
+        [
+         "화면",
+         [
+          [
+           "user",
+           10,
+           "지우기"
+          ],
+          [
+           "free",
+           90,
+           "바로 다른 메모를 쓸 수 있음"
+          ]
+         ]
+        ],
+        [
+         "뒤에서",
+         [
+          [
+           "none",
+           10,
+           ""
+          ],
+          [
+           "bg",
+           60,
+           "되돌리기 5초"
+          ],
+          [
+           "none",
+           30,
+           ""
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "name": "먼저 물어봤다면 (가상)",
+       "lanes": [
+        [
+         "화면",
+         [
+          [
+           "user",
+           10,
+           "지우기"
+          ],
+          [
+           "stop",
+           35,
+           "\"정말 지울까요?\""
+          ],
+          [
+           "user",
+           10,
+           "예"
+          ],
+          [
+           "free",
+           45,
+           "다시 사용"
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "note": "묻지 않아서 빠르지만, 5초가 지난 뒤에 알아차리면 늦습니다."
+    },
+    "like": {
+     "intro": "음식점에서 다 먹은 그릇을 치우는 일과 비슷합니다.",
+     "cards": [
+      [
+       "tray",
+       "쟁반에 올리기 = removed",
+       "바로 버리지 않고 잠깐 들고 있습니다."
+      ],
+      [
+       "clock",
+       "\"아직 먹고 있어요\" = 5초",
+       "그 사이에 말하면 도로 내려놓습니다."
+      ],
+      [
+       "trash",
+       "설거지통 = 비우기",
+       "한 번 넣으면 돌려받을 수 없습니다."
+      ],
+      [
+       "box",
+       "쟁반은 하나 = 한 개만 기억",
+       "새 그릇을 올리면 앞의 그릇은 버려집니다."
+      ]
+     ]
+    },
+    "fork": {
+     "rows": [
+      [
+       "5초가 지났나?",
+       "예",
+       "되돌릴 수 없습니다."
+      ],
+      [
+       "그 사이 다른 메모를 또 지웠나?",
+       "예",
+       "마지막에 지운 것만 돌아옵니다."
+      ]
+     ],
+     "no": [
+      "아니요",
+      "아니요"
+     ],
+     "last": "지운 메모가 그대로 돌아옵니다."
+    }
+   }
+  },
+  {
+   "id": "save-activity",
+   "kind": "activity",
+   "src": "diagrams/save-activity.puml",
+   "question": "저장이 갈라지는 곳은 어디인가?",
+   "explain": "또 썼는지, 서버가 받았는지, 몇 번째 실패인지에 따라 네 갈래로 끝납니다.",
+   "refs": [
+    {
+     "at": "public/autosave.js:14-17",
+     "note": "앞 예약을 지우고 다시 셈"
+    },
+    {
+     "at": "public/autosave.js:28-30",
+     "note": "저장한 뒤"
+    },
+    {
+     "at": "public/autosave.js:31-35",
+     "note": "다시 시도"
+    }
+   ],
+   "flows": [
+    "write"
+   ]
+  },
+  {
+   "id": "kinds",
+   "kind": "inherit",
+   "src": "diagrams/kinds.nomnoml",
+   "question": "메모 종류를 더하려면 무엇을 만들어야 하나?",
+   "explain": "`Note`를 물려받아 찾을 글(`text`)과 저장할 모양(`toJSON`)을 덧붙이고, `KINDS`에 이름을 올립니다.",
+   "refs": [
+    {
+     "at": "public/notes.js:2-7",
+     "note": "공통 부분"
+    },
+    {
+     "at": "public/notes.js:14-19",
+     "note": "글 메모"
+    },
+    {
+     "at": "public/notes.js:21-26",
+     "note": "할 일 메모"
+    },
+    {
+     "at": "public/notes.js:28-31",
+     "note": "파일을 읽을 때 종류를 고름"
+    }
+   ],
+   "flows": [
+    "write",
+    "search",
+    "remove"
+   ]
+  },
+  {
+   "id": "file-data",
+   "kind": "data",
+   "src": "diagrams/file.dbml",
+   "question": "notes.json에는 무엇이 들어 있나?",
+   "explain": "메모의 배열 하나입니다. `kind`가 글이면 `body`가, 할 일이면 `items`가 붙습니다.",
+   "refs": [
+    {
+     "at": "public/notes.js:2-7",
+     "note": "공통 부분"
+    },
+    {
+     "at": "public/notes.js:14-19",
+     "note": "글 메모"
+    },
+    {
+     "at": "public/notes.js:21-26",
+     "note": "할 일 메모"
+    },
+    {
+     "at": "server.js:17-22",
+     "note": "임시 파일에 쓰고 이름 바꾸기"
+    }
+   ],
+   "flows": [
+    "write",
+    "search",
+    "remove"
+   ]
+  },
+  {
+   "id": "save-state",
+   "kind": "state",
+   "src": "diagrams/save-state.mmd",
+   "question": "오른쪽 위의 표시는 언제 바뀌나?",
+   "explain": "다섯 가지 상태가 있습니다. 어느 상태에서든 다시 쓰면 \"쓰는 중\"으로 돌아갑니다.",
+   "refs": [
+    {
+     "at": "public/app.js:8",
+     "note": "화면에 나오는 말"
+    },
+    {
+     "at": "public/autosave.js:14-17",
+     "note": "앞 예약을 지우고 다시 셈"
+    },
+    {
+     "at": "public/autosave.js:25-37",
+     "note": "상태를 바꾸는 곳"
+    }
+   ],
+   "flows": [
+    "write"
+   ]
+  },
+  {
+   "id": "save-timing",
+   "kind": "timing",
+   "src": "diagrams/save-timing.json",
+   "question": "글자를 치는 동안 저장은 몇 번 일어나나?",
+   "explain": "한 번입니다. 마지막 글자에서 0.6초가 지나야 저장이 시작됩니다. 칸의 폭은 실제 시간이 아니라 순서입니다.",
+   "refs": [
+    {
+     "at": "public/autosave.js:2",
+     "note": "기다리는 시간"
+    },
+    {
+     "at": "public/autosave.js:20-23",
+     "note": "타이머"
+    }
+   ],
+   "flows": [
+    "write"
+   ]
+  }
+ ],
+ "skipped": {},
+ "review": [
+  {
+   "id": "late-save",
+   "level": "높음",
+   "checked": "실행해서 확인",
+   "title": "늦게 도착한 옛 저장이 새 글을 덮습니다",
+   "what": "첫 저장이 느려서 두 번째 저장보다 늦게 끝나면 파일에는 옛 글이 남습니다. 화면에는 \"저장됨\"이 보입니다.",
+   "why": "앞 저장이 끝나기를 기다리지 않고 다음 저장을 보냅니다. 서버는 도착한 순서대로 파일을 통째로 바꿉니다.",
+   "verify": "첫 PUT 요청만 2.5초 늦추고 제목을 두 번 고쳤습니다. 화면은 나중 제목, `notes.json`은 먼저 쓴 제목이었습니다.",
+   "fix": "저장 중이면 새로 보내지 않고, 끝난 뒤 한 번 더 저장합니다.",
+   "flows": [
+    "write"
+   ],
+   "features": [
+    "autosave"
+   ],
+   "diagrams": [
+    "save-timing",
+    "save-seq"
+   ],
+   "refs": [
+    {
+     "at": "public/autosave.js:20-23",
+     "note": "저장 중인지 보지 않음"
+    },
+    {
+     "at": "public/autosave.js:25-28",
+     "note": "바로 보냄"
+    }
+   ]
+  },
+  {
+   "id": "lost-close",
+   "level": "높음",
+   "checked": "실행해서 확인",
+   "title": "쓰자마자 닫으면 마지막 글이 사라집니다",
+   "what": "글자를 치고 0.6초 안에 창을 닫거나 새로 고치면 그 글은 저장되지 않습니다.",
+   "why": "예약만 하고 끝납니다. 창이 닫힐 때 남은 예약을 처리하는 코드가 없습니다.",
+   "verify": "제목을 고치고 바로 새로 고쳤더니 이전 제목이 나왔습니다.",
+   "fix": "`pagehide`에서 `waiting`이면 `keepalive`를 켠 `fetch`로 바로 보냅니다.",
+   "flows": [
+    "write"
+   ],
+   "features": [
+    "autosave"
+   ],
+   "diagrams": [
+    "save-state"
+   ],
+   "refs": [
+    {
+     "at": "public/autosave.js:14-18",
+     "note": "예약만 함"
+    }
+   ]
+  },
+  {
+   "id": "two-tabs",
+   "level": "보통",
+   "checked": "코드로만 확인",
+   "title": "창을 두 개 열면 한쪽에서 쓴 글이 사라질 수 있습니다",
+   "what": "두 창에서 번갈아 쓰면 나중에 저장한 창의 메모 전체가 파일을 덮습니다.",
+   "why": "파일은 처음 열 때만 읽고, 저장할 때는 메모 전체를 보냅니다.",
+   "verify": "창 두 개를 열어 각각 새 메모를 만든 뒤 새로 고쳐 두 메모가 모두 있는지 봅니다.",
+   "fix": "고친 메모만 보내거나, 서버가 옛 내용에서 고친 것인지 확인합니다.",
+   "flows": [
+    "write"
+   ],
+   "features": [
+    "autosave",
+    "manage"
+   ],
+   "diagrams": [
+    "whole"
+   ],
+   "refs": [
+    {
+     "at": "public/app.js:13-16",
+     "note": "전체를 보냄"
+    },
+    {
+     "at": "public/app.js:89",
+     "note": "처음에만 읽음"
+    }
+   ]
+  }
+ ],
+ "reviewScope": "화면 코드 네 파일과 `server.js`를 모두 읽었고, 높음 두 건은 프로그램을 실행해 재현했습니다. 여러 사람이 함께 쓰는 경우와 메모가 아주 많은 경우의 속도는 보지 않았습니다.",
+ "course": "course/index.html",
+ "features": [
+  {
+   "group": "쓰기",
+   "items": [
+    "autosave",
+    "manage"
+   ]
+  },
+  {
+   "group": "보기",
+   "items": [
+    "find"
+   ]
+  }
+ ],
+ "inventory": [
+  {
+   "name": "제목과 내용 쓰기",
+   "code": "#title, #body",
+   "feature": "autosave"
+  },
+  {
+   "name": "새 글",
+   "code": "#new-text",
+   "feature": "manage"
+  },
+  {
+   "name": "새 할 일",
+   "code": "#new-todo",
+   "feature": "manage"
+  },
+  {
+   "name": "지우기",
+   "code": "#remove",
+   "feature": "manage"
+  },
+  {
+   "name": "되돌리기",
+   "code": "#undo-button",
+   "feature": "manage"
+  },
+  {
+   "name": "메모 찾기",
+   "code": "#search",
+   "feature": "find"
+  }
+ ]
+}

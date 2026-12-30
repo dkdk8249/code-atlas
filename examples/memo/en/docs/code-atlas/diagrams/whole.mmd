@@ -1,0 +1,13 @@
+flowchart LR
+  U(["User"]):::ui --> P["Note screen<br/><b>app.js</b>"]:::ui
+  P -->|"on every letter"| K["One note<br/><b>TextNote · TodoNote</b>"]:::data
+  P -->|"search"| Q["Search<br/><b>search</b>"]:::work
+  Q -->|"matching notes"| P
+  P -->|"says it changed"| X["Autosave<br/><b>AutoSave</b>"]:::work
+  X -->|"after 0.6 s<br/>all notes"| H["Server<br/><b>server.js</b>"]:::work
+  H --> D[("Save file<br/><b>notes.json</b>")]:::data
+  D -.->|"once, at the start"| P
+
+  classDef ui fill:#DCE9F9,stroke:#2F6DB5,color:#14202B
+  classDef work fill:#FBE9D3,stroke:#C77B2B,color:#14202B
+  classDef data fill:#DDF1E4,stroke:#2E8B57,color:#14202B

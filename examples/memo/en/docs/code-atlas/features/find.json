@@ -1,0 +1,230 @@
+{
+ "id": "find",
+ "name": "Find a note",
+ "where": "The search box at the top left",
+ "summary": "Finds words in titles and text and shortens the list. With several words, only notes that contain all of them stay. It does not ask the server.",
+ "lanes": [
+  {
+   "name": "Screen",
+   "nodes": [
+    {
+     "id": "box",
+     "name": "Search box",
+     "code": "#search",
+     "desc": "If you type nothing more for 0.15 seconds, it starts searching.",
+     "files": [
+      {
+       "at": "public/app.js:87",
+       "note": "0.15 s timer"
+      }
+     ]
+    },
+    {
+     "id": "list",
+     "name": "Note list",
+     "code": "drawList",
+     "desc": "Draws the notes that are left. If there are none, it shows a message.",
+     "files": [
+      {
+       "at": "public/app.js:18-28",
+       "note": "Search and draw"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Search",
+   "nodes": [
+    {
+     "id": "search",
+     "name": "Pick and sort",
+     "code": "search",
+     "desc": "A pure function that knows nothing about the screen.",
+     "files": [
+      {
+       "at": "public/search.js:8-10",
+       "note": "Pick and sort"
+      }
+     ]
+    },
+    {
+     "id": "text",
+     "name": "Text to search",
+     "code": "text()",
+     "desc": "Each kind of note decides what can be searched.",
+     "files": [
+      "public/notes.js:17",
+      "public/notes.js:24"
+     ]
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "id": "find",
+   "name": "Find by word",
+   "sub": "From typing a letter to a shorter list.",
+   "steps": [
+    {
+     "from": "box",
+     "to": "list",
+     "title": "Asks for the list after 0.15 seconds",
+     "desc": "If you type again, the last timer is dropped.",
+     "ref": "public/app.js:87"
+    },
+    {
+     "from": "list",
+     "to": "search",
+     "title": "Passes all the notes",
+     "desc": "It looks only at notes already on the screen.",
+     "ref": "public/app.js:18-20"
+    },
+    {
+     "from": "search",
+     "to": "text",
+     "title": "Gets the text of each note",
+     "desc": "A to-do note returns its items too.",
+     "ref": "public/notes.js:24"
+    },
+    {
+     "from": "search",
+     "to": "list",
+     "title": "Returns them in order",
+     "desc": "Notes with the word in the title go up.",
+     "ref": "public/search.js:7-10"
+    }
+   ]
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "find-flow",
+   "kind": "flow",
+   "src": "diagrams/find-flow.mmd",
+   "question": "Who decides the order of the results?",
+   "explain": "`search` sorts by how many of the words are in the title. If that is equal, the newest comes first.",
+   "refs": [
+    {
+     "at": "public/search.js:8-10",
+     "note": "Pick and sort"
+    },
+    {
+     "at": "public/app.js:18-28",
+     "note": "Search and draw"
+    }
+   ]
+  },
+  {
+   "id": "find-activity",
+   "kind": "activity",
+   "src": "diagrams/find-activity.puml",
+   "question": "Which notes drop out?",
+   "explain": "A note drops out if even one of the words is missing.",
+   "refs": [
+    {
+     "at": "public/search.js:3-5",
+     "note": "Split into words"
+    },
+    {
+     "at": "public/search.js:8-10",
+     "note": "Pick and sort"
+    }
+   ]
+  },
+  {
+   "id": "find-state",
+   "kind": "state",
+   "src": "diagrams/find-state.mmd",
+   "question": "When does the list go back to normal?",
+   "explain": "When you clear the search box or make a new note.",
+   "refs": [
+    {
+     "at": "public/app.js:87",
+     "note": "0.15 s timer"
+    },
+    {
+     "at": "public/app.js:18-28",
+     "note": "Search and draw"
+    },
+    {
+     "at": "public/app.js:54-55",
+     "note": "When you make a new note"
+    }
+   ]
+  },
+  {
+   "id": "find-timing",
+   "kind": "timing",
+   "src": "diagrams/find-timing.json",
+   "question": "Does it search while you are typing?",
+   "explain": "No. It searches once, 0.15 seconds after the last letter.",
+   "refs": [
+    {
+     "at": "public/app.js:7",
+     "note": "How long it waits"
+    },
+    {
+     "at": "public/app.js:87",
+     "note": "0.15 s timer"
+    }
+   ]
+  }
+ ],
+ "uses": [
+  "search-seq",
+  "kinds",
+  "file-data"
+ ],
+ "course": {
+  "title": "Ask the note itself",
+  "intro": "Search does not know the kinds of note. It only asks each note, \"Give me your text.\"",
+  "talk": [
+   [
+    "Search",
+    "I am looking for notes with \"eggs\". Give me your text."
+   ],
+   [
+    "Text note",
+    "It is \"Groceries, milk and eggs\"."
+   ],
+   [
+    "To-do note",
+    "I will join my title and items. \"To do, cleaning, laundry\"."
+   ],
+   [
+    "Search",
+    "I will keep only the text note."
+   ]
+  ],
+  "code": [
+   {
+    "ref": "public/search.js:3",
+    "say": "It splits what you typed at the spaces and throws away empty words."
+   },
+   {
+    "ref": "public/search.js:9",
+    "say": "A note stays only if it contains every word."
+   },
+   {
+    "ref": "public/notes.js:24",
+    "say": "A to-do note returns everything in one piece, items included."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "You made a new picture note. What do you change so that its caption can be searched too?",
+    "options": [
+     "The `search` function",
+     "`text()` in the new kind of note",
+     "Server"
+    ],
+    "answer": 1,
+    "why": "Search looks only at what `text()` returns."
+   }
+  ]
+ },
+ "skipped": {},
+ "review": []
+}

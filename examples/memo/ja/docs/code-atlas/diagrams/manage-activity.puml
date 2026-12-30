@@ -1,0 +1,21 @@
+@startuml
+skinparam defaultFontName "Yu Gothic UI"
+skinparam shadowing false
+skinparam maxMessageSize 230
+start
+switch (何を押した？)
+case ( 新しい文章、新しいやること )
+  :空のメモを作って一覧に入れる;
+  :検索欄を空にする;
+  :タイトル欄にカーソルを置く;
+case ( 削除 )
+  :前に置き場にあったメモを忘れる; <<#FBE1DE>>
+  :今のメモを置き場に預ける;
+  :5 秒数え始める;
+case ( 取り消し )
+  :預けたメモを一覧に戻す; <<#DDF1E4>>
+  :置き場を空にする;
+endswitch
+:自動保存に知らせる;
+stop
+@enduml

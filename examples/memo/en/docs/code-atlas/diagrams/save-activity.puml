@@ -1,0 +1,30 @@
+@startuml
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam maxMessageSize 230
+start
+:Text changes;
+:Set a 0.6 s timer;
+if (Typed again meanwhile?) then (yes)
+  :Drop the last timer and set a new one;
+else (no)
+endif
+:Send all notes to the server;
+if (Did the server get it?) then (yes)
+  if (Typed again while sending?) then (yes)
+    :Stay on "Typing"
+    The next timer saves it;
+  else (no)
+    :"Saved"; <<#DDF1E4>>
+  endif
+  stop
+else (no)
+  if (Retried fewer than two times?) then (yes)
+    :Send again after 2 s; <<#FBE9D3>>
+    stop
+  else (no)
+    :"Could not save"; <<#FBE1DE>>
+    stop
+  endif
+endif
+@enduml

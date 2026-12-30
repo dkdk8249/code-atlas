@@ -1,0 +1,433 @@
+{
+ "id": "manage",
+ "name": "作成と削除",
+ "where": "左の新しい文章、新しいやることと、メモの下の削除",
+ "summary": "メモを作り、消します。消すとき確認はしませんが、5 秒間は取り消せます。戻せるのは最後に消した 1 つだけです。",
+ "lanes": [
+  {
+   "name": "画面",
+   "nodes": [
+    {
+     "id": "buttons",
+     "name": "ボタン",
+     "code": "onclick",
+     "desc": "新しい文章、新しいやること、削除、取り消し。",
+     "files": [
+      "public/app.js:83-86"
+     ]
+    },
+    {
+     "id": "notes",
+     "name": "画面のメモ",
+     "code": "notes",
+     "desc": "今開いているメモすべてです。",
+     "files": [
+      "public/app.js:10"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "仕事をするところ",
+   "nodes": [
+    {
+     "id": "kinds",
+     "name": "メモの種類",
+     "code": "TextNote, TodoNote",
+     "desc": "空のメモを作り、番号を付けます。",
+     "files": [
+      {
+       "at": "public/notes.js:3-7",
+       "note": "番号を付ける"
+      }
+     ]
+    },
+    {
+     "id": "held",
+     "name": "取り消し置き場",
+     "code": "removed",
+     "desc": "消したメモ 1 つを 5 秒間持っています。",
+     "files": [
+      {
+       "at": "public/app.js:61-70",
+       "note": "削除"
+      }
+     ]
+    },
+    {
+     "id": "saver",
+     "name": "自動保存",
+     "code": "AutoSave",
+     "desc": "作成も削除も同じ道で保存されます。",
+     "files": [
+      "public/autosave.js:14-18"
+     ]
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "id": "remove",
+   "name": "削除と取り消し",
+   "sub": "消したメモが 5 秒間とどまる場所を見ます。",
+   "steps": [
+    {
+     "from": "buttons",
+     "to": "held",
+     "title": "今のメモを置き場に預ける",
+     "desc": "前に預けたものがあれば上書きします。",
+     "ref": "public/app.js:62-63"
+    },
+    {
+     "from": "held",
+     "to": "held",
+     "title": "5 秒数える",
+     "desc": "前の時計を消して、新しく数えます。",
+     "ref": "public/app.js:66-67"
+    },
+    {
+     "from": "held",
+     "to": "notes",
+     "title": "取り消すと一覧に戻す",
+     "desc": "一覧は直した時刻の順なので、元の場所に戻ります。",
+     "ref": "public/app.js:73-78"
+    },
+    {
+     "from": "notes",
+     "to": "saver",
+     "title": "保存を頼む",
+     "desc": "削除で 1 回、取り消しで 1 回知らせます。",
+     "ref": "public/app.js:76-79"
+    }
+   ]
+  },
+  {
+   "id": "create",
+   "name": "新しいメモを作る",
+   "sub": "2 つのボタンが 1 つの関数を一緒に使います。",
+   "steps": [
+    {
+     "from": "buttons",
+     "to": "kinds",
+     "title": "種類を選んで空のメモを作る",
+     "desc": "ボタンごとに違う種類を渡します。",
+     "ref": "public/app.js:83-84"
+    },
+    {
+     "from": "kinds",
+     "to": "notes",
+     "title": "番号を付けて返す",
+     "desc": "サーバーに聞かず、画面が重ならない番号を作ります。",
+     "ref": "public/notes.js:3-7"
+    },
+    {
+     "from": "notes",
+     "to": "saver",
+     "title": "開いて保存を頼む",
+     "desc": "検索欄を空にしないと、新しいメモが一覧に見えません。",
+     "ref": "public/app.js:53-57"
+    }
+   ]
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "manage-flow",
+   "kind": "flow",
+   "src": "diagrams/manage-flow.mmd",
+   "question": "消したメモはどこにある？",
+   "explain": "5 秒間は画面の `removed` にあります。ファイルからは、それより早く消えます。",
+   "refs": [
+    {
+     "at": "public/app.js:61-70",
+     "note": "削除"
+    },
+    {
+     "at": "public/app.js:73-80",
+     "note": "取り消し"
+    }
+   ]
+  },
+  {
+   "id": "create-seq",
+   "kind": "sequence",
+   "src": "diagrams/create-seq.puml",
+   "question": "新しい文章ボタンと新しいやることボタンは何が違う？",
+   "explain": "渡すメモの種類だけです。残りは 1 つの関数が一緒に処理します。",
+   "refs": [
+    {
+     "at": "public/app.js:83-84",
+     "note": "ボタンが 2 つ"
+    },
+    {
+     "at": "public/notes.js:3-7",
+     "note": "番号を付ける"
+    },
+    {
+     "at": "public/app.js:51-58",
+     "note": "新しいメモ"
+    }
+   ],
+   "flow": "create",
+   "story": {
+    "icons": {
+     "U": "person",
+     "P": "window",
+     "K": "note",
+     "X": "clock"
+    },
+    "code": [
+     1,
+     3,
+     1,
+     3,
+     2,
+     3,
+     3
+    ],
+    "cuts": [
+     {
+      "at": 0,
+      "title": "ボタンが 2 つ",
+      "text": "新しい文章と新しいやることが並んでいます。",
+      "pic": "win mlist(買い物)"
+     },
+     {
+      "at": 5,
+      "title": "空のメモが出てくる",
+      "text": "タイトルがないと、一覧には「無題」と出ます。",
+      "pic": "win mlist(無題|買い物)"
+     },
+     {
+      "at": 6,
+      "title": "すぐ書ける",
+      "text": "カーソルがタイトル欄にあります。",
+      "pic": "win memo(タイトル) cur@92,66"
+     }
+    ],
+    "time": {
+     "rows": [
+      {
+       "name": "今のやり方: 画面が番号を付ける",
+       "lanes": [
+        [
+         "画面",
+         [
+          [
+           "user",
+           15,
+           "新しい文章"
+          ],
+          [
+           "free",
+           85,
+           "すぐ書く"
+          ]
+         ]
+        ],
+        [
+         "裏側",
+         [
+          [
+           "none",
+           35,
+           ""
+          ],
+          [
+           "bg",
+           25,
+           "保存"
+          ],
+          [
+           "none",
+           40,
+           ""
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "name": "サーバーが番号をくれるなら（仮）",
+       "lanes": [
+        [
+         "画面",
+         [
+          [
+           "user",
+           15,
+           "新しい文章"
+          ],
+          [
+           "stop",
+           30,
+           "番号を待つ"
+          ],
+          [
+           "free",
+           55,
+           "書く"
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "note": "番号を画面が作るので、サーバーを待つことがありません。"
+    },
+    "like": {
+     "intro": "文房具店で新しいノートを出すのと似ています。",
+     "cards": [
+      [
+       "book",
+       "罫線ノート = 文章メモ",
+       "長い文章を書くためのものです。"
+      ],
+      [
+       "note",
+       "チェックリスト = やることメモ",
+       "1 行に 1 つずつ書き、終わったら印を付けます。"
+      ],
+      [
+       "stamp",
+       "通し番号のスタンプ = id",
+       "出した瞬間に押されます。"
+      ]
+     ]
+    },
+    "fork": {
+     "rows": [
+      [
+       "どのボタンを押した？",
+       "新しいやること",
+       "1 行が 1 つの項目になるメモが開きます。"
+      ]
+     ],
+     "no": [
+      "新しい文章"
+     ],
+     "last": "長い文章を書くメモが開きます。"
+    }
+   }
+  },
+  {
+   "id": "manage-activity",
+   "kind": "activity",
+   "src": "diagrams/manage-activity.puml",
+   "question": "ボタンごとに何が違い、何が同じ？",
+   "explain": "することは違っても、最後はみんな自動保存に知らせます。",
+   "refs": [
+    {
+     "at": "public/app.js:51-58",
+     "note": "新しいメモ"
+    },
+    {
+     "at": "public/app.js:61-70",
+     "note": "削除"
+    },
+    {
+     "at": "public/app.js:73-80",
+     "note": "取り消し"
+    }
+   ]
+  },
+  {
+   "id": "manage-state",
+   "kind": "state",
+   "src": "diagrams/manage-state.mmd",
+   "question": "続けて消すと取り消しはどうなる？",
+   "explain": "置き場が 1 つなので、最後に消したメモだけが戻ります。",
+   "refs": [
+    {
+     "at": "public/app.js:61-70",
+     "note": "削除"
+    },
+    {
+     "at": "public/app.js:71",
+     "note": "置き場を空にする"
+    }
+   ]
+  },
+  {
+   "id": "manage-timing",
+   "kind": "timing",
+   "src": "diagrams/manage-timing.json",
+   "question": "取り消せる 5 秒の間に、ファイルからも消える？",
+   "explain": "はい。保存は 0.6 秒後に始まるので、5 秒たつ前にファイルから消えます。取り消すともう一度保存します。",
+   "refs": [
+    {
+     "at": "public/app.js:7",
+     "note": "5 秒"
+    },
+    {
+     "at": "public/autosave.js:2",
+     "note": "0.6 秒"
+    },
+    {
+     "at": "public/app.js:61-70",
+     "note": "削除"
+    }
+   ]
+  }
+ ],
+ "uses": [
+  "remove-seq",
+  "kinds",
+  "file-data"
+ ],
+ "course": {
+  "title": "確認せずに消す勇気",
+  "intro": "確認ウィンドウの代わりに取り消しを置くと、早くて手間もかかりません。その代わり、取り消せる時間を過ぎると終わりです。",
+  "talk": [
+   [
+    "ユーザー",
+    "このメモを消してください。"
+   ],
+   [
+    "画面",
+    "消しました。5 秒間は持っています。"
+   ],
+   [
+    "自動保存",
+    "0.6 秒後にファイルからも消します。"
+   ],
+   [
+    "ユーザー",
+    "あっ、返してください！"
+   ],
+   [
+    "画面",
+    "どうぞ。保存もまた頼んでおきます。"
+   ]
+  ],
+  "code": [
+   {
+    "ref": "public/app.js:62",
+    "say": "消す前にメモを預けます。"
+   },
+   {
+    "ref": "public/app.js:67",
+    "say": "5 秒後に[[置き場|消したばかりのメモを入れておく変数 removed]]を空にします。"
+   },
+   {
+    "ref": "public/app.js:83-84",
+    "say": "2 つのボタンは種類だけ変えて、同じ関数を呼びます。"
+   }
+  ],
+  "quiz": [
+   {
+    "q": "メモ A を消し、2 秒後にメモ B も消しました。取り消しを押すと？",
+    "options": [
+     "A と B が両方戻る",
+     "B だけ戻る",
+     "A だけ戻る"
+    ],
+    "answer": 1,
+    "why": "置き場が 1 つなので、B を預けるときに A を忘れました。"
+   }
+  ]
+ },
+ "skipped": {},
+ "review": []
+}

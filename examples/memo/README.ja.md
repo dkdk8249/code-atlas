@@ -4,18 +4,18 @@
 
 code-atlas の結果を見せるために作った小さなプログラムです。Node.js だけで動き、ほかにインストールするものはありません。
 
-![メモ帳の画面](../../docs/images/example-app.png)
+![メモ帳の画面](../../docs/images/ja/example-app.png)
 
 プログラムの実行（http://localhost:4170）：
 
 ```sh
-node server.js
+node ja/server.js
 ```
 
-動作マップの作成。終わったら `docs/code-atlas/index.html` を開きます。先に code-atlas の `setup` を済ませてください。
+動作マップの作成。終わったら `ja/docs/code-atlas/index.html` を開きます。先に code-atlas の `setup` を済ませてください。
 
 ```sh
-node build-map.mjs
+node build-map.mjs ja
 ```
 
-保存が重なる問題など、あえて直していないところがあります。レビュー画面の見え方を示すために残しました。プログラムとマップは韓国語です。
+保存が重なる問題など、あえて直していないところがあります。レビュー画面の見え方を示すために残しました。

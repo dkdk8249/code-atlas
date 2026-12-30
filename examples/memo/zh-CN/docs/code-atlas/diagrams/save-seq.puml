@@ -1,0 +1,30 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam maxMessageSize 230
+actor "用户" as U
+participant "笔记画面\napp.js" as P
+participant "自动保存\nAutoSave" as X
+participant "服务器\nserver.js" as H
+database "保存文件\nnotes.json" as D
+autonumber
+U -> P : 输入文字
+P ->> X : 通知内容变了
+X -> X : 预约 0.6 秒
+opt 0.6 秒内又写
+  U -> P : 继续写
+  P ->> X : 再次通知
+  X -> X : 取消之前的预约并重新预约
+end
+== 安静 0.6 秒后 ==
+X -> H : 发送全部笔记
+alt 服务器收到
+  H -> D : 写入临时文件后改名
+  H --> X : 已经保存
+  X --> P : 显示“已保存”
+else 服务器失败
+  H --> X : 失败
+  X -> X : 预约 2 秒后重试
+  X --> P : 显示“正在重试”
+end
+@enduml

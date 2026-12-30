@@ -1,0 +1,1228 @@
+{
+ "lang": "ja",
+ "title": "メモ帳の動作マップ",
+ "intro": "文章とやることを書く小さなメモ帳です。保存ボタンはなく、入力を止めると 0.6 秒後に自動で保存します。",
+ "root": "../..",
+ "roots": {},
+ "lanes": [
+  {
+   "name": "ユーザーが触れるところ",
+   "nodes": [
+    {
+     "id": "screen",
+     "name": "メモ画面",
+     "code": "app.js",
+     "desc": "文字とボタンを受け取ってメモを変えます。保存は別の部品に任せます。",
+     "files": [
+      {
+       "at": "public/app.js:82-88",
+       "note": "ボタンと関数をつなぐところ"
+      }
+     ]
+    },
+    {
+     "id": "list",
+     "name": "メモ一覧",
+     "code": "drawList",
+     "desc": "検索欄の言葉に合うメモだけを描きます。",
+     "files": [
+      "public/app.js:18-28"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "仕事をするところ",
+   "nodes": [
+    {
+     "id": "kinds",
+     "name": "メモの種類",
+     "code": "Note",
+     "desc": "文章メモとやることメモ。保存する形と検索される文字を自分で知っています。",
+     "files": [
+      "public/notes.js"
+     ]
+    },
+    {
+     "id": "search",
+     "name": "検索",
+     "code": "search",
+     "desc": "言葉がすべて入ったメモを選び、順番を決めます。",
+     "files": [
+      "public/search.js"
+     ]
+    },
+    {
+     "id": "saver",
+     "name": "自動保存",
+     "code": "AutoSave",
+     "desc": "入力が止まるまで待って保存し、失敗したらもう一度試します。",
+     "files": [
+      "public/autosave.js"
+     ]
+    },
+    {
+     "id": "undo",
+     "name": "取り消し置き場",
+     "code": "removed",
+     "desc": "消したばかりのメモ 1 つを 5 秒だけ持っています。",
+     "files": [
+      "public/app.js:61-70"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "残るところ",
+   "nodes": [
+    {
+     "id": "server",
+     "name": "サーバー",
+     "code": "server.js",
+     "desc": "メモを渡したり受け取ったりします。受け取った内容は丸ごとファイルに書きます。",
+     "files": [
+      "server.js:32-39"
+     ]
+    },
+    {
+     "id": "file",
+     "name": "保存ファイル",
+     "code": "notes.json",
+     "desc": "すべてのメモが入ったファイル 1 つです。",
+     "files": [
+      "server.js:8"
+     ]
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "id": "write",
+   "name": "書くと保存される",
+   "sub": "保存ボタンがないのに、いつ保存される？",
+   "features": [
+    "autosave"
+   ],
+   "course": {
+    "id": "module-1",
+    "title": "保存ボタンのないメモ帳"
+   },
+   "steps": [
+    {
+     "from": "screen",
+     "to": "kinds",
+     "title": "入力した文字をメモに入れる",
+     "desc": "文章メモなら本文に、やることメモなら 1 行ずつ項目にして入れます。",
+     "ref": "public/app.js:41-45"
+    },
+    {
+     "from": "screen",
+     "to": "saver",
+     "title": "変わったと知らせる",
+     "desc": "ここでは保存しません。知らせるだけで、すぐ次の文字を受け取ります。",
+     "ref": "public/app.js:46-48"
+    },
+    {
+     "from": "saver",
+     "to": "saver",
+     "title": "0.6 秒数える",
+     "desc": "また知らせが来たら、前の予約を消して最初から数えます。",
+     "ref": "public/autosave.js:20-23"
+    },
+    {
+     "from": "saver",
+     "to": "server",
+     "title": "メモを全部送る",
+     "desc": "直したメモ 1 つではなく、すべてのメモを送ります。",
+     "ref": "public/app.js:13-16"
+    },
+    {
+     "from": "server",
+     "to": "file",
+     "title": "新しいファイルを作って入れ替える",
+     "desc": "途中で止まっても元のファイルが壊れないようにする順番です。",
+     "ref": "server.js:18-21"
+    },
+    {
+     "from": "saver",
+     "to": "screen",
+     "title": "「保存済み」を表示",
+     "desc": "送っている間にまた書いたら「入力中」のままにします。次の予約が保存します。",
+     "ref": "public/autosave.js:28-30"
+    }
+   ]
+  },
+  {
+   "id": "search",
+   "name": "メモを探す",
+   "sub": "検索欄の言葉に合わせて一覧が短くなるまで。",
+   "features": [
+    "find"
+   ],
+   "course": {
+    "id": "module-2",
+    "title": "検索と削除"
+   },
+   "steps": [
+    {
+     "from": "screen",
+     "to": "screen",
+     "title": "0.15 秒待つ",
+     "desc": "入力している間、一覧がちらちら変わらないようにします。",
+     "ref": "public/app.js:87"
+    },
+    {
+     "from": "list",
+     "to": "search",
+     "title": "メモ全部と言葉を渡す",
+     "desc": "検索は画面を知りません。受け取ったものから選んで返すだけです。",
+     "ref": "public/app.js:18-20"
+    },
+    {
+     "from": "search",
+     "to": "kinds",
+     "title": "メモごとに検索用の文字をもらう",
+     "desc": "やることメモは項目までつなげて答えます。だから種類が増えても検索は直しません。",
+     "ref": "public/search.js:8-10"
+    },
+    {
+     "from": "search",
+     "to": "list",
+     "title": "タイトルで見つかったものを上へ",
+     "desc": "点数が同じなら、最近直したメモが先です。",
+     "ref": "public/search.js:7-10"
+    }
+   ]
+  },
+  {
+   "id": "remove",
+   "name": "削除と取り消し",
+   "sub": "確認する代わりに、5 秒の時間をくれます。",
+   "features": [
+    "manage"
+   ],
+   "course": {
+    "id": "module-2",
+    "title": "検索と削除"
+   },
+   "steps": [
+    {
+     "from": "screen",
+     "to": "undo",
+     "title": "消したメモを預ける",
+     "desc": "置き場は 1 つだけです。続けて消すと、前のものは忘れます。",
+     "ref": "public/app.js:62-63"
+    },
+    {
+     "from": "undo",
+     "to": "undo",
+     "title": "5 秒数える",
+     "desc": "時間が来たら置き場を空にしてボタンを隠します。",
+     "ref": "public/app.js:66-67"
+    },
+    {
+     "from": "screen",
+     "to": "saver",
+     "title": "消した状態で保存を頼む",
+     "desc": "保存は 5 秒を待ちません。だから取り消さずに画面を閉じると、消えたままです。",
+     "ref": "public/app.js:67-69"
+    },
+    {
+     "from": "undo",
+     "to": "screen",
+     "title": "取り消すとそのまま戻る",
+     "desc": "預けたメモを一覧に戻し、もう一度保存します。",
+     "ref": "public/app.js:73-80"
+    }
+   ]
+  }
+ ],
+ "stores": [
+  {
+   "title": "ファイルに残る",
+   "items": [
+    "メモのタイトル、本文、やることの項目",
+    "最後に直した時刻"
+   ]
+  },
+  {
+   "title": "毎回作り直す",
+   "items": [
+    "一覧の順番と検索結果"
+   ]
+  },
+  {
+   "title": "画面を閉じると消える",
+   "items": [
+    "消したばかりのメモ",
+    "まだ 0.6 秒たっていない文字"
+   ]
+  }
+ ],
+ "notes": [
+  {
+   "title": "デバウンス",
+   "body": "1 文字ごとに仕事をせず、止まるまで待って 1 回だけすることです。このプログラムは保存（0.6 秒）と検索（0.15 秒）に使います。"
+  },
+  {
+   "title": "継承",
+   "body": "`TextNote` と `TodoNote` は `Note` の共通部分を受け継ぎ、違うところだけを足します。"
+  }
+ ],
+ "fix": [
+  {
+   "what": "保存まで待つ時間",
+   "files": [
+    "public/autosave.js:2"
+   ]
+  },
+  {
+   "what": "取り消せる時間",
+   "files": [
+    "public/app.js:7"
+   ]
+  },
+  {
+   "what": "新しいメモの種類を足す",
+   "files": [
+    "public/notes.js:28-30"
+   ]
+  }
+ ],
+ "pics": {
+  "mlist": "<path d=\"M4 29h82v117H4z\" fill=\"#F1F4F6\"/><path d=\"M10 36h70v14H10z\" fill=\"#fff\" stroke=\"#8FA3A8\"/><text x=\"12\" y=\"70\" font-size=\"12\" fill=\"#14202B\">$1</text><text x=\"12\" y=\"94\" font-size=\"12\" fill=\"#14202B\">$2</text><text x=\"12\" y=\"118\" font-size=\"12\" fill=\"#14202B\">$3</text><path d=\"M100 66h110v6H100zM100 82h90v6H100zM100 98h102v6H100z\" fill=\"#C9D3D6\"/>",
+  "memo": "<path d=\"M4 29h62v117H4z\" fill=\"#F1F4F6\"/><path d=\"M10 38h50v14H10z\" fill=\"#DCE9F9\"/><path d=\"M10 58h44v6H10zM10 72h48v6H10z\" fill=\"#C9D3D6\"/><text x=\"78\" y=\"68\" font-size=\"15\" font-weight=\"700\" fill=\"#14202B\">$1</text><path d=\"M78 82h120v6H78zM78 96h96v6H78zM78 110h108v6H78z\" fill=\"#C9D3D6\"/>",
+  "memo-s": "<rect x=\"80\" y=\"58\" width=\"80\" height=\"60\" rx=\"4\" fill=\"#fff\" stroke=\"#14202B\" stroke-width=\"1.6\"/><path d=\"M90 70h40v7H90z\" fill=\"#2F6DB5\"/><path d=\"M90 84h60v5H90zM90 96h52v5H90z\" fill=\"#C9D3D6\"/>"
+ },
+ "diagrams": [
+  {
+   "id": "whole",
+   "kind": "flow",
+   "src": "diagrams/whole.mmd",
+   "question": "書いた文章はどこを通ってファイルに残る？",
+   "explain": "画面がメモを変え、0.6 秒後に自動保存がサーバーへ送り、サーバーがファイル 1 つに書きます。ファイルを読むのは最初に開くときの 1 回だけです。",
+   "refs": [
+    {
+     "at": "public/app.js:40-48",
+     "note": "文字を打つたび"
+    },
+    {
+     "at": "public/app.js:13-16",
+     "note": "メモを全部送る"
+    },
+    {
+     "at": "server.js:17-22",
+     "note": "一時ファイルに書いて名前を変える"
+    },
+    {
+     "at": "public/app.js:89-90",
+     "note": "最初に開くとき"
+    }
+   ],
+   "flows": [
+    "write",
+    "search",
+    "remove"
+   ]
+  },
+  {
+   "id": "save-seq",
+   "kind": "sequence",
+   "src": "diagrams/save-seq.puml",
+   "question": "入力を止めた後、誰がどの順番で働く？",
+   "explain": "画面は知らせるだけです。いつ保存するかは自動保存が決め、ファイルに書くのはサーバーです。だから保存中も続けて書けます。",
+   "refs": [
+    {
+     "at": "public/app.js:40-48",
+     "note": "文字を打つたび"
+    },
+    {
+     "at": "public/autosave.js:14-17",
+     "note": "前の予約を消して数え直す"
+    },
+    {
+     "at": "public/autosave.js:20-23",
+     "note": "時計"
+    },
+    {
+     "at": "public/app.js:13-16",
+     "note": "メモを全部送る"
+    },
+    {
+     "at": "server.js:17-22",
+     "note": "一時ファイルに書いて名前を変える"
+    },
+    {
+     "at": "public/autosave.js:28-30",
+     "note": "保存した後"
+    },
+    {
+     "at": "public/autosave.js:31-35",
+     "note": "もう一度試す"
+    }
+   ],
+   "flows": [
+    "write"
+   ],
+   "flow": "autosave/save",
+   "story": {
+    "icons": {
+     "U": "person",
+     "P": "window",
+     "X": "clock",
+     "H": "server",
+     "D": "file"
+    },
+    "code": [
+     1,
+     2,
+     3,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     4,
+     5,
+     7,
+     4
+    ],
+    "cuts": [
+     {
+      "at": 0,
+      "title": "書く前",
+      "text": "画面の右上に「保存済み」と出ています。",
+      "pic": "win memo(買い物) label(保存済み)@200,40*.8"
+     },
+     {
+      "at": 1,
+      "title": "文字を打つ",
+      "text": "表示が「入力中」に変わります。まだ何も送っていません。",
+      "pic": "win memo(買い物) label(入力中)@200,40*.8 cur@150,86"
+     },
+     {
+      "at": 3,
+      "title": "0.6 秒数える",
+      "text": "また打つと最初から数えます。だから 1 文字ごとには保存しません。",
+      "pic": "win memo(買い物) label(入力中)@200,40*.8 label(0.6 秒数え中)@185,132*.8"
+     },
+     {
+      "at": 7,
+      "title": "サーバーへ送る",
+      "text": "直したメモ 1 つではなく、全部送ります。",
+      "pic": "server(サーバー)@185,84 arrow@120,84 memo-s@60,84"
+     },
+     {
+      "at": 10,
+      "title": "ファイルに残った",
+      "text": "これで画面を閉じても文章は残っています。",
+      "pic": "win memo(買い物) label(保存済み)@200,40*.8 ok@200,116*.8"
+     }
+    ],
+    "time": {
+     "rows": [
+      {
+       "name": "今のやり方: 止まってから保存",
+       "lanes": [
+        [
+         "画面",
+         [
+          [
+           "user",
+           45,
+           "5 文字"
+          ],
+          [
+           "free",
+           55,
+           "続けて書ける"
+          ]
+         ]
+        ],
+        [
+         "裏側",
+         [
+          [
+           "none",
+           60,
+           ""
+          ],
+          [
+           "bg",
+           20,
+           "保存 1 回"
+          ],
+          [
+           "none",
+           20,
+           ""
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "name": "1 文字ごとに保存したら（仮）",
+       "lanes": [
+        [
+         "画面",
+         [
+          [
+           "user",
+           45,
+           "5 文字"
+          ],
+          [
+           "free",
+           55,
+           "続けて書ける"
+          ]
+         ]
+        ],
+        [
+         "裏側",
+         [
+          [
+           "none",
+           5,
+           ""
+          ],
+          [
+           "bg",
+           19,
+           "保存"
+          ],
+          [
+           "bg",
+           19,
+           "保存"
+          ],
+          [
+           "bg",
+           19,
+           "保存"
+          ],
+          [
+           "bg",
+           19,
+           "保存"
+          ],
+          [
+           "bg",
+           19,
+           "保存"
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "note": "止まるまで待って 1 回だけ送るので、保存の回数が減ります。その代わり、最後の 0.6 秒の間に書いた文字はまだ画面にしかありません。"
+    },
+    "like": {
+     "intro": "相手が話し終わるのを待って書く書記のようなものです。",
+     "cards": [
+      [
+       "person",
+       "話す人 = 入力",
+       "話し続けている間、書記は待ち続けます。"
+      ],
+      [
+       "clock",
+       "短い沈黙 = 0.6 秒",
+       "静かになったら、話が終わったと見て書き始めます。"
+      ],
+      [
+       "book",
+       "議事録 = notes.json",
+       "1 行だけ直すのではなく、全体を書き直します。"
+      ],
+      [
+       "bell",
+       "「書けませんでした」 = もう一度試す",
+       "あと 2 回試して、だめなら知らせます。"
+      ]
+     ]
+    },
+    "fork": {
+     "rows": [
+      [
+       "0.6 秒間、静かだった？",
+       "いいえ",
+       "最初から数え直します。"
+      ],
+      [
+       "サーバーが受け取った？",
+       "いいえ",
+       "2 秒後に送り直します。さらに 2 回失敗すると「保存できません」と出ます。"
+      ],
+      [
+       "送っている間、書かずにいた？",
+       "いいえ",
+       "「入力中」のままで、少し後にもう一度保存します。"
+      ]
+     ],
+     "no": [
+      "はい",
+      "はい",
+      "はい"
+     ],
+     "last": "「保存済み」と出ます。"
+    }
+   }
+  },
+  {
+   "id": "search-seq",
+   "kind": "sequence",
+   "src": "diagrams/search-seq.puml",
+   "question": "検索欄に書くと何が起きる？",
+   "explain": "0.15 秒待ってから、メモごとに検索用の文字をもらって比べます。サーバーには聞きません。",
+   "refs": [
+    {
+     "at": "public/app.js:87",
+     "note": "待つ"
+    },
+    {
+     "at": "public/app.js:18-28",
+     "note": "探して描く"
+    },
+    {
+     "at": "public/search.js:9",
+     "note": "1 つずつ比べる"
+    },
+    {
+     "at": "public/notes.js:17",
+     "note": "検索用の文字"
+    },
+    {
+     "at": "public/search.js:10",
+     "note": "タイトルが先"
+    },
+    {
+     "at": "public/search.js:5",
+     "note": "検索欄が空のとき"
+    }
+   ],
+   "flows": [
+    "search"
+   ],
+   "flow": "find/find",
+   "story": {
+    "icons": {
+     "U": "person",
+     "P": "window",
+     "Q": "scissors",
+     "K": "note"
+    },
+    "code": [
+     1,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     2,
+     2
+    ],
+    "cuts": [
+     {
+      "at": 0,
+      "title": "すべて表示",
+      "text": "検索欄が空なら、最近直した順に並びます。",
+      "pic": "win mlist(買い物|旅行準備|会議の記録)"
+     },
+     {
+      "at": 2,
+      "title": "言葉を打つ",
+      "text": "0.15 秒の間、続けて打たなければ探し始めます。",
+      "pic": "win mlist(買い物|旅行準備|会議の記録) label(検索: 卵)@175,48*.8"
+     },
+     {
+      "at": 5,
+      "title": "メモを 1 つずつ見る",
+      "text": "タイトルと本文を一緒に見ます。やることメモは項目まで見ます。",
+      "pic": "win mlist(買い物|旅行準備|会議の記録) cur@120,60"
+     },
+     {
+      "at": 8,
+      "title": "合うものだけ残る",
+      "text": "タイトルに言葉があるメモが上に来ます。",
+      "pic": "win mlist(買い物) ok@190,60*.8"
+     }
+    ],
+    "time": {
+     "rows": [
+      {
+       "name": "今のやり方: 0.15 秒待って検索",
+       "lanes": [
+        [
+         "画面",
+         [
+          [
+           "user",
+           30,
+           "「たまご」と入力"
+          ],
+          [
+           "none",
+           10,
+           "0.15 秒"
+          ],
+          [
+           "run",
+           12,
+           "検索 1 回"
+          ],
+          [
+           "free",
+           48,
+           "結果"
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "name": "1 文字ごとに検索したら（仮）",
+       "lanes": [
+        [
+         "画面",
+         [
+          [
+           "user",
+           15,
+           "たま"
+          ],
+          [
+           "run",
+           12,
+           "検索"
+          ],
+          [
+           "user",
+           15,
+           "ご"
+          ],
+          [
+           "run",
+           12,
+           "検索"
+          ],
+          [
+           "free",
+           46,
+           "結果"
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "note": "入力している間、一覧が何度も変わらないように少し待ちます。"
+    },
+    "like": {
+     "intro": "図書館で司書に本を頼むのと似ています。",
+     "cards": [
+      [
+       "person",
+       "頼む言葉 = 探す言葉",
+       "話し終わるまで、司書は少し待ちます。"
+      ],
+      [
+       "book",
+       "本の紹介文 = text()",
+       "本の種類ごとに、自分を紹介する内容が違います。"
+      ],
+      [
+       "tray",
+       "本のワゴン = 見つかった一覧",
+       "題名が合う本を一番上に載せます。"
+      ]
+     ]
+    },
+    "fork": {
+     "rows": [
+      [
+       "検索欄に言葉がある？",
+       "いいえ",
+       "すべてを新しい順に見せます。"
+      ],
+      [
+       "言葉がすべて入っている？",
+       "いいえ",
+       "そのメモは一覧から外れます。"
+      ],
+      [
+       "タイトルにもある？",
+       "はい",
+       "ほかのメモより上に来ます。"
+      ]
+     ],
+     "no": [
+      "はい",
+      "はい",
+      "いいえ"
+     ],
+     "last": "見つかったメモの中で新しい順に並びます。"
+    }
+   }
+  },
+  {
+   "id": "remove-seq",
+   "kind": "sequence",
+   "src": "diagrams/remove-seq.puml",
+   "question": "消したメモは、いつまで戻せる？",
+   "explain": "5 秒間です。その間は画面がメモを持っています。保存は 5 秒を待ちません。",
+   "refs": [
+    {
+     "at": "public/app.js:62-69",
+     "note": "削除"
+    },
+    {
+     "at": "public/app.js:73-80",
+     "note": "取り消し"
+    },
+    {
+     "at": "public/app.js:71",
+     "note": "置き場を空にする"
+    }
+   ],
+   "flows": [
+    "remove"
+   ],
+   "flow": "manage/remove",
+   "story": {
+    "icons": {
+     "U": "person",
+     "P": "window",
+     "B": "box",
+     "X": "clock"
+    },
+    "code": [
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     3,
+     3
+    ],
+    "cuts": [
+     {
+      "at": 0,
+      "title": "メモが 2 つある",
+      "text": "消したいメモを開いています。",
+      "pic": "win mlist(買い物|旅行準備)"
+     },
+     {
+      "at": 4,
+      "title": "すぐ消える",
+      "text": "「本当に消しますか？」とは聞きません。代わりに取り消しボタンが出ます。",
+      "pic": "win mlist(旅行準備) msg(削除済み)@120,118*.8"
+     },
+     {
+      "at": 7,
+      "title": "5 秒以内に取り消すと",
+      "text": "預けたメモがそのまま戻ります。",
+      "pic": "win mlist(買い物|旅行準備) ok@190,60*.8"
+     },
+     {
+      "at": 9,
+      "title": "5 秒が過ぎると",
+      "text": "ボタンが消え、メモを戻す方法はもうありません。",
+      "pic": "win mlist(旅行準備) no@190,60*.8"
+     }
+    ],
+    "time": {
+     "rows": [
+      {
+       "name": "今のやり方: 消して 5 秒待つ",
+       "lanes": [
+        [
+         "画面",
+         [
+          [
+           "user",
+           10,
+           "削除"
+          ],
+          [
+           "free",
+           90,
+           "すぐ別のメモを書ける"
+          ]
+         ]
+        ],
+        [
+         "裏側",
+         [
+          [
+           "none",
+           10,
+           ""
+          ],
+          [
+           "bg",
+           60,
+           "取り消し 5 秒"
+          ],
+          [
+           "none",
+           30,
+           ""
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "name": "先に確認したら（仮）",
+       "lanes": [
+        [
+         "画面",
+         [
+          [
+           "user",
+           10,
+           "削除"
+          ],
+          [
+           "stop",
+           35,
+           "「本当に？」"
+          ],
+          [
+           "user",
+           10,
+           "はい"
+          ],
+          [
+           "free",
+           45,
+           "また使える"
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "note": "確認しないので早い代わりに、5 秒を過ぎて気づいても手遅れです。"
+    },
+    "like": {
+     "intro": "食堂で食べ終わった皿を下げるのと似ています。",
+     "cards": [
+      [
+       "tray",
+       "お盆に載せる = removed",
+       "すぐには捨てず、少しの間持っています。"
+      ],
+      [
+       "clock",
+       "「まだ食べています」 = 5 秒",
+       "その間に言えば、そのまま戻してくれます。"
+      ],
+      [
+       "trash",
+       "流し台 = 空にする",
+       "一度入れると取り戻せません。"
+      ],
+      [
+       "box",
+       "お盆は 1 つ = 1 つだけ記憶",
+       "新しい皿を載せると、前の皿は捨てられます。"
+      ]
+     ]
+    },
+    "fork": {
+     "rows": [
+      [
+       "5 秒が過ぎた？",
+       "はい",
+       "取り消せません。"
+      ],
+      [
+       "その間に別のメモも消した？",
+       "はい",
+       "最後に消したものだけが戻ります。"
+      ]
+     ],
+     "no": [
+      "いいえ",
+      "いいえ"
+     ],
+     "last": "消したメモがそのまま戻ります。"
+    }
+   }
+  },
+  {
+   "id": "save-activity",
+   "kind": "activity",
+   "src": "diagrams/save-activity.puml",
+   "question": "保存はどこで分かれる？",
+   "explain": "また書いたか、サーバーが受け取ったか、何回目の失敗かによって 4 通りに終わります。",
+   "refs": [
+    {
+     "at": "public/autosave.js:14-17",
+     "note": "前の予約を消して数え直す"
+    },
+    {
+     "at": "public/autosave.js:28-30",
+     "note": "保存した後"
+    },
+    {
+     "at": "public/autosave.js:31-35",
+     "note": "もう一度試す"
+    }
+   ],
+   "flows": [
+    "write"
+   ]
+  },
+  {
+   "id": "kinds",
+   "kind": "inherit",
+   "src": "diagrams/kinds.nomnoml",
+   "question": "メモの種類を足すには何を書けばいい？",
+   "explain": "`Note` を受け継ぎ、検索用の文字（`text`）と保存する形（`toJSON`）を足して、`KINDS` に名前を登録します。",
+   "refs": [
+    {
+     "at": "public/notes.js:2-7",
+     "note": "共通の部分"
+    },
+    {
+     "at": "public/notes.js:14-19",
+     "note": "文章メモ"
+    },
+    {
+     "at": "public/notes.js:21-26",
+     "note": "やることメモ"
+    },
+    {
+     "at": "public/notes.js:28-31",
+     "note": "ファイルを読むとき種類を選ぶ"
+    }
+   ],
+   "flows": [
+    "write",
+    "search",
+    "remove"
+   ]
+  },
+  {
+   "id": "file-data",
+   "kind": "data",
+   "src": "diagrams/file.dbml",
+   "question": "notes.json の中には何がある？",
+   "explain": "メモの配列 1 つです。`kind` が文章なら `body` を、やることなら `items` を持ちます。",
+   "refs": [
+    {
+     "at": "public/notes.js:2-7",
+     "note": "共通の部分"
+    },
+    {
+     "at": "public/notes.js:14-19",
+     "note": "文章メモ"
+    },
+    {
+     "at": "public/notes.js:21-26",
+     "note": "やることメモ"
+    },
+    {
+     "at": "server.js:17-22",
+     "note": "一時ファイルに書いて名前を変える"
+    }
+   ],
+   "flows": [
+    "write",
+    "search",
+    "remove"
+   ]
+  },
+  {
+   "id": "save-state",
+   "kind": "state",
+   "src": "diagrams/save-state.mmd",
+   "question": "右上の表示はいつ変わる？",
+   "explain": "状態は 5 つです。どの状態でも、また書くと「入力中」に戻ります。",
+   "refs": [
+    {
+     "at": "public/app.js:8",
+     "note": "画面に出る言葉"
+    },
+    {
+     "at": "public/autosave.js:14-17",
+     "note": "前の予約を消して数え直す"
+    },
+    {
+     "at": "public/autosave.js:25-37",
+     "note": "状態を変えるところ"
+    }
+   ],
+   "flows": [
+    "write"
+   ]
+  },
+  {
+   "id": "save-timing",
+   "kind": "timing",
+   "src": "diagrams/save-timing.json",
+   "question": "書いている間に何回保存する？",
+   "explain": "1 回です。最後の文字から 0.6 秒たって初めて保存が始まります。マスの幅は順序を示すもので、実際の時間ではありません。",
+   "refs": [
+    {
+     "at": "public/autosave.js:2",
+     "note": "待つ時間"
+    },
+    {
+     "at": "public/autosave.js:20-23",
+     "note": "時計"
+    }
+   ],
+   "flows": [
+    "write"
+   ]
+  }
+ ],
+ "skipped": {},
+ "review": [
+  {
+   "id": "late-save",
+   "level": "高",
+   "checked": "実行して確認",
+   "title": "遅れて届いた古い保存が新しい文章を上書きする",
+   "what": "最初の保存が遅れて 2 番目より後に終わると、ファイルに古い文章が残ります。画面には「保存済み」と出ます。",
+   "why": "前の保存が終わるのを待たずに次を送ります。サーバーは届いた順にファイルを丸ごと入れ替えます。",
+   "verify": "最初の PUT リクエストだけ 2.5 秒遅らせ、タイトルを 2 回直しました。画面は後のタイトルなのに、`notes.json` には先に書いたタイトルが残りました。",
+   "fix": "保存中は新しく送らず、終わってからもう一度保存します。",
+   "flows": [
+    "write"
+   ],
+   "features": [
+    "autosave"
+   ],
+   "diagrams": [
+    "save-timing",
+    "save-seq"
+   ],
+   "refs": [
+    {
+     "at": "public/autosave.js:20-23",
+     "note": "保存中かどうかを見ていない"
+    },
+    {
+     "at": "public/autosave.js:25-28",
+     "note": "そのまま送る"
+    }
+   ]
+  },
+  {
+   "id": "lost-close",
+   "level": "高",
+   "checked": "実行して確認",
+   "title": "書いてすぐ閉じると最後の文字が消える",
+   "what": "書いてから 0.6 秒以内に画面を閉じたり再読み込みしたりすると、その文字は保存されません。",
+   "why": "予約をかけただけです。画面が閉じるときに残った予約を処理するコードがありません。",
+   "verify": "タイトルを直してすぐ再読み込みすると、前のタイトルが出ました。",
+   "fix": "`pagehide` のとき `waiting` なら、`keepalive` を付けた `fetch` ですぐ送ります。",
+   "flows": [
+    "write"
+   ],
+   "features": [
+    "autosave"
+   ],
+   "diagrams": [
+    "save-state"
+   ],
+   "refs": [
+    {
+     "at": "public/autosave.js:14-18",
+     "note": "予約をかけるだけ"
+    }
+   ]
+  },
+  {
+   "id": "two-tabs",
+   "level": "中",
+   "checked": "コードを読んで確認",
+   "title": "ウィンドウを 2 つ開くと、片方の文章が消えることがある",
+   "what": "2 つのウィンドウで交互に書くと、後で保存したほうが自分の持つメモ全部でファイルを上書きします。",
+   "why": "ファイルを読むのは最初に開くときだけで、保存するときはメモを全部送ります。",
+   "verify": "ウィンドウを 2 つ開き、それぞれで新しいメモを作ってから再読み込みし、両方残っているか見ます。",
+   "fix": "直したメモだけを送るか、サーバーが最新の内容から直したものか確かめるようにします。",
+   "flows": [
+    "write"
+   ],
+   "features": [
+    "autosave",
+    "manage"
+   ],
+   "diagrams": [
+    "whole"
+   ],
+   "refs": [
+    {
+     "at": "public/app.js:13-16",
+     "note": "全部を送る"
+    },
+    {
+     "at": "public/app.js:89",
+     "note": "最初だけ読む"
+    }
+   ]
+  }
+ ],
+ "reviewScope": "画面の 4 つのファイルと `server.js` をすべて読み、「高」の 2 件はプログラムを動かして再現しました。複数の人で使う場合と、メモが非常に多いときの速度は見ていません。",
+ "course": "course/index.html",
+ "features": [
+  {
+   "group": "書く",
+   "items": [
+    "autosave",
+    "manage"
+   ]
+  },
+  {
+   "group": "見る",
+   "items": [
+    "find"
+   ]
+  }
+ ],
+ "inventory": [
+  {
+   "name": "タイトルと本文を書く",
+   "code": "#title, #body",
+   "feature": "autosave"
+  },
+  {
+   "name": "新しい文章",
+   "code": "#new-text",
+   "feature": "manage"
+  },
+  {
+   "name": "新しいやること",
+   "code": "#new-todo",
+   "feature": "manage"
+  },
+  {
+   "name": "削除",
+   "code": "#remove",
+   "feature": "manage"
+  },
+  {
+   "name": "取り消し",
+   "code": "#undo-button",
+   "feature": "manage"
+  },
+  {
+   "name": "メモを探す",
+   "code": "#search",
+   "feature": "find"
+  }
+ ]
+}

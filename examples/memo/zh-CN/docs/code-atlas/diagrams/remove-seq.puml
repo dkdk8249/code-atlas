@@ -1,0 +1,22 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam maxMessageSize 230
+actor "用户" as U
+participant "笔记画面\napp.js" as P
+participant "撤销位\nremoved" as B
+participant "自动保存\nAutoSave" as X
+autonumber
+U -> P : 点击删除
+P -> B : 寄放删除的一条笔记
+P -> P : 从列表中去掉并数 5 秒
+P ->> X : 通知内容变了
+alt 5 秒之内
+  U -> P : 点击撤销
+  B --> P : 归还寄放的笔记
+  P ->> X : 再次通知内容变了
+else 过了 5 秒
+  P -> B : 清空位置
+  P --> U : 撤销按钮消失
+end
+@enduml

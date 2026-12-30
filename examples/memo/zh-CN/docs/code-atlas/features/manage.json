@@ -1,0 +1,433 @@
+{
+ "id": "manage",
+ "name": "新建和删除",
+ "where": "左边的新笔记、新待办按钮，以及笔记下面的删除按钮",
+ "summary": "新建和删除笔记。删除时不询问，但 5 秒内可以撤销。能恢复的只有最后删除的一条。",
+ "lanes": [
+  {
+   "name": "画面",
+   "nodes": [
+    {
+     "id": "buttons",
+     "name": "按钮",
+     "code": "onclick",
+     "desc": "新笔记、新待办、删除、撤销。",
+     "files": [
+      "public/app.js:83-86"
+     ]
+    },
+    {
+     "id": "notes",
+     "name": "画面上的笔记",
+     "code": "notes",
+     "desc": "当前打开的所有笔记。",
+     "files": [
+      "public/app.js:10"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "干活的地方",
+   "nodes": [
+    {
+     "id": "kinds",
+     "name": "笔记种类",
+     "code": "TextNote, TodoNote",
+     "desc": "创建空笔记并加上编号。",
+     "files": [
+      {
+       "at": "public/notes.js:3-7",
+       "note": "加上编号"
+      }
+     ]
+    },
+    {
+     "id": "held",
+     "name": "撤销位",
+     "code": "removed",
+     "desc": "把删除的一条笔记保留 5 秒。",
+     "files": [
+      {
+       "at": "public/app.js:61-70",
+       "note": "删除"
+      }
+     ]
+    },
+    {
+     "id": "saver",
+     "name": "自动保存",
+     "code": "AutoSave",
+     "desc": "新建和删除都走同一条路保存。",
+     "files": [
+      "public/autosave.js:14-18"
+     ]
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "id": "remove",
+   "name": "删除和撤销",
+   "sub": "看看删除的笔记停留 5 秒的位置。",
+   "steps": [
+    {
+     "from": "buttons",
+     "to": "held",
+     "title": "把当前笔记寄放到位置上",
+     "desc": "如果之前寄放过别的，就会覆盖。",
+     "ref": "public/app.js:62-63"
+    },
+    {
+     "from": "held",
+     "to": "held",
+     "title": "数 5 秒",
+     "desc": "取消之前的计时，重新开始数。",
+     "ref": "public/app.js:66-67"
+    },
+    {
+     "from": "held",
+     "to": "notes",
+     "title": "撤销后放回列表",
+     "desc": "列表按修改时间排列，所以会回到原来的位置。",
+     "ref": "public/app.js:73-78"
+    },
+    {
+     "from": "notes",
+     "to": "saver",
+     "title": "请求保存",
+     "desc": "删除时通知一次，撤销时再通知一次。",
+     "ref": "public/app.js:76-79"
+    }
+   ]
+  },
+  {
+   "id": "create",
+   "name": "新建笔记",
+   "sub": "两个按钮共用一个函数。",
+   "steps": [
+    {
+     "from": "buttons",
+     "to": "kinds",
+     "title": "选择种类并创建空笔记",
+     "desc": "每个按钮传入不同的种类。",
+     "ref": "public/app.js:83-84"
+    },
+    {
+     "from": "kinds",
+     "to": "notes",
+     "title": "加上编号再返回",
+     "desc": "不询问服务器，由画面生成不重复的编号。",
+     "ref": "public/notes.js:3-7"
+    },
+    {
+     "from": "notes",
+     "to": "saver",
+     "title": "打开并请求保存",
+     "desc": "清空搜索框，新笔记才会出现在列表中。",
+     "ref": "public/app.js:53-57"
+    }
+   ]
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "manage-flow",
+   "kind": "flow",
+   "src": "diagrams/manage-flow.mmd",
+   "question": "删除的笔记在哪里？",
+   "explain": "5 秒内在画面的 `removed` 里。它会更早从文件中消失。",
+   "refs": [
+    {
+     "at": "public/app.js:61-70",
+     "note": "删除"
+    },
+    {
+     "at": "public/app.js:73-80",
+     "note": "撤销"
+    }
+   ]
+  },
+  {
+   "id": "create-seq",
+   "kind": "sequence",
+   "src": "diagrams/create-seq.puml",
+   "question": "新笔记按钮和新待办按钮有什么不同？",
+   "explain": "只有传入的笔记种类不同。其余由同一个函数完成。",
+   "refs": [
+    {
+     "at": "public/app.js:83-84",
+     "note": "两个按钮"
+    },
+    {
+     "at": "public/notes.js:3-7",
+     "note": "加上编号"
+    },
+    {
+     "at": "public/app.js:51-58",
+     "note": "新笔记"
+    }
+   ],
+   "flow": "create",
+   "story": {
+    "icons": {
+     "U": "person",
+     "P": "window",
+     "K": "note",
+     "X": "clock"
+    },
+    "code": [
+     1,
+     3,
+     1,
+     3,
+     2,
+     3,
+     3
+    ],
+    "cuts": [
+     {
+      "at": 0,
+      "title": "两个按钮",
+      "text": "新笔记和新待办并排在一起。",
+      "pic": "win mlist(购物)"
+     },
+     {
+      "at": 5,
+      "title": "出现一条空笔记",
+      "text": "没有标题时，列表里显示“无标题”。",
+      "pic": "win mlist(无标题|购物)"
+     },
+     {
+      "at": 6,
+      "title": "可以马上写",
+      "text": "光标在标题栏里。",
+      "pic": "win memo(标题) cur@92,66"
+     }
+    ],
+    "time": {
+     "rows": [
+      {
+       "name": "现在的做法：由画面生成编号",
+       "lanes": [
+        [
+         "画面",
+         [
+          [
+           "user",
+           15,
+           "新笔记"
+          ],
+          [
+           "free",
+           85,
+           "马上写"
+          ]
+         ]
+        ],
+        [
+         "后台",
+         [
+          [
+           "none",
+           35,
+           ""
+          ],
+          [
+           "bg",
+           25,
+           "保存"
+          ],
+          [
+           "none",
+           40,
+           ""
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "name": "如果由服务器给编号（假设）",
+       "lanes": [
+        [
+         "画面",
+         [
+          [
+           "user",
+           15,
+           "新笔记"
+          ],
+          [
+           "stop",
+           30,
+           "等待编号"
+          ],
+          [
+           "free",
+           55,
+           "书写"
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "note": "编号由画面生成，所以不用等服务器。"
+    },
+    "like": {
+     "intro": "就像在文具店拿出一本新本子。",
+     "cards": [
+      [
+       "book",
+       "横线本 = 文字笔记",
+       "用来写长一点的文字。"
+      ],
+      [
+       "note",
+       "清单本 = 待办笔记",
+       "一行写一件事，做完打勾。"
+      ],
+      [
+       "stamp",
+       "序号印章 = id",
+       "拿出来的那一刻就盖上。"
+      ]
+     ]
+    },
+    "fork": {
+     "rows": [
+      [
+       "点击了哪个按钮？",
+       "新待办",
+       "打开一条每行是一个事项的笔记。"
+      ]
+     ],
+     "no": [
+      "新笔记"
+     ],
+     "last": "打开一条用来写长文字的笔记。"
+    }
+   }
+  },
+  {
+   "id": "manage-activity",
+   "kind": "activity",
+   "src": "diagrams/manage-activity.puml",
+   "question": "各个按钮有什么不同，又有什么相同？",
+   "explain": "做的事不同，但最后都会通知自动保存。",
+   "refs": [
+    {
+     "at": "public/app.js:51-58",
+     "note": "新笔记"
+    },
+    {
+     "at": "public/app.js:61-70",
+     "note": "删除"
+    },
+    {
+     "at": "public/app.js:73-80",
+     "note": "撤销"
+    }
+   ]
+  },
+  {
+   "id": "manage-state",
+   "kind": "state",
+   "src": "diagrams/manage-state.mmd",
+   "question": "连续删除时，撤销会怎么样？",
+   "explain": "位置只有一个，所以只有最后删除的笔记能回来。",
+   "refs": [
+    {
+     "at": "public/app.js:61-70",
+     "note": "删除"
+    },
+    {
+     "at": "public/app.js:71",
+     "note": "清空位置"
+    }
+   ]
+  },
+  {
+   "id": "manage-timing",
+   "kind": "timing",
+   "src": "diagrams/manage-timing.json",
+   "question": "在可以撤销的 5 秒内，文件里也会删除吗？",
+   "explain": "会。保存在 0.6 秒后开始，所以 5 秒结束前就会从文件中消失。撤销后会再次保存。",
+   "refs": [
+    {
+     "at": "public/app.js:7",
+     "note": "5 秒"
+    },
+    {
+     "at": "public/autosave.js:2",
+     "note": "0.6 秒"
+    },
+    {
+     "at": "public/app.js:61-70",
+     "note": "删除"
+    }
+   ]
+  }
+ ],
+ "uses": [
+  "remove-seq",
+  "kinds",
+  "file-data"
+ ],
+ "course": {
+  "title": "不询问就删除的勇气",
+  "intro": "用撤销代替确认窗口，更快也更省事。代价是错过可以撤销的时间就没办法了。",
+  "talk": [
+   [
+    "用户",
+    "请删除这条笔记。"
+   ],
+   [
+    "画面",
+    "删了。我会保留 5 秒。"
+   ],
+   [
+    "自动保存",
+    "我会在 0.6 秒后从文件里也删掉。"
+   ],
+   [
+    "用户",
+    "哎呀，请还给我！"
+   ],
+   [
+    "画面",
+    "给你。我也会再请求保存一次。"
+   ]
+  ],
+  "code": [
+   {
+    "ref": "public/app.js:62",
+    "say": "删除之前先把笔记寄放起来。"
+   },
+   {
+    "ref": "public/app.js:67",
+    "say": "5 秒后清空[[位置|存放刚删除笔记的变量 removed]]。"
+   },
+   {
+    "ref": "public/app.js:83-84",
+    "say": "两个按钮调用同一个函数，只是种类不同。"
+   }
+  ],
+  "quiz": [
+   {
+    "q": "删除笔记 A，2 秒后又删除笔记 B。点击撤销会怎么样？",
+    "options": [
+     "A 和 B 都回来",
+     "只有 B 回来",
+     "只有 A 回来"
+    ],
+    "answer": 1,
+    "why": "位置只有一个，寄放 B 时就忘掉了 A。"
+   }
+  ]
+ },
+ "skipped": {},
+ "review": []
+}

@@ -1,0 +1,10 @@
+flowchart LR
+  A1["新しい文章<br/>新しいやること<br/><b>create</b>"]:::ui --> L[("画面のメモ<br/><b>notes</b>")]:::data
+  L -->|"削除"| B["取り消し置き場<br/><b>removed</b>"]:::work
+  B -->|"5 秒以内に取り消し"| L
+  B -->|"5 秒後"| X(["忘れる"]):::ui
+  L -->|"変わるたび"| S["自動保存"]:::work
+
+  classDef ui fill:#DCE9F9,stroke:#2F6DB5,color:#14202B
+  classDef work fill:#FBE9D3,stroke:#C77B2B,color:#14202B
+  classDef data fill:#DDF1E4,stroke:#2E8B57,color:#14202B

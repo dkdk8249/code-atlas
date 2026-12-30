@@ -1,0 +1,13 @@
+flowchart LR
+  U(["ユーザー"]):::ui --> P["メモ画面<br/><b>app.js</b>"]:::ui
+  P -->|"文字を打つたび"| K["メモ 1 つ<br/><b>TextNote · TodoNote</b>"]:::data
+  P -->|"検索"| Q["検索<br/><b>search</b>"]:::work
+  Q -->|"選んだメモ"| P
+  P -->|"変わったと知らせる"| X["自動保存<br/><b>AutoSave</b>"]:::work
+  X -->|"0.6 秒後<br/>メモ全部"| H["サーバー<br/><b>server.js</b>"]:::work
+  H --> D[("保存ファイル<br/><b>notes.json</b>")]:::data
+  D -.->|"最初に開くとき 1 回"| P
+
+  classDef ui fill:#DCE9F9,stroke:#2F6DB5,color:#14202B
+  classDef work fill:#FBE9D3,stroke:#C77B2B,color:#14202B
+  classDef data fill:#DDF1E4,stroke:#2E8B57,color:#14202B

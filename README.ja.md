@@ -4,11 +4,11 @@
 
 見慣れないコードベースを、人が理解しレビューできる**動作マップ**（HTML ファイル 1 つ）にする Claude Code スキルです。
 
-![全体マップで流れを 1 ステップずつたどる様子](docs/images/map.gif)
+![全体マップで流れを 1 ステップずつたどる様子](docs/images/ja/map.gif)
 
 図はすべて自分の PC の中で描きます。コードを外部のレンダリングサービスに送ることはなく、結果はインターネットなしで開けます。
 
-> このスキルが作るマップは、下のスクリーンショットも含めて、現在は韓国語です。
+マップは日本語、英語、韓国語、中国語（簡体字）で作れます。Claude に話しかけた言語で作られ、別の言語を頼むこともできます。
 
 ## インストール
 
@@ -41,13 +41,13 @@ node "$HOME/.claude/skills/code-atlas/scripts/atlas.mjs" setup
 
 ### 全体マップ
 
-一番上のアニメーションです。流れを選んで「다음」（次へ）を押すと、コードがどこを通るかをたどれます。各ステップに実際のコードが表示されます。
+一番上のアニメーションです。流れを選んで「次へ」を押すと、コードがどこを通るかをたどれます。各ステップに実際のコードが表示されます。
 
 ### 機能ごとの詳細
 
 機能ごとに、マップ、シーケンス、7 種類の図、学習コース、レビューが 1 つの画面にまとまります。
 
-![1 つの機能のマップ、シーケンス、図の一覧、学習コースを順に見る様子](docs/images/feature.gif)
+![1 つの機能のマップ、シーケンス、図の一覧、学習コースを順に見る様子](docs/images/ja/feature.gif)
 
 ### 7 種類の図
 
@@ -55,31 +55,31 @@ node "$HOME/.claude/skills/code-atlas/scripts/atlas.mjs" setup
 
 **流れ**（Mermaid）：何がどこを通るのか
 
-![フローチャート](docs/images/diagram-flow.png)
+![フローチャート](docs/images/ja/diagram-flow.png)
 
 **順序**（PlantUML シーケンス図）：誰がどの順番で動くのか
 
-![シーケンス図](docs/images/diagram-sequence.png)
+![シーケンス図](docs/images/ja/diagram-sequence.png)
 
 **複雑な分岐**（PlantUML アクティビティ図）：どこで分かれ、どう終わるのか
 
-![アクティビティ図](docs/images/diagram-activity.png)
+![アクティビティ図](docs/images/ja/diagram-activity.png)
 
 **継承関係**（nomnoml）：何を受け継ぎ、何を加えるのか
 
-![継承の図](docs/images/diagram-inherit.png)
+![継承の図](docs/images/ja/diagram-inherit.png)
 
 **データ構造**（DBML）：ファイルやテーブルに何が入っているのか
 
-![データ構造の図](docs/images/diagram-data.png)
+![データ構造の図](docs/images/ja/diagram-data.png)
 
 **状態**（Mermaid 状態遷移図）：いつ、どの状態に変わるのか
 
-![状態遷移図](docs/images/diagram-state.png)
+![状態遷移図](docs/images/ja/diagram-state.png)
 
 **タイミング**（WaveDrom）：時間がどう重なるのか
 
-![タイミング図](docs/images/diagram-timing.png)
+![タイミング図](docs/images/ja/diagram-timing.png)
 
 ### シーケンスの別の見方
 
@@ -87,46 +87,46 @@ node "$HOME/.claude/skills/code-atlas/scripts/atlas.mjs" setup
 
 **自分で動かす**：ボタンを押すと 1 ステップずつ進み、分岐ではどの場合を見るか選びます。
 
-![シーケンスを 1 ステップずつ進める様子](docs/images/sequence-play.gif)
+![シーケンスを 1 ステップずつ進める様子](docs/images/ja/sequence-play.gif)
 
 **絵で見る**：その時々にユーザーが見ている画面です。
 
-![5 コマの絵](docs/images/sequence-cuts.png)
+![5 コマの絵](docs/images/ja/sequence-cuts.png)
 
-**時間の比較**：別のやり方と比べて、何を待つのかを見ます。コードにないやり方には「(가상)」（仮定）と付きます。
+**時間の比較**：別のやり方と比べて、何を待つのかを見ます。コードにないやり方には「（仮）」と付きます。
 
-![2 つのやり方の時間バー](docs/images/sequence-time.png)
+![2 つのやり方の時間バー](docs/images/ja/sequence-time.png)
 
 **たとえ**：日常の出来事にたとえます。
 
-![たとえのカード](docs/images/sequence-like.png)
+![たとえのカード](docs/images/ja/sequence-like.png)
 
 **分かれ道**：結果がいつ変わるのかを見ます。
 
-![質問をたどって結果に進む分かれ道](docs/images/sequence-fork.png)
+![質問をたどって結果に進む分かれ道](docs/images/ja/sequence-fork.png)
 
 ### 学習コース
 
 部品どうしの会話、コードの解説、クイズで学びます。画面は codebase-to-course のものを使います。
 
-![会話を進めてクイズに答える様子](docs/images/course.gif)
+![会話を進めてクイズに答える様子](docs/images/ja/course.gif)
 
 ### レビュー
 
 問題ごとに、何が起きるか、なぜ起きるか、確認方法、直す方向、根拠となるコードが付きます。
 
-![開いたレビュー項目](docs/images/review.png)
+![開いたレビュー項目](docs/images/ja/review.png)
 
 ### コミットの変更
 
 コミットが何を変えたかを色で示します。緑は追加、青は変更、赤は削除です。変更された行は元の行のすぐ下に表示され、変わった文字は濃い色になります。すべての変更に説明か、省いた理由を書かないとマップは完成しません。
 
-![変更の前と後、追加された行が緑で示されたコード](docs/images/change.png)
+![変更の前と後、追加された行が緑で示されたコード](docs/images/ja/change.png)
 
-同じ色がマップ、各ステップのコード、図にも表示されます。「강조 끄기」（強調をオフ）を押すと通常の画面に戻ります。
+同じ色がマップ、各ステップのコード、図にも表示されます。「強調をオフ」を押すと通常の画面に戻ります。
 
-![変わった部品と矢印に色が付いたマップ](docs/images/change-map.png)
+![変わった部品と矢印に色が付いたマップ](docs/images/ja/change-map.png)
 
-![新しい分岐が緑、変わった分岐が青で示された図](docs/images/change-diagram.png)
+![新しい分岐が緑、変わった分岐が青で示された図](docs/images/ja/change-diagram.png)
 
 この画面は、メモ帳サンプルのコピーに試しのコミットを 1 つ加えて撮影しました。

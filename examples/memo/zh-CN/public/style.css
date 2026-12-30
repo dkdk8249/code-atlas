@@ -1,0 +1,11 @@
+[hidden] { display: none !important; }
+body { margin: 0; display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; font: 16px/1.6 "Microsoft YaHei", sans-serif; color: #14202b; }
+aside { background: #f1f4f6; padding: 16px; }
+aside input, #title, textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; }
+.buttons { display: flex; gap: 8px; margin: 12px 0; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { padding: 8px; border-radius: 6px; cursor: pointer; }
+li.on { background: #dce9f9; }
+main { padding: 16px 24px; }
+textarea { height: 50vh; margin: 8px 0; }
+#state[data-state="failed"] { color: #b3261e; }

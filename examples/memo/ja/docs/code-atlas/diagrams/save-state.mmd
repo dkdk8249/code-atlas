@@ -1,0 +1,17 @@
+stateDiagram-v2
+  direction LR
+  state "保存済み<br/>saved" as Saved
+  state "入力中<br/>waiting" as Waiting
+  state "保存中<br/>saving" as Saving
+  state "再試行中<br/>retry" as Retry
+  state "保存できません<br/>failed" as Failed
+  [*] --> Saved: 画面を開く
+  Saved --> Waiting: 文字を打つ
+  Waiting --> Saving: 0.6 秒間静か
+  Saving --> Saved: サーバーが受け取る
+  Saving --> Waiting: 保存中にまた書く
+  Saving --> Retry: 失敗
+  Retry --> Saving: 2 秒後
+  Retry --> Waiting: また書く
+  Saving --> Failed: 再試行も 2 回失敗
+  Failed --> Waiting: また書く

@@ -1,0 +1,10 @@
+flowchart LR
+  A1["新笔记 · 新待办<br/><b>create</b>"]:::ui --> L[("画面上的笔记<br/><b>notes</b>")]:::data
+  L -->|"删除"| B["撤销位<br/><b>removed</b>"]:::work
+  B -->|"5 秒内撤销"| L
+  B -->|"5 秒后"| X(["忘掉"]):::ui
+  L -->|"每次改变时"| S["自动保存"]:::work
+
+  classDef ui fill:#DCE9F9,stroke:#2F6DB5,color:#14202B
+  classDef work fill:#FBE9D3,stroke:#C77B2B,color:#14202B
+  classDef data fill:#DDF1E4,stroke:#2E8B57,color:#14202B

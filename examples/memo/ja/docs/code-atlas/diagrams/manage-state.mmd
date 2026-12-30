@@ -1,0 +1,9 @@
+stateDiagram-v2
+  direction LR
+  state "置き場が空<br/>removed = null" as Empty
+  state "メモを持っている<br/>取り消しボタン表示" as Hold
+  [*] --> Empty
+  Empty --> Hold: 削除
+  Hold --> Hold: また削除<br/>前のメモは忘れる
+  Hold --> Empty: 取り消し
+  Hold --> Empty: 5 秒経過

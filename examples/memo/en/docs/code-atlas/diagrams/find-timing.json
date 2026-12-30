@@ -1,0 +1,34 @@
+{
+ "signal": [
+  {
+   "name": "Typing",
+   "wave": "01010......"
+  },
+  {},
+  {
+   "name": "0.15 s timer",
+   "wave": "01....0....",
+   "node": "......a...."
+  },
+  {
+   "name": "Search and draw",
+   "wave": "0.....10...",
+   "node": "......b...."
+  },
+  {},
+  {
+   "name": "List",
+   "wave": "3.....4....",
+   "data": [
+    "All",
+    "Matches"
+   ]
+  }
+ ],
+ "edge": [
+  "a~>b"
+ ],
+ "config": {
+  "hscale": 1
+ }
+}

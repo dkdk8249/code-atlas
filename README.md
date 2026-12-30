@@ -4,11 +4,11 @@
 
 A Claude Code skill that turns an unfamiliar codebase into a **working map**: a single HTML file that helps people understand and review the code.
 
-![Following a flow step by step on the whole map](docs/images/map.gif)
+![Following a flow step by step on the whole map](docs/images/en/map.gif)
 
 All diagrams are drawn on your own computer. Your code is not sent to any external rendering service, and the result opens without an internet connection.
 
-> The maps this skill makes, including the screenshots below, are currently in Korean.
+Maps can be made in English, Korean, Simplified Chinese, or Japanese. Claude uses the language you write to it in, and you can also ask for a different one.
 
 ## Install
 
@@ -41,13 +41,13 @@ Every screen below is real output, made from a small notepad example ([examples/
 
 ### Whole map
 
-This is the animation at the top. Pick a flow and press "다음" (Next) to follow where the code goes. Each step shows the actual code.
+This is the animation at the top. Pick a flow and press "Next" to follow where the code goes. Each step shows the actual code.
 
 ### Feature details
 
 Each feature has its own map, sequences, seven kinds of diagram, learning course, and review on one screen.
 
-![The map, sequence, diagram list, and learning course of one feature](docs/images/feature.gif)
+![The map, sequence, diagram list, and learning course of one feature](docs/images/en/feature.gif)
 
 ### Seven kinds of diagram
 
@@ -55,31 +55,31 @@ Each kind of diagram answers one question.
 
 **Flow** (Mermaid): where does it go, and through what?
 
-![Flowchart](docs/images/diagram-flow.png)
+![Flowchart](docs/images/en/diagram-flow.png)
 
 **Order** (PlantUML sequence): who does what, in what order?
 
-![Sequence diagram](docs/images/diagram-sequence.png)
+![Sequence diagram](docs/images/en/diagram-sequence.png)
 
 **Complex branches** (PlantUML activity): where does it split, and how does each path end?
 
-![Activity diagram](docs/images/diagram-activity.png)
+![Activity diagram](docs/images/en/diagram-activity.png)
 
 **Inheritance** (nomnoml): what is inherited, and what is added?
 
-![Inheritance diagram](docs/images/diagram-inherit.png)
+![Inheritance diagram](docs/images/en/diagram-inherit.png)
 
 **Data structure** (DBML): what is inside a file or table?
 
-![Data structure diagram](docs/images/diagram-data.png)
+![Data structure diagram](docs/images/en/diagram-data.png)
 
 **State** (Mermaid state diagram): what changes the state, and when?
 
-![State diagram](docs/images/diagram-state.png)
+![State diagram](docs/images/en/diagram-state.png)
 
 **Timing** (WaveDrom): what overlaps in time?
 
-![Timing diagram](docs/images/diagram-timing.png)
+![Timing diagram](docs/images/en/diagram-timing.png)
 
 ### Other ways to see a sequence
 
@@ -87,46 +87,46 @@ Sequence diagrams can be hard to read at first, so the same order is shown in fi
 
 **Play it yourself**: press a button to move one step at a time, and choose a case where the path splits.
 
-![Moving through a sequence one step at a time](docs/images/sequence-play.gif)
+![Moving through a sequence one step at a time](docs/images/en/sequence-play.gif)
 
 **Pictures**: what the user sees at each moment.
 
-![Five picture panels](docs/images/sequence-cuts.png)
+![Five picture panels](docs/images/en/sequence-cuts.png)
 
-**Time comparison**: what has to wait, compared with another approach. An approach that is not in the code is marked "(가상)", meaning hypothetical.
+**Time comparison**: what has to wait, compared with another approach. An approach that is not in the code is marked "(hypothetical)".
 
-![Time bars for two approaches](docs/images/sequence-time.png)
+![Time bars for two approaches](docs/images/en/sequence-time.png)
 
 **Analogy**: the same thing in everyday terms.
 
-![Analogy cards](docs/images/sequence-like.png)
+![Analogy cards](docs/images/en/sequence-like.png)
 
 **Fork in the road**: when the result turns out differently.
 
-![Questions leading down to each result](docs/images/sequence-fork.png)
+![Questions leading down to each result](docs/images/en/sequence-fork.png)
 
 ### Learning course
 
 Learn through a conversation between the parts, code explained in plain words, and a quiz. The screens come from codebase-to-course.
 
-![Going through the conversation and answering the quiz](docs/images/course.gif)
+![Going through the conversation and answering the quiz](docs/images/en/course.gif)
 
 ### Review
 
 Each problem comes with what happens, why, how to check it, which way to fix it, and the code behind it.
 
-![An open review item](docs/images/review.png)
+![An open review item](docs/images/en/review.png)
 
 ### Commit changes
 
 Colors show what a commit changed: green for added, blue for modified, red for deleted. A modified line appears below its old version, with the changed characters in a darker shade. The map is not finished until every change is either explained or listed with a reason for leaving it out.
 
-![Before and after a change, with added lines in green](docs/images/change.png)
+![Before and after a change, with added lines in green](docs/images/en/change.png)
 
-The same colors appear on the map, in the code for each step, and in the diagrams. Press "강조 끄기" (Turn off highlights) to go back to the normal view.
+The same colors appear on the map, in the code for each step, and in the diagrams. Press "Turn off highlights" to go back to the normal view.
 
-![A map with the changed part and arrow in color](docs/images/change-map.png)
+![A map with the changed part and arrow in color](docs/images/en/change-map.png)
 
-![A diagram with a new branch in green and a modified branch in blue](docs/images/change-diagram.png)
+![A diagram with a new branch in green and a modified branch in blue](docs/images/en/change-diagram.png)
 
 These screens come from a copy of the notepad example with one trial commit.

@@ -1,0 +1,24 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam maxMessageSize 230
+actor "用户" as U
+participant "笔记画面\napp.js" as P
+participant "搜索\nsearch" as Q
+participant "笔记\nNote" as K
+autonumber
+U -> P : 输入要找的词
+P -> P : 等待 0.15 秒
+P -> Q : 交出全部笔记和词语
+alt 有词
+  loop 对每条笔记
+    Q -> K : 要可搜索的文字
+    K --> Q : 标题和正文
+  end
+  Q -> Q : 把标题中找到的排到上面
+else 为空
+  Q -> Q : 只按最近的顺序排列
+end
+Q --> P : 剩下的笔记
+P --> U : 重新绘制列表
+@enduml

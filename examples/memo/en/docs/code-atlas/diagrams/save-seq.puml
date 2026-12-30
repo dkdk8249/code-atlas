@@ -1,0 +1,30 @@
+@startuml
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam maxMessageSize 230
+actor "User" as U
+participant "Note screen\napp.js" as P
+participant "Autosave\nAutoSave" as X
+participant "Server\nserver.js" as H
+database "Save file\nnotes.json" as D
+autonumber
+U -> P : Type
+P ->> X : Say that something changed
+X -> X : Set a 0.6 s timer
+opt typing again within 0.6 s
+  U -> P : Keep typing
+  P ->> X : Say so again
+  X -> X : Drop the last timer and set a new one
+end
+== When it is quiet for 0.6 s ==
+X -> H : Send all notes
+alt the server gets it
+  H -> D : Write a temp file, then rename it
+  H --> X : Saved it
+  X --> P : Show "Saved"
+else the server fails
+  H --> X : Failed
+  X -> X : Set a timer for 2 s later
+  X --> P : Show "Trying again"
+end
+@enduml

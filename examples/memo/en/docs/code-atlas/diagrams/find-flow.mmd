@@ -1,0 +1,8 @@
+flowchart LR
+  I["Search box"]:::ui -->|"after 0.15 s"| K["Split into words<br/><b>keys</b>"]:::work
+  K -->|"has words"| T["Keep notes with<br/>every word"]:::work --> P["Title matches<br/>first"]:::work --> L["Draw the list<br/><b>drawList</b>"]:::ui
+  K -->|"empty"| N["Newest first"]:::work --> L
+
+  classDef ui fill:#DCE9F9,stroke:#2F6DB5,color:#14202B
+  classDef work fill:#FBE9D3,stroke:#C77B2B,color:#14202B
+  classDef data fill:#DDF1E4,stroke:#2E8B57,color:#14202B

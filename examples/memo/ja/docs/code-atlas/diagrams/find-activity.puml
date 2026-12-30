@@ -1,0 +1,25 @@
+@startuml
+skinparam defaultFontName "Yu Gothic UI"
+skinparam shadowing false
+skinparam maxMessageSize 230
+start
+:検索欄の文字を言葉に分ける;
+if (言葉がある？) then (はい)
+  while (メモが残っている？) is (はい)
+    if (言葉がすべて入っている？) then (はい)
+      :残す; <<#DDF1E4>>
+    else (いいえ)
+      :外す;
+    endif
+  endwhile (いいえ)
+  :タイトルで多く見つかった順;
+else (いいえ)
+  :最近直した順;
+endif
+if (残ったメモがある？) then (はい)
+  :一覧を描く;
+else (いいえ)
+  :「見つかったメモはありません」; <<#FBE9D3>>
+endif
+stop
+@enduml

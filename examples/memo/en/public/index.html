@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notepad</title>
+<link rel="stylesheet" href="style.css">
+<aside>
+  <input id="search" type="search" placeholder="Find a note" aria-label="Find a note">
+  <div class="buttons"><button id="new-text">New note</button><button id="new-todo">New to-do</button></div>
+  <ul id="list"></ul>
+  <p id="empty" hidden>No notes found</p>
+</aside>
+<main>
+  <span id="state" data-state="saved">Saved</span>
+  <section id="editor" hidden>
+    <input id="title" placeholder="Title" aria-label="Title">
+    <textarea id="body" aria-label="Text"></textarea>
+    <button id="remove">Delete</button>
+  </section>
+  <p id="undo" hidden>Note deleted <button id="undo-button">Undo</button></p>
+</main>
+<script type="module" src="app.js"></script>

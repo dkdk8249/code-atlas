@@ -1,0 +1,21 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam maxMessageSize 230
+start
+switch (点击了什么？)
+case ( 新笔记、新待办 )
+  :创建空笔记并放进列表;
+  :清空搜索框;
+  :把光标放到标题栏;
+case ( 删除 )
+  :忘掉原来位置上的笔记; <<#FBE1DE>>
+  :把当前笔记寄放到位置上;
+  :开始数 5 秒;
+case ( 撤销 )
+  :把寄放的笔记放回列表; <<#DDF1E4>>
+  :清空位置;
+endswitch
+:通知自动保存;
+stop
+@enduml

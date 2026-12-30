@@ -101,7 +101,7 @@ const ICON={
  flag:`<path d="M12 4v41" fill="none"/><path d="M12 6h27l-7 9 7 9H12z" fill="#C93410"/>`,
 };
 const icon=n=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="96" height="96" ${s2}>${ICON[n]}</svg>`;
-const guess=w=>w.type==='actor'?'person':w.type==='database'?'disk':w.type==='queue'?'queue':/서버|server|API/i.test(w.name)?'server':/스레드|작업자|thread|worker/i.test(w.name+w.code)?'worker':/창$|창 |대화상자|dialog/i.test(w.name)?'window':/파일|file/i.test(w.name)?'file':/기록|undo|stack|기억/i.test(w.name)?'stack':/캔버스|화면|뷰|view|canvas/i.test(w.name)?'screen':'part';
+const guess=w=>w.type==='actor'?'person':w.type==='database'?'disk':w.type==='queue'?'queue':/서버|server|API|服务器|サーバー/i.test(w.name)?'server':/스레드|작업자|thread|worker|线程|スレッド/i.test(w.name+w.code)?'worker':/창$|창 |대화상자|dialog|window|窗口|对话框|ウィンドウ|ダイアログ/i.test(w.name)?'window':/파일|file|文件|ファイル/i.test(w.name)?'file':/기록|undo|stack|기억|历史|履歴/i.test(w.name)?'stack':/캔버스|화면|뷰|view|canvas|screen|画面|画布|キャンバス/i.test(w.name)?'screen':'part';
 
 // ── 화면
 const MODES=[['play','직접 움직이기'],['cuts','그림으로 보기'],['time','시간 비교'],['like','비유'],['fork','갈림길']];

@@ -1,0 +1,22 @@
+@startuml
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam maxMessageSize 230
+actor "User" as U
+participant "Note screen\napp.js" as P
+participant "Undo slot\nremoved" as B
+participant "Autosave\nAutoSave" as X
+autonumber
+U -> P : Press Delete
+P -> B : Set the deleted note aside
+P -> P : Take it off the list and count 5 seconds
+P ->> X : Say that something changed
+alt within 5 seconds
+  U -> P : Press Undo
+  B --> P : Give the note back
+  P ->> X : Say that it changed again
+else after 5 seconds
+  P -> B : Empty the slot
+  P --> U : The Undo button goes away
+end
+@enduml

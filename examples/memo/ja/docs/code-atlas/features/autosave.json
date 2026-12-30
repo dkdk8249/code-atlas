@@ -1,0 +1,193 @@
+{
+ "id": "autosave",
+ "name": "入力と自動保存",
+ "where": "メモを開いて打ち始める",
+ "summary": "保存ボタンはなく、入力を止めると保存します。失敗したらあと 2 回試します。画面を閉じる瞬間の文字は守れません。",
+ "lanes": [
+  {
+   "name": "画面",
+   "nodes": [
+    {
+     "id": "editor",
+     "name": "入力欄",
+     "code": "typed",
+     "desc": "文字をメモに入れ、変わったと知らせます。",
+     "files": [
+      "public/app.js:40-49"
+     ]
+    },
+    {
+     "id": "badge",
+     "name": "保存の表示",
+     "code": "LABELS",
+     "desc": "今の状態を短い言葉で見せます。",
+     "files": [
+      "public/app.js:8"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "自動保存",
+   "nodes": [
+    {
+     "id": "timer",
+     "name": "予約",
+     "code": "changed, later",
+     "desc": "最後の文字から 0.6 秒を数えます。",
+     "files": [
+      "public/autosave.js:14-23"
+     ]
+    },
+    {
+     "id": "run",
+     "name": "送る",
+     "code": "run",
+     "desc": "送って、結果に合わせて状態を決めます。",
+     "files": [
+      "public/autosave.js:25-37"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "サーバー",
+   "nodes": [
+    {
+     "id": "server",
+     "name": "ファイルに書く",
+     "code": "writeNotes",
+     "desc": "一時ファイルに書いて名前を変えます。",
+     "files": [
+      "server.js:17-22"
+     ]
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "id": "save",
+   "name": "打って保存",
+   "sub": "1 文字がファイルに届くまでの道です。",
+   "steps": [
+    {
+     "from": "editor",
+     "to": "timer",
+     "title": "変わったと知らせる",
+     "desc": "文字ごとに知らせます。まだ保存していません。",
+     "ref": "public/app.js:46-48"
+    },
+    {
+     "from": "timer",
+     "to": "timer",
+     "title": "前の予約を消す",
+     "desc": "だから続けて打っている間は保存しません。",
+     "ref": "public/autosave.js:20-23"
+    },
+    {
+     "from": "timer",
+     "to": "run",
+     "title": "静かになると送る",
+     "desc": "前の保存が終わったかは見ていません。",
+     "ref": "public/autosave.js:25-28"
+    },
+    {
+     "from": "run",
+     "to": "server",
+     "title": "ファイルを丸ごと入れ替える",
+     "desc": "受け取った内容が正しい JSON か先に確かめます。",
+     "ref": "server.js:18-21"
+    },
+    {
+     "from": "run",
+     "to": "badge",
+     "title": "結果を見せる",
+     "desc": "失敗したら 2 秒後にもう一度試します。さらに 2 回失敗すると止まって知らせます。",
+     "ref": "public/autosave.js:31-35"
+    }
+   ]
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "autosave-flow",
+   "kind": "flow",
+   "src": "diagrams/autosave-flow.mmd",
+   "question": "失敗した保存はどこへ行く？",
+   "explain": "2 秒後に 2 回まで送り直します。その後は止まり、また書くと最初から始めます。",
+   "refs": [
+    {
+     "at": "public/autosave.js:14-18",
+     "note": "回数を 0 に戻す"
+    },
+    {
+     "at": "public/autosave.js:31-35",
+     "note": "もう一度試す"
+    }
+   ]
+  }
+ ],
+ "uses": [
+  "save-seq",
+  "save-activity",
+  "kinds",
+  "file-data",
+  "save-state",
+  "save-timing"
+ ],
+ "course": {
+  "title": "止まるまで待つ",
+  "intro": "良い自動保存は、何度も保存するものではなく、ちょうどよいときに保存するものです。",
+  "talk": [
+   [
+    "入力欄",
+    "「買」が入りました。変わったと知らせます。"
+   ],
+   [
+    "自動保存",
+    "わかりました。0.6 秒数えます。"
+   ],
+   [
+    "入力欄",
+    "「い」も入りました！"
+   ],
+   [
+    "自動保存",
+    "では最初から数えます。…静かですね。送ります。"
+   ],
+   [
+    "サーバー",
+    "受け取りました。新しいファイルを作って入れ替えました。"
+   ]
+  ],
+  "code": [
+   {
+    "ref": "public/autosave.js:21-22",
+    "say": "前の予約を消してかけ直します。この 2 行が[[デバウンス|止まるまで待って、1 回だけする方法]]です。"
+   },
+   {
+    "ref": "public/autosave.js:30",
+    "say": "保存中にまた書いていたら「保存済み」とは言いません。"
+   },
+   {
+    "ref": "server.js:21",
+    "say": "書き終えたファイルに一度で入れ替えます。途中までのファイルは残りません。"
+   }
+  ],
+  "quiz": [
+   {
+    "q": "文字を打って 0.3 秒後に画面を閉じるとどうなる？",
+    "options": [
+     "保存される",
+     "最後に打った文字が消える",
+     "サーバーが自分で取りに来る"
+    ],
+    "answer": 1,
+    "why": "予約をかけただけで、まだ送っていませんでした。レビューに直し方があります。"
+   }
+  ]
+ },
+ "skipped": {},
+ "review": []
+}

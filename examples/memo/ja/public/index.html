@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>メモ帳</title>
+<link rel="stylesheet" href="style.css">
+<aside>
+  <input id="search" type="search" placeholder="メモを探す" aria-label="メモを探す">
+  <div class="buttons"><button id="new-text">新しい文章</button><button id="new-todo">新しいやること</button></div>
+  <ul id="list"></ul>
+  <p id="empty" hidden>見つかったメモはありません</p>
+</aside>
+<main>
+  <span id="state" data-state="saved">保存済み</span>
+  <section id="editor" hidden>
+    <input id="title" placeholder="タイトル" aria-label="タイトル">
+    <textarea id="body" aria-label="本文"></textarea>
+    <button id="remove">削除</button>
+  </section>
+  <p id="undo" hidden>メモを削除しました <button id="undo-button">取り消し</button></p>
+</main>
+<script type="module" src="app.js"></script>

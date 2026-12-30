@@ -1,0 +1,20 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam maxMessageSize 230
+actor "用户" as U
+participant "笔记画面\napp.js" as P
+participant "笔记种类\nTextNote · TodoNote" as K
+participant "自动保存\nAutoSave" as X
+autonumber
+alt 想写文字时
+  U -> P : 点击新笔记
+  P -> K : 创建文字笔记
+else 想写待办时
+  U -> P : 点击新待办
+  P -> K : 创建待办笔记
+end
+K --> P : 带有新编号的空笔记
+P -> P : 清空搜索框并打开笔记
+P ->> X : 通知内容变了
+@enduml

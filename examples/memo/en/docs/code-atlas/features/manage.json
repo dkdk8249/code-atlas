@@ -1,0 +1,433 @@
+{
+ "id": "manage",
+ "name": "Making and deleting",
+ "where": "New note and New to-do at the left, and Delete below the note",
+ "summary": "Makes and deletes notes. It does not ask before deleting, but you can undo for 5 seconds. Only the last deleted note can come back.",
+ "lanes": [
+  {
+   "name": "Screen",
+   "nodes": [
+    {
+     "id": "buttons",
+     "name": "Buttons",
+     "code": "onclick",
+     "desc": "New note, New to-do, Delete, and Undo.",
+     "files": [
+      "public/app.js:83-86"
+     ]
+    },
+    {
+     "id": "notes",
+     "name": "Notes on screen",
+     "code": "notes",
+     "desc": "Every note that is loaded now.",
+     "files": [
+      "public/app.js:10"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Where the work happens",
+   "nodes": [
+    {
+     "id": "kinds",
+     "name": "Kinds of note",
+     "code": "TextNote, TodoNote",
+     "desc": "Makes an empty note and gives it an id.",
+     "files": [
+      {
+       "at": "public/notes.js:3-7",
+       "note": "Gives it an id"
+      }
+     ]
+    },
+    {
+     "id": "held",
+     "name": "Undo slot",
+     "code": "removed",
+     "desc": "Holds one deleted note for 5 seconds.",
+     "files": [
+      {
+       "at": "public/app.js:61-70",
+       "note": "Delete"
+      }
+     ]
+    },
+    {
+     "id": "saver",
+     "name": "Autosave",
+     "code": "AutoSave",
+     "desc": "Making and deleting are saved the same way.",
+     "files": [
+      "public/autosave.js:14-18"
+     ]
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "id": "remove",
+   "name": "Delete and undo",
+   "sub": "Follow the slot where a deleted note stays for 5 seconds.",
+   "steps": [
+    {
+     "from": "buttons",
+     "to": "held",
+     "title": "Puts this note in the slot",
+     "desc": "If a note was already there, it is replaced.",
+     "ref": "public/app.js:62-63"
+    },
+    {
+     "from": "held",
+     "to": "held",
+     "title": "Counts 5 seconds",
+     "desc": "Drops the last count and starts a new one.",
+     "ref": "public/app.js:66-67"
+    },
+    {
+     "from": "held",
+     "to": "notes",
+     "title": "Undo puts it back in the list",
+     "desc": "The list is sorted by edit time, so the note returns to its old place.",
+     "ref": "public/app.js:73-78"
+    },
+    {
+     "from": "notes",
+     "to": "saver",
+     "title": "Asks to save",
+     "desc": "It sends word once on delete and once on undo.",
+     "ref": "public/app.js:76-79"
+    }
+   ]
+  },
+  {
+   "id": "create",
+   "name": "Make a new note",
+   "sub": "Two buttons share one function.",
+   "steps": [
+    {
+     "from": "buttons",
+     "to": "kinds",
+     "title": "Makes an empty note of the right kind",
+     "desc": "Each button passes a different kind.",
+     "ref": "public/app.js:83-84"
+    },
+    {
+     "from": "kinds",
+     "to": "notes",
+     "title": "Returns it with an id",
+     "desc": "The screen makes a unique id without asking the server.",
+     "ref": "public/notes.js:3-7"
+    },
+    {
+     "from": "notes",
+     "to": "saver",
+     "title": "Opens it and asks to save",
+     "desc": "The search box must be cleared for the new note to show in the list.",
+     "ref": "public/app.js:53-57"
+    }
+   ]
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "manage-flow",
+   "kind": "flow",
+   "src": "diagrams/manage-flow.mmd",
+   "question": "Where is a deleted note?",
+   "explain": "For 5 seconds it is in `removed` on the screen. It leaves the file sooner than that.",
+   "refs": [
+    {
+     "at": "public/app.js:61-70",
+     "note": "Delete"
+    },
+    {
+     "at": "public/app.js:73-80",
+     "note": "Undo"
+    }
+   ]
+  },
+  {
+   "id": "create-seq",
+   "kind": "sequence",
+   "src": "diagrams/create-seq.puml",
+   "question": "How do New note and New to-do differ?",
+   "explain": "Only in the kind of note they pass. The same function does the rest.",
+   "refs": [
+    {
+     "at": "public/app.js:83-84",
+     "note": "Two buttons"
+    },
+    {
+     "at": "public/notes.js:3-7",
+     "note": "Gives it an id"
+    },
+    {
+     "at": "public/app.js:51-58",
+     "note": "New note"
+    }
+   ],
+   "flow": "create",
+   "story": {
+    "icons": {
+     "U": "person",
+     "P": "window",
+     "K": "note",
+     "X": "clock"
+    },
+    "code": [
+     1,
+     3,
+     1,
+     3,
+     2,
+     3,
+     3
+    ],
+    "cuts": [
+     {
+      "at": 0,
+      "title": "Two buttons",
+      "text": "New note and New to-do sit side by side.",
+      "pic": "win mlist(Groceries)"
+     },
+     {
+      "at": 5,
+      "title": "An empty note appears",
+      "text": "Without a title, the list shows it as \"Untitled\".",
+      "pic": "win mlist(Untitled|Groceries)"
+     },
+     {
+      "at": 6,
+      "title": "Ready to type",
+      "text": "The cursor is in the title box.",
+      "pic": "win memo(Title) cur@92,66"
+     }
+    ],
+    "time": {
+     "rows": [
+      {
+       "name": "How it works now: the screen makes the id",
+       "lanes": [
+        [
+         "Screen",
+         [
+          [
+           "user",
+           15,
+           "New note"
+          ],
+          [
+           "free",
+           85,
+           "Type right away"
+          ]
+         ]
+        ],
+        [
+         "Background",
+         [
+          [
+           "none",
+           35,
+           ""
+          ],
+          [
+           "bg",
+           25,
+           "Save"
+          ],
+          [
+           "none",
+           40,
+           ""
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "name": "If the server gave the id (hypothetical)",
+       "lanes": [
+        [
+         "Screen",
+         [
+          [
+           "user",
+           15,
+           "New note"
+          ],
+          [
+           "stop",
+           30,
+           "Wait for the id"
+          ],
+          [
+           "free",
+           55,
+           "Writing"
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "note": "The screen makes the id, so there is no waiting for the server."
+    },
+    "like": {
+     "intro": "It is like taking a new notebook off the shelf.",
+     "cards": [
+      [
+       "book",
+       "Lined notebook = text note",
+       "For writing at length."
+      ],
+      [
+       "note",
+       "Checklist = to-do note",
+       "One item per line, ticked off when done."
+      ],
+      [
+       "stamp",
+       "Serial number stamp = id",
+       "Stamped the moment you take it out."
+      ]
+     ]
+    },
+    "fork": {
+     "rows": [
+      [
+       "Which button did you press?",
+       "New to-do",
+       "A note opens where each line is an item."
+      ]
+     ],
+     "no": [
+      "New note"
+     ],
+     "last": "A note opens for longer text."
+    }
+   }
+  },
+  {
+   "id": "manage-activity",
+   "kind": "activity",
+   "src": "diagrams/manage-activity.puml",
+   "question": "What differs between the buttons, and what is the same?",
+   "explain": "They do different things, but all of them tell autosave at the end.",
+   "refs": [
+    {
+     "at": "public/app.js:51-58",
+     "note": "New note"
+    },
+    {
+     "at": "public/app.js:61-70",
+     "note": "Delete"
+    },
+    {
+     "at": "public/app.js:73-80",
+     "note": "Undo"
+    }
+   ]
+  },
+  {
+   "id": "manage-state",
+   "kind": "state",
+   "src": "diagrams/manage-state.mmd",
+   "question": "What happens to undo if you delete twice in a row?",
+   "explain": "There is one slot, so only the last deleted note comes back.",
+   "refs": [
+    {
+     "at": "public/app.js:61-70",
+     "note": "Delete"
+    },
+    {
+     "at": "public/app.js:71",
+     "note": "Empty the slot"
+    }
+   ]
+  },
+  {
+   "id": "manage-timing",
+   "kind": "timing",
+   "src": "diagrams/manage-timing.json",
+   "question": "Is it deleted from the file within the 5 seconds of undo?",
+   "explain": "Yes. Saving starts after 0.6 seconds, so the note leaves the file before the 5 seconds are up. If you undo, it is saved again.",
+   "refs": [
+    {
+     "at": "public/app.js:7",
+     "note": "5 s"
+    },
+    {
+     "at": "public/autosave.js:2",
+     "note": "0.6 s"
+    },
+    {
+     "at": "public/app.js:61-70",
+     "note": "Delete"
+    }
+   ]
+  }
+ ],
+ "uses": [
+  "remove-seq",
+  "kinds",
+  "file-data"
+ ],
+ "course": {
+  "title": "The courage to delete without asking",
+  "intro": "Offering undo instead of a confirmation box is faster and less annoying. But once the time to undo has passed, that is it.",
+  "talk": [
+   [
+    "User",
+    "Delete this note, please."
+   ],
+   [
+    "Screen",
+    "Deleted. I will hold on to it for 5 seconds."
+   ],
+   [
+    "Autosave",
+    "I will delete it from the file in 0.6 seconds."
+   ],
+   [
+    "User",
+    "Oops, bring it back!"
+   ],
+   [
+    "Screen",
+    "Here it is. I will ask for a save again too."
+   ]
+  ],
+  "code": [
+   {
+    "ref": "public/app.js:62",
+    "say": "It sets the note aside before deleting it."
+   },
+   {
+    "ref": "public/app.js:67",
+    "say": "After 5 seconds it empties the [[slot|the variable removed, which holds the note you just deleted]]."
+   },
+   {
+    "ref": "public/app.js:83-84",
+    "say": "Both buttons call the same function and pass a different kind."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "You deleted note A, then note B 2 seconds later. What happens when you press Undo?",
+    "options": [
+     "Both A and B come back",
+     "Only B comes back",
+     "Only A comes back"
+    ],
+    "answer": 1,
+    "why": "There is one slot, so storing B makes it forget A."
+   }
+  ]
+ },
+ "skipped": {},
+ "review": []
+}

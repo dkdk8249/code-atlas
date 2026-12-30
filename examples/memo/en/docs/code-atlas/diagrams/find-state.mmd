@@ -1,0 +1,15 @@
+stateDiagram-v2
+  direction LR
+  state "All notes shown" as All
+  state "Waiting<br/>searchTimer" as Wait
+  state "Only matches shown" as Some
+  state "No notes found<br/>empty" as None
+  [*] --> All
+  All --> Wait: type a word
+  Wait --> Wait: type more
+  Wait --> Some: 0.15 s later, found
+  Wait --> None: 0.15 s later, not found
+  Wait --> All: 0.15 s later, empty
+  Some --> Wait: edit the word
+  None --> Wait: edit the word
+  Some --> All: make a new note

@@ -1,0 +1,30 @@
+@startuml
+skinparam defaultFontName "Yu Gothic UI"
+skinparam shadowing false
+skinparam maxMessageSize 230
+start
+:文字が変わる;
+:0.6 秒の予約をかける;
+if (その間にまた書いた？) then (はい)
+  :前の予約を消してかけ直す;
+else (いいえ)
+endif
+:メモ全部をサーバーへ送る;
+if (サーバーが受け取った？) then (はい)
+  if (送っている間にまた書いた？) then (はい)
+    :「入力中」のまま
+    次の予約が保存する;
+  else (いいえ)
+    :「保存済み」; <<#DDF1E4>>
+  endif
+  stop
+else (いいえ)
+  if (試し直した回数が 2 回より少ない？) then (はい)
+    :2 秒後に送り直す; <<#FBE9D3>>
+    stop
+  else (いいえ)
+    :「保存できません」; <<#FBE1DE>>
+    stop
+  endif
+endif
+@enduml

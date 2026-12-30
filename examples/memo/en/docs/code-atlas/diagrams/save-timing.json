@@ -1,0 +1,36 @@
+{
+ "signal": [
+  {
+   "name": "Typing",
+   "wave": "01010.10........"
+  },
+  {},
+  {
+   "name": "0.6 s timer",
+   "wave": "01........0.....",
+   "node": "..........b....."
+  },
+  {
+   "name": "Save to server",
+   "wave": "0.........1..0..",
+   "node": "..........c....."
+  },
+  {},
+  {
+   "name": "Label on screen",
+   "wave": "34........5..3..",
+   "data": [
+    "Saved",
+    "Typing",
+    "Saving",
+    "Saved"
+   ]
+  }
+ ],
+ "edge": [
+  "b~>c"
+ ],
+ "config": {
+  "hscale": 1
+ }
+}

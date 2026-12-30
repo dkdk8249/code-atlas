@@ -1,0 +1,8 @@
+flowchart LR
+  I["搜索框"]:::ui -->|"0.15 秒后"| K["分成词<br/><b>keys</b>"]:::work
+  K -->|"有词"| T["只留下包含<br/>全部词语的笔记"]:::work --> P["标题中有的<br/>在前"]:::work --> L["绘制列表<br/><b>drawList</b>"]:::ui
+  K -->|"为空"| N["最近的在前"]:::work --> L
+
+  classDef ui fill:#DCE9F9,stroke:#2F6DB5,color:#14202B
+  classDef work fill:#FBE9D3,stroke:#C77B2B,color:#14202B
+  classDef data fill:#DDF1E4,stroke:#2E8B57,color:#14202B

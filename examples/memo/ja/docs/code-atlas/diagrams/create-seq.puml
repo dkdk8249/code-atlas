@@ -1,0 +1,20 @@
+@startuml
+skinparam defaultFontName "Yu Gothic UI"
+skinparam shadowing false
+skinparam maxMessageSize 230
+actor "ユーザー" as U
+participant "メモ画面\napp.js" as P
+participant "メモの種類\nTextNote · TodoNote" as K
+participant "自動保存\nAutoSave" as X
+autonumber
+alt 文章を書くなら
+  U -> P : 新しい文章を押す
+  P -> K : 文章メモを作る
+else やることを書くなら
+  U -> P : 新しいやることを押す
+  P -> K : やることメモを作る
+end
+K --> P : 新しい番号の付いた空のメモ
+P -> P : 検索欄を空にしてメモを開く
+P ->> X : 変わったと知らせる
+@enduml

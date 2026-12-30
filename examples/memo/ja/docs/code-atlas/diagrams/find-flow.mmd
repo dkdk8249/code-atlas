@@ -1,0 +1,8 @@
+flowchart LR
+  I["検索欄"]:::ui -->|"0.15 秒後"| K["言葉に分ける<br/><b>keys</b>"]:::work
+  K -->|"言葉あり"| T["言葉がすべて入った<br/>メモだけ残す"]:::work --> P["タイトルにある<br/>ものを先に"]:::work --> L["一覧を描く<br/><b>drawList</b>"]:::ui
+  K -->|"空"| N["新しい順"]:::work --> L
+
+  classDef ui fill:#DCE9F9,stroke:#2F6DB5,color:#14202B
+  classDef work fill:#FBE9D3,stroke:#C77B2B,color:#14202B
+  classDef data fill:#DDF1E4,stroke:#2E8B57,color:#14202B

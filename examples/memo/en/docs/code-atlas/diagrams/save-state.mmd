@@ -1,0 +1,17 @@
+stateDiagram-v2
+  direction LR
+  state "Saved<br/>saved" as Saved
+  state "Typing<br/>waiting" as Waiting
+  state "Saving<br/>saving" as Saving
+  state "Trying again<br/>retry" as Retry
+  state "Could not save<br/>failed" as Failed
+  [*] --> Saved: page opens
+  Saved --> Waiting: type
+  Waiting --> Saving: quiet for 0.6 s
+  Saving --> Saved: server got it
+  Saving --> Waiting: type while saving
+  Saving --> Retry: failed
+  Retry --> Saving: 2 s later
+  Retry --> Waiting: type again
+  Saving --> Failed: two retries failed
+  Failed --> Waiting: type again

@@ -1,0 +1,15 @@
+stateDiagram-v2
+  direction LR
+  state "全部显示" as All
+  state "等待中<br/>searchTimer" as Wait
+  state "只显示找到的" as Some
+  state "没有找到笔记<br/>empty" as None
+  [*] --> All
+  All --> Wait: 输入词语
+  Wait --> Wait: 继续输入
+  Wait --> Some: 0.15 秒后，找到
+  Wait --> None: 0.15 秒后，没找到
+  Wait --> All: 0.15 秒后，为空
+  Some --> Wait: 修改词语
+  None --> Wait: 修改词语
+  Some --> All: 新建笔记

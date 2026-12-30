@@ -1,0 +1,10 @@
+flowchart LR
+  T["文字改变<br/><b>typed</b>"]:::ui --> M["放进笔记"]:::data --> C["预约<br/><b>changed</b>"]:::work
+  C -->|"0.6 秒"| R["发送<br/><b>run</b>"]:::work
+  R -->|"成功"| OK["已保存"]:::data
+  R -->|"失败，最多两次"| W["等待 2 秒"]:::work --> R
+  R -->|"再次失败"| NO["保存失败"]:::ui
+
+  classDef ui fill:#DCE9F9,stroke:#2F6DB5,color:#14202B
+  classDef work fill:#FBE9D3,stroke:#C77B2B,color:#14202B
+  classDef data fill:#DDF1E4,stroke:#2E8B57,color:#14202B

@@ -1,0 +1,1228 @@
+{
+ "lang": "en",
+ "title": "Notepad working map",
+ "intro": "A small notepad for notes and to-dos. It has no save button. It saves by itself 0.6 seconds after you stop typing.",
+ "root": "../..",
+ "roots": {},
+ "lanes": [
+  {
+   "name": "What the user touches",
+   "nodes": [
+    {
+     "id": "screen",
+     "name": "Note screen",
+     "code": "app.js",
+     "desc": "Takes typing and button presses and changes the notes. It leaves saving to another part.",
+     "files": [
+      {
+       "at": "public/app.js:82-88",
+       "note": "Where buttons are tied to functions"
+      }
+     ]
+    },
+    {
+     "id": "list",
+     "name": "Note list",
+     "code": "drawList",
+     "desc": "Draws only the notes that match the words in the search box.",
+     "files": [
+      "public/app.js:18-28"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Where the work happens",
+   "nodes": [
+    {
+     "id": "kinds",
+     "name": "Kinds of note",
+     "code": "Note",
+     "desc": "Text notes and to-do notes. Each knows how it is saved and what text to search.",
+     "files": [
+      "public/notes.js"
+     ]
+    },
+    {
+     "id": "search",
+     "name": "Search",
+     "code": "search",
+     "desc": "Picks the notes that contain every word and puts them in order.",
+     "files": [
+      "public/search.js"
+     ]
+    },
+    {
+     "id": "saver",
+     "name": "Autosave",
+     "code": "AutoSave",
+     "desc": "Waits until you stop typing, then saves. If that fails, it tries again.",
+     "files": [
+      "public/autosave.js"
+     ]
+    },
+    {
+     "id": "undo",
+     "name": "Undo slot",
+     "code": "removed",
+     "desc": "Holds the one note you just deleted for 5 seconds.",
+     "files": [
+      "public/app.js:61-70"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Where things are kept",
+   "nodes": [
+    {
+     "id": "server",
+     "name": "Server",
+     "code": "server.js",
+     "desc": "Hands out notes and takes them in. It writes everything it gets to the file.",
+     "files": [
+      "server.js:32-39"
+     ]
+    },
+    {
+     "id": "file",
+     "name": "Save file",
+     "code": "notes.json",
+     "desc": "One file that holds every note.",
+     "files": [
+      "server.js:8"
+     ]
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "id": "write",
+   "name": "Type and it saves",
+   "sub": "There is no save button, so when does it save?",
+   "features": [
+    "autosave"
+   ],
+   "course": {
+    "id": "module-1",
+    "title": "The notepad with no save button"
+   },
+   "steps": [
+    {
+     "from": "screen",
+     "to": "kinds",
+     "title": "Puts what you typed into the note",
+     "desc": "A text note gets its body. A to-do note gets one item per line.",
+     "ref": "public/app.js:41-45"
+    },
+    {
+     "from": "screen",
+     "to": "saver",
+     "title": "Says that something changed",
+     "desc": "Nothing is saved here. It only sends word, then takes the next letter right away.",
+     "ref": "public/app.js:46-48"
+    },
+    {
+     "from": "saver",
+     "to": "saver",
+     "title": "Counts 0.6 seconds",
+     "desc": "If word comes again, it drops the last timer and counts from the start.",
+     "ref": "public/autosave.js:20-23"
+    },
+    {
+     "from": "saver",
+     "to": "server",
+     "title": "Sends all the notes",
+     "desc": "It sends every note at once, not only the one you edited.",
+     "ref": "public/app.js:13-16"
+    },
+    {
+     "from": "server",
+     "to": "file",
+     "title": "Makes a new file and swaps it in",
+     "desc": "This order keeps the original file safe if writing stops halfway.",
+     "ref": "server.js:18-21"
+    },
+    {
+     "from": "saver",
+     "to": "screen",
+     "title": "Shows \"Saved\"",
+     "desc": "If you typed while it was sending, it stays on \"Typing\". The next timer saves that.",
+     "ref": "public/autosave.js:28-30"
+    }
+   ]
+  },
+  {
+   "id": "search",
+   "name": "Find a note",
+   "sub": "How the list shrinks to match the words in the search box.",
+   "features": [
+    "find"
+   ],
+   "course": {
+    "id": "module-2",
+    "title": "Finding and deleting"
+   },
+   "steps": [
+    {
+     "from": "screen",
+     "to": "screen",
+     "title": "Waits 0.15 seconds",
+     "desc": "This keeps the list from jumping around while you type.",
+     "ref": "public/app.js:87"
+    },
+    {
+     "from": "list",
+     "to": "search",
+     "title": "Passes along all notes and the words",
+     "desc": "Search knows nothing about the screen. It picks from what it is given and returns the result.",
+     "ref": "public/app.js:18-20"
+    },
+    {
+     "from": "search",
+     "to": "kinds",
+     "title": "Asks each note for its text",
+     "desc": "A to-do note answers with its items joined in. New kinds of note work without changing search.",
+     "ref": "public/search.js:8-10"
+    },
+    {
+     "from": "search",
+     "to": "list",
+     "title": "Moves title matches to the top",
+     "desc": "If the score is the same, the most recently edited note comes first.",
+     "ref": "public/search.js:7-10"
+    }
+   ]
+  },
+  {
+   "id": "remove",
+   "name": "Delete and undo",
+   "sub": "Instead of asking first, it gives you 5 seconds.",
+   "features": [
+    "manage"
+   ],
+   "course": {
+    "id": "module-2",
+    "title": "Finding and deleting"
+   },
+   "steps": [
+    {
+     "from": "screen",
+     "to": "undo",
+     "title": "Sets the deleted note aside",
+     "desc": "There is only one slot. If you delete another note, the earlier one is forgotten.",
+     "ref": "public/app.js:62-63"
+    },
+    {
+     "from": "undo",
+     "to": "undo",
+     "title": "Counts 5 seconds",
+     "desc": "When time is up, it empties the slot and hides the button.",
+     "ref": "public/app.js:66-67"
+    },
+    {
+     "from": "screen",
+     "to": "saver",
+     "title": "Asks to save without the note",
+     "desc": "It does not wait for the 5 seconds. If you close the page without undoing, the note stays deleted.",
+     "ref": "public/app.js:67-69"
+    },
+    {
+     "from": "undo",
+     "to": "screen",
+     "title": "Undo brings it back as it was",
+     "desc": "It puts the note back in the list and saves once more.",
+     "ref": "public/app.js:73-80"
+    }
+   ]
+  }
+ ],
+ "stores": [
+  {
+   "title": "Kept in the file",
+   "items": [
+    "Titles, text, and to-do items",
+    "When each note was last edited"
+   ]
+  },
+  {
+   "title": "Worked out again each time",
+   "items": [
+    "The order of the list and search results"
+   ]
+  },
+  {
+   "title": "Lost when you close the page",
+   "items": [
+    "The note you just deleted",
+    "Typing from the last 0.6 seconds"
+   ]
+  }
+ ],
+ "notes": [
+  {
+   "title": "Debounce",
+   "body": "Waiting until you stop typing and then doing the work once, instead of on every letter. This program uses it for saving (0.6 s) and searching (0.15 s)."
+  },
+  {
+   "title": "Inheritance",
+   "body": "`TextNote` and `TodoNote` inherit the shared parts of `Note` and add only what is different."
+  }
+ ],
+ "fix": [
+  {
+   "what": "How long it waits before saving",
+   "files": [
+    "public/autosave.js:2"
+   ]
+  },
+  {
+   "what": "How long you can undo",
+   "files": [
+    "public/app.js:7"
+   ]
+  },
+  {
+   "what": "Add a new kind of note",
+   "files": [
+    "public/notes.js:28-30"
+   ]
+  }
+ ],
+ "pics": {
+  "mlist": "<path d=\"M4 29h82v117H4z\" fill=\"#F1F4F6\"/><path d=\"M10 36h70v14H10z\" fill=\"#fff\" stroke=\"#8FA3A8\"/><text x=\"12\" y=\"70\" font-size=\"12\" fill=\"#14202B\">$1</text><text x=\"12\" y=\"94\" font-size=\"12\" fill=\"#14202B\">$2</text><text x=\"12\" y=\"118\" font-size=\"12\" fill=\"#14202B\">$3</text><path d=\"M100 66h110v6H100zM100 82h90v6H100zM100 98h102v6H100z\" fill=\"#C9D3D6\"/>",
+  "memo": "<path d=\"M4 29h62v117H4z\" fill=\"#F1F4F6\"/><path d=\"M10 38h50v14H10z\" fill=\"#DCE9F9\"/><path d=\"M10 58h44v6H10zM10 72h48v6H10z\" fill=\"#C9D3D6\"/><text x=\"78\" y=\"68\" font-size=\"15\" font-weight=\"700\" fill=\"#14202B\">$1</text><path d=\"M78 82h120v6H78zM78 96h96v6H78zM78 110h108v6H78z\" fill=\"#C9D3D6\"/>",
+  "memo-s": "<rect x=\"80\" y=\"58\" width=\"80\" height=\"60\" rx=\"4\" fill=\"#fff\" stroke=\"#14202B\" stroke-width=\"1.6\"/><path d=\"M90 70h40v7H90z\" fill=\"#2F6DB5\"/><path d=\"M90 84h60v5H90zM90 96h52v5H90z\" fill=\"#C9D3D6\"/>"
+ },
+ "diagrams": [
+  {
+   "id": "whole",
+   "kind": "flow",
+   "src": "diagrams/whole.mmd",
+   "question": "How does what you type end up in the file?",
+   "explain": "The screen changes the note, autosave sends it to the server after 0.6 seconds, and the server writes one file. The file is read only once, when the page opens.",
+   "refs": [
+    {
+     "at": "public/app.js:40-48",
+     "note": "On every letter"
+    },
+    {
+     "at": "public/app.js:13-16",
+     "note": "Sends all notes"
+    },
+    {
+     "at": "server.js:17-22",
+     "note": "Write a temp file, then rename it"
+    },
+    {
+     "at": "public/app.js:89-90",
+     "note": "When the page opens"
+    }
+   ],
+   "flows": [
+    "write",
+    "search",
+    "remove"
+   ]
+  },
+  {
+   "id": "save-seq",
+   "kind": "sequence",
+   "src": "diagrams/save-seq.puml",
+   "question": "Who does what after you stop typing?",
+   "explain": "The screen only sends word. Autosave picks the moment, and the server writes the file. So you can keep typing while it saves.",
+   "refs": [
+    {
+     "at": "public/app.js:40-48",
+     "note": "On every letter"
+    },
+    {
+     "at": "public/autosave.js:14-17",
+     "note": "Drops the last timer and counts again"
+    },
+    {
+     "at": "public/autosave.js:20-23",
+     "note": "Timer"
+    },
+    {
+     "at": "public/app.js:13-16",
+     "note": "Sends all notes"
+    },
+    {
+     "at": "server.js:17-22",
+     "note": "Write a temp file, then rename it"
+    },
+    {
+     "at": "public/autosave.js:28-30",
+     "note": "After saving"
+    },
+    {
+     "at": "public/autosave.js:31-35",
+     "note": "Try again"
+    }
+   ],
+   "flows": [
+    "write"
+   ],
+   "flow": "autosave/save",
+   "story": {
+    "icons": {
+     "U": "person",
+     "P": "window",
+     "X": "clock",
+     "H": "server",
+     "D": "file"
+    },
+    "code": [
+     1,
+     2,
+     3,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     4,
+     5,
+     7,
+     4
+    ],
+    "cuts": [
+     {
+      "at": 0,
+      "title": "Before typing",
+      "text": "The top right of the screen says \"Saved\".",
+      "pic": "win memo(Groceries) label(Saved)@200,40*.8"
+     },
+     {
+      "at": 1,
+      "title": "You type",
+      "text": "The label changes to \"Typing\". Nothing has been sent yet.",
+      "pic": "win memo(Groceries) label(Typing)@200,40*.8 cur@150,86"
+     },
+     {
+      "at": 3,
+      "title": "Counts 0.6 seconds",
+      "text": "If you type again, it starts counting over. That is why it does not save on every letter.",
+      "pic": "win memo(Groceries) label(Typing)@200,40*.8 label(counting 0.6 s)@185,132*.8"
+     },
+     {
+      "at": 7,
+      "title": "It sends to the server",
+      "text": "It sends every note, not only the one that changed.",
+      "pic": "server(Server)@185,84 arrow@120,84 memo-s@60,84"
+     },
+     {
+      "at": 10,
+      "title": "It is in the file",
+      "text": "Now your text is still there even if you close the page.",
+      "pic": "win memo(Groceries) label(Saved)@200,40*.8 ok@200,116*.8"
+     }
+    ],
+    "time": {
+     "rows": [
+      {
+       "name": "How it works now: save when you stop",
+       "lanes": [
+        [
+         "Screen",
+         [
+          [
+           "user",
+           45,
+           "Five letters"
+          ],
+          [
+           "free",
+           55,
+           "Free to keep typing"
+          ]
+         ]
+        ],
+        [
+         "Background",
+         [
+          [
+           "none",
+           60,
+           ""
+          ],
+          [
+           "bg",
+           20,
+           "1 save"
+          ],
+          [
+           "none",
+           20,
+           ""
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "name": "If it saved on every letter (hypothetical)",
+       "lanes": [
+        [
+         "Screen",
+         [
+          [
+           "user",
+           45,
+           "Five letters"
+          ],
+          [
+           "free",
+           55,
+           "Free to keep typing"
+          ]
+         ]
+        ],
+        [
+         "Background",
+         [
+          [
+           "none",
+           5,
+           ""
+          ],
+          [
+           "bg",
+           19,
+           "Save"
+          ],
+          [
+           "bg",
+           19,
+           "Save"
+          ],
+          [
+           "bg",
+           19,
+           "Save"
+          ],
+          [
+           "bg",
+           19,
+           "Save"
+          ],
+          [
+           "bg",
+           19,
+           "Save"
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "note": "Waiting and sending once means fewer saves. In return, what you typed in the last 0.6 seconds is still only on the screen."
+    },
+    "like": {
+     "intro": "It is like a clerk who waits until you finish speaking before writing it down.",
+     "cards": [
+      [
+       "person",
+       "The speaker = typing",
+       "As long as you keep talking, the clerk keeps waiting."
+      ],
+      [
+       "clock",
+       "A short silence = 0.6 seconds",
+       "When it goes quiet, the clerk decides you are done and starts writing."
+      ],
+      [
+       "book",
+       "The minutes = notes.json",
+       "The clerk writes the whole page again, not just one line."
+      ],
+      [
+       "bell",
+       "\"I missed that\" = try again",
+       "The clerk tries two more times, then tells you if it still did not work."
+      ]
+     ]
+    },
+    "fork": {
+     "rows": [
+      [
+       "Was it quiet for 0.6 seconds?",
+       "No",
+       "It starts counting over."
+      ],
+      [
+       "Did the server get it?",
+       "No",
+       "It sends again after 2 seconds. After two more failures, it shows \"Could not save\"."
+      ],
+      [
+       "Did you stay still while it was sending?",
+       "No",
+       "It stays on \"Typing\" and saves once more soon."
+      ]
+     ],
+     "no": [
+      "Yes",
+      "Yes",
+      "Yes"
+     ],
+     "last": "You see \"Saved\"."
+    }
+   }
+  },
+  {
+   "id": "search-seq",
+   "kind": "sequence",
+   "src": "diagrams/search-seq.puml",
+   "question": "What happens when you type in the search box?",
+   "explain": "After 0.15 seconds it asks each note for its text and compares. It does not ask the server.",
+   "refs": [
+    {
+     "at": "public/app.js:87",
+     "note": "Waiting"
+    },
+    {
+     "at": "public/app.js:18-28",
+     "note": "Search and draw"
+    },
+    {
+     "at": "public/search.js:9",
+     "note": "Compares each note"
+    },
+    {
+     "at": "public/notes.js:17",
+     "note": "Text to search"
+    },
+    {
+     "at": "public/search.js:10",
+     "note": "Title matches first"
+    },
+    {
+     "at": "public/search.js:5",
+     "note": "When the box is empty"
+    }
+   ],
+   "flows": [
+    "search"
+   ],
+   "flow": "find/find",
+   "story": {
+    "icons": {
+     "U": "person",
+     "P": "window",
+     "Q": "scissors",
+     "K": "note"
+    },
+    "code": [
+     1,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     2,
+     2
+    ],
+    "cuts": [
+     {
+      "at": 0,
+      "title": "Every note is shown",
+      "text": "With an empty search box, the most recently edited notes come first.",
+      "pic": "win mlist(Groceries|Trip plan|Meeting)"
+     },
+     {
+      "at": 2,
+      "title": "You type a word",
+      "text": "If you type nothing more for 0.15 seconds, it starts searching.",
+      "pic": "win mlist(Groceries|Trip plan|Meeting) label(Find: eggs)@175,48*.8"
+     },
+     {
+      "at": 5,
+      "title": "It checks each note",
+      "text": "It looks at the title and the text. For to-do notes, it looks at the items too.",
+      "pic": "win mlist(Groceries|Trip plan|Meeting) cur@120,60"
+     },
+     {
+      "at": 8,
+      "title": "Only matches stay",
+      "text": "Notes with the word in the title move up.",
+      "pic": "win mlist(Groceries) ok@190,60*.8"
+     }
+    ],
+    "time": {
+     "rows": [
+      {
+       "name": "How it works now: wait 0.15 s, search once",
+       "lanes": [
+        [
+         "Screen",
+         [
+          [
+           "user",
+           30,
+           "Type \"eggs\""
+          ],
+          [
+           "none",
+           10,
+           "0.15 s"
+          ],
+          [
+           "run",
+           12,
+           "1 search"
+          ],
+          [
+           "free",
+           48,
+           "Results"
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "name": "If it searched on every letter (hypothetical)",
+       "lanes": [
+        [
+         "Screen",
+         [
+          [
+           "user",
+           15,
+           "eg"
+          ],
+          [
+           "run",
+           12,
+           "Search"
+          ],
+          [
+           "user",
+           15,
+           "gs"
+          ],
+          [
+           "run",
+           12,
+           "Search"
+          ],
+          [
+           "free",
+           46,
+           "Results"
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "note": "A short wait that keeps the list from changing again and again while you type."
+    },
+    "like": {
+     "intro": "It is like asking a librarian for a book.",
+     "cards": [
+      [
+       "person",
+       "Your request = the words",
+       "The librarian waits a moment until you finish speaking."
+      ],
+      [
+       "book",
+       "The blurb = text()",
+       "Each kind of book describes itself differently."
+      ],
+      [
+       "tray",
+       "The book cart = the list",
+       "Books whose title matches go on top."
+      ]
+     ]
+    },
+    "fork": {
+     "rows": [
+      [
+       "Is there a word in the search box?",
+       "No",
+       "It shows every note, newest first."
+      ],
+      [
+       "Does it contain every word?",
+       "No",
+       "That note drops out of the list."
+      ],
+      [
+       "Is it in the title too?",
+       "Yes",
+       "It goes above the other notes."
+      ]
+     ],
+     "no": [
+      "Yes",
+      "Yes",
+      "No"
+     ],
+     "last": "It is placed by date among the other matches."
+    }
+   }
+  },
+  {
+   "id": "remove-seq",
+   "kind": "sequence",
+   "src": "diagrams/remove-seq.puml",
+   "question": "How long can a deleted note come back?",
+   "explain": "For 5 seconds. The screen holds the note during that time. Saving does not wait for the 5 seconds.",
+   "refs": [
+    {
+     "at": "public/app.js:62-69",
+     "note": "Delete"
+    },
+    {
+     "at": "public/app.js:73-80",
+     "note": "Undo"
+    },
+    {
+     "at": "public/app.js:71",
+     "note": "Empty the slot"
+    }
+   ],
+   "flows": [
+    "remove"
+   ],
+   "flow": "manage/remove",
+   "story": {
+    "icons": {
+     "U": "person",
+     "P": "window",
+     "B": "box",
+     "X": "clock"
+    },
+    "code": [
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     3,
+     3
+    ],
+    "cuts": [
+     {
+      "at": 0,
+      "title": "Two notes",
+      "text": "The note you want to delete is open.",
+      "pic": "win mlist(Groceries|Trip plan)"
+     },
+     {
+      "at": 4,
+      "title": "It disappears at once",
+      "text": "It does not ask \"Are you sure?\". An Undo button appears instead.",
+      "pic": "win mlist(Trip plan) msg(Deleted)@120,118*.8"
+     },
+     {
+      "at": 7,
+      "title": "If you undo within 5 seconds",
+      "text": "The note that was set aside comes back as it was.",
+      "pic": "win mlist(Groceries|Trip plan) ok@190,60*.8"
+     },
+     {
+      "at": 9,
+      "title": "After 5 seconds",
+      "text": "The button goes away, and there is no way to bring the note back.",
+      "pic": "win mlist(Trip plan) no@190,60*.8"
+     }
+    ],
+    "time": {
+     "rows": [
+      {
+       "name": "How it works now: delete, then wait 5 s",
+       "lanes": [
+        [
+         "Screen",
+         [
+          [
+           "user",
+           10,
+           "Delete"
+          ],
+          [
+           "free",
+           90,
+           "Free to work on another note"
+          ]
+         ]
+        ],
+        [
+         "Background",
+         [
+          [
+           "none",
+           10,
+           ""
+          ],
+          [
+           "bg",
+           60,
+           "Undo for 5 s"
+          ],
+          [
+           "none",
+           30,
+           ""
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "name": "If it asked first (hypothetical)",
+       "lanes": [
+        [
+         "Screen",
+         [
+          [
+           "user",
+           10,
+           "Delete"
+          ],
+          [
+           "stop",
+           35,
+           "\"Are you sure?\""
+          ],
+          [
+           "user",
+           10,
+           "Yes"
+          ],
+          [
+           "free",
+           45,
+           "Free again"
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "note": "Not asking makes it fast. But if you notice after 5 seconds, it is too late."
+    },
+    "like": {
+     "intro": "It is like clearing plates in a restaurant.",
+     "cards": [
+      [
+       "tray",
+       "Onto the tray = removed",
+       "The waiter does not throw it out yet, but holds it for a moment."
+      ],
+      [
+       "clock",
+       "\"I am still eating\" = 5 seconds",
+       "Say so in time, and the plate goes back on the table."
+      ],
+      [
+       "trash",
+       "The sink = emptying the slot",
+       "Once it goes in, you cannot get it back."
+      ],
+      [
+       "box",
+       "One tray = remembers one",
+       "When a new plate goes on, the earlier one is thrown out."
+      ]
+     ]
+    },
+    "fork": {
+     "rows": [
+      [
+       "Have 5 seconds passed?",
+       "Yes",
+       "It cannot be undone."
+      ],
+      [
+       "Did you delete another note meanwhile?",
+       "Yes",
+       "Only the last one you deleted comes back."
+      ]
+     ],
+     "no": [
+      "No",
+      "No"
+     ],
+     "last": "The deleted note comes back as it was."
+    }
+   }
+  },
+  {
+   "id": "save-activity",
+   "kind": "activity",
+   "src": "diagrams/save-activity.puml",
+   "question": "Where does saving split into different paths?",
+   "explain": "It ends in one of four ways, depending on whether you typed again, whether the server got it, and how many times it has failed.",
+   "refs": [
+    {
+     "at": "public/autosave.js:14-17",
+     "note": "Drops the last timer and counts again"
+    },
+    {
+     "at": "public/autosave.js:28-30",
+     "note": "After saving"
+    },
+    {
+     "at": "public/autosave.js:31-35",
+     "note": "Try again"
+    }
+   ],
+   "flows": [
+    "write"
+   ]
+  },
+  {
+   "id": "kinds",
+   "kind": "inherit",
+   "src": "diagrams/kinds.nomnoml",
+   "question": "What do you need to write to add a kind of note?",
+   "explain": "Inherit from `Note`, add the text to search (`text`) and the shape to save (`toJSON`), and put the name in `KINDS`.",
+   "refs": [
+    {
+     "at": "public/notes.js:2-7",
+     "note": "Shared parts"
+    },
+    {
+     "at": "public/notes.js:14-19",
+     "note": "Text note"
+    },
+    {
+     "at": "public/notes.js:21-26",
+     "note": "To-do note"
+    },
+    {
+     "at": "public/notes.js:28-31",
+     "note": "Picks the kind when reading the file"
+    }
+   ],
+   "flows": [
+    "write",
+    "search",
+    "remove"
+   ]
+  },
+  {
+   "id": "file-data",
+   "kind": "data",
+   "src": "diagrams/file.dbml",
+   "question": "What is inside notes.json?",
+   "explain": "One array of notes. If `kind` is text, the note has a `body`. If it is todo, it has `items`.",
+   "refs": [
+    {
+     "at": "public/notes.js:2-7",
+     "note": "Shared parts"
+    },
+    {
+     "at": "public/notes.js:14-19",
+     "note": "Text note"
+    },
+    {
+     "at": "public/notes.js:21-26",
+     "note": "To-do note"
+    },
+    {
+     "at": "server.js:17-22",
+     "note": "Write a temp file, then rename it"
+    }
+   ],
+   "flows": [
+    "write",
+    "search",
+    "remove"
+   ]
+  },
+  {
+   "id": "save-state",
+   "kind": "state",
+   "src": "diagrams/save-state.mmd",
+   "question": "When does the label at the top right change?",
+   "explain": "There are five states. From any of them, typing again takes you back to \"Typing\".",
+   "refs": [
+    {
+     "at": "public/app.js:8",
+     "note": "The words shown on screen"
+    },
+    {
+     "at": "public/autosave.js:14-17",
+     "note": "Drops the last timer and counts again"
+    },
+    {
+     "at": "public/autosave.js:25-37",
+     "note": "Where the state changes"
+    }
+   ],
+   "flows": [
+    "write"
+   ]
+  },
+  {
+   "id": "save-timing",
+   "kind": "timing",
+   "src": "diagrams/save-timing.json",
+   "question": "How many times does it save while you type?",
+   "explain": "Once. Saving starts only when 0.6 seconds have passed since the last letter. The widths show the order, not real time.",
+   "refs": [
+    {
+     "at": "public/autosave.js:2",
+     "note": "How long it waits"
+    },
+    {
+     "at": "public/autosave.js:20-23",
+     "note": "Timer"
+    }
+   ],
+   "flows": [
+    "write"
+   ]
+  }
+ ],
+ "skipped": {},
+ "review": [
+  {
+   "id": "late-save",
+   "level": "High",
+   "checked": "Checked by running it",
+   "title": "An old save that arrives late overwrites newer text",
+   "what": "If the first save is slow and finishes after the second one, the file keeps the old text. The screen still says \"Saved\".",
+   "why": "It sends the next save without waiting for the last one to finish. The server replaces the whole file in the order requests arrive.",
+   "verify": "I delayed only the first PUT request by 2.5 seconds and edited the title twice. The screen showed the later title, but `notes.json` had the earlier one.",
+   "fix": "While a save is running, do not send another. Save once more when it finishes.",
+   "flows": [
+    "write"
+   ],
+   "features": [
+    "autosave"
+   ],
+   "diagrams": [
+    "save-timing",
+    "save-seq"
+   ],
+   "refs": [
+    {
+     "at": "public/autosave.js:20-23",
+     "note": "Does not check for a running save"
+    },
+    {
+     "at": "public/autosave.js:25-28",
+     "note": "Sends right away"
+    }
+   ]
+  },
+  {
+   "id": "lost-close",
+   "level": "High",
+   "checked": "Checked by running it",
+   "title": "If you close the page right after typing, the last words are lost",
+   "what": "If you close or reload the page within 0.6 seconds of typing, that text is not saved.",
+   "why": "It only sets a timer. No code handles a waiting timer when the page closes.",
+   "verify": "I edited a title and reloaded at once. The old title came back.",
+   "fix": "On `pagehide`, if the state is `waiting`, send right away using `fetch` with `keepalive`.",
+   "flows": [
+    "write"
+   ],
+   "features": [
+    "autosave"
+   ],
+   "diagrams": [
+    "save-state"
+   ],
+   "refs": [
+    {
+     "at": "public/autosave.js:14-18",
+     "note": "Only sets a timer"
+    }
+   ]
+  },
+  {
+   "id": "two-tabs",
+   "level": "Medium",
+   "checked": "Checked by reading the code",
+   "title": "With two windows open, text from one of them can be lost",
+   "what": "If you type in both windows, the one that saves last overwrites the file with all of its own notes.",
+   "why": "The file is read only when the page opens, and every save sends all the notes.",
+   "verify": "Open two windows, make a new note in each, then reload and see whether both notes are there.",
+   "fix": "Send only the edited note, or have the server check that the edit started from the current contents.",
+   "flows": [
+    "write"
+   ],
+   "features": [
+    "autosave",
+    "manage"
+   ],
+   "diagrams": [
+    "whole"
+   ],
+   "refs": [
+    {
+     "at": "public/app.js:13-16",
+     "note": "Sends everything"
+    },
+    {
+     "at": "public/app.js:89",
+     "note": "Reads only at the start"
+    }
+   ]
+  }
+ ],
+ "reviewScope": "I read all four screen files and `server.js`, and reproduced both High problems by running the program. I did not look at several people sharing it, or at speed with a very large number of notes.",
+ "course": "course/index.html",
+ "features": [
+  {
+   "group": "Writing",
+   "items": [
+    "autosave",
+    "manage"
+   ]
+  },
+  {
+   "group": "Viewing",
+   "items": [
+    "find"
+   ]
+  }
+ ],
+ "inventory": [
+  {
+   "name": "Type a title and text",
+   "code": "#title, #body",
+   "feature": "autosave"
+  },
+  {
+   "name": "New note",
+   "code": "#new-text",
+   "feature": "manage"
+  },
+  {
+   "name": "New to-do",
+   "code": "#new-todo",
+   "feature": "manage"
+  },
+  {
+   "name": "Delete",
+   "code": "#remove",
+   "feature": "manage"
+  },
+  {
+   "name": "Undo",
+   "code": "#undo-button",
+   "feature": "manage"
+  },
+  {
+   "name": "Find a note",
+   "code": "#search",
+   "feature": "find"
+  }
+ ]
+}

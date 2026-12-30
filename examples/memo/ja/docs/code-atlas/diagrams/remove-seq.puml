@@ -1,0 +1,22 @@
+@startuml
+skinparam defaultFontName "Yu Gothic UI"
+skinparam shadowing false
+skinparam maxMessageSize 230
+actor "ユーザー" as U
+participant "メモ画面\napp.js" as P
+participant "取り消し置き場\nremoved" as B
+participant "自動保存\nAutoSave" as X
+autonumber
+U -> P : 削除を押す
+P -> B : 消したメモ 1 つを預ける
+P -> P : 一覧から外して 5 秒数える
+P ->> X : 変わったと知らせる
+alt 5 秒以内に
+  U -> P : 取り消しを押す
+  B --> P : 預けたメモを返す
+  P ->> X : また変わったと知らせる
+else 5 秒が過ぎると
+  P -> B : 置き場を空にする
+  P --> U : 取り消しボタンが消える
+end
+@enduml

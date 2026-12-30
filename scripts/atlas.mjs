@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import * as change from './change.mjs';
+import { LANGS, FONT, MONO, say, canon, sayMarks, screen, courseScreen } from './i18n.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const MODULES = path.join(HERE, 'node_modules');
@@ -52,9 +53,12 @@ function load(dir) {
     for (const v of x.review || []) (atlas.review ??= []).push({ ...v, feature: id });
   }
   atlas.featureById = byId;
+  atlas.lang ??= 'ko'; // 언어를 고를 수 있기 전에 만든 지도는 한국어다
+  if (!LANGS.includes(atlas.lang)) die(`atlas.json lang: ${LANGS.join(', ')} 중 하나여야 합니다 (${atlas.lang})`);
+  for (const v of atlas.review || []) { v.level = canon(v.level); v.checked = canon(v.checked); }
   // 변경분 리뷰만을 위한 작은 지도는 변경과 상관없는 칸을 비워도 된다
   if (atlas.scope === 'change') {
-    const why = '이번 변경과 이어지지 않아 만들지 않았습니다.';
+    const why = say(atlas.lang, '이번 변경과 이어지지 않아 만들지 않았습니다.');
     for (const m of [atlas, ...Object.values(byId)]) {
       const has = k => (atlas.diagrams || []).some(d => d.kind === k && (m === atlas || d.feature === m.id || (m.uses || []).includes(d.id)));
       m.skipped ??= {};
@@ -66,6 +70,7 @@ function load(dir) {
   const cf = path.join(dir, 'change.json');
   let plan = null;
   if (fs.existsSync(cf)) try { plan = JSON.parse(readText(cf)); } catch (e) { die(`change.json 문법 오류: ${e.message}`); }
+  for (const x of [...(plan?.items || []).map(i => [i, 'kind']), ...Object.values(plan?.draws || {}).flat().map(m => [m, 'as'])]) x[0][x[1]] = canon(x[0][x[1]]);
   return { dir, file, files, atlas, plan, root: path.resolve(dir, atlas.root || '../..') };
 }
 
@@ -328,7 +333,8 @@ function checkLessons(a, err) {
     for (const q of c.quiz || []) if (!q.q || !q.why || !(q.options?.length >= 2) || !(q.answer >= 0 && q.answer < q.options.length)) err.push(`${w}: quiz에는 q, options, answer(0부터), why가 필요합니다`);
   }
 }
-function lessonHtml(c, code) {
+function lessonHtml(c, code, lang) {
+  const t = s => say(lang, s);
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   // `코드`와 [[용어|뜻]]만 꾸민다
   const rich = s => esc(s).replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, '<span class="term" data-definition="$2">$1</span>').replace(/`([^`]+)`/g, '<code>$1</code>');
@@ -337,14 +343,14 @@ function lessonHtml(c, code) {
   const rows = c.code.map(r => `<div class="translation-code"><pre><code><span class="code-line">${esc(code[r.ref])}</span></code></pre></div><div class="translation-english"><div class="translation-lines"><p class="tl">${rich(r.say)}<small>${esc(r.ref)}</small></p></div></div>`).join('');
   const quiz = c.quiz.map(q => `<div class="quiz-question-block" data-correct="${q.answer}" data-explanation-right="${esc(q.why)}" data-explanation-wrong="${esc(q.why)}"><h3 class="quiz-question">${rich(q.q)}</h3><div class="quiz-options">${q.options.map((o, i) => `<button class="quiz-option" data-value="${i}" onclick="selectOption(this)"><div class="quiz-option-radio"></div><span>${rich(o)}</span></button>`).join('')}</div><div class="quiz-feedback"></div></div>`).join('');
   return `<section class="module" id="lesson"><div class="module-content"><header class="module-header"><h1 class="module-title">${esc(c.title)}</h1><p class="module-subtitle">${rich(c.intro)}</p></header><div class="module-body">
-<section class="screen"><h2 class="screen-heading">안에서 오가는 대화</h2><div class="chat-window" id="talk"><div class="chat-messages">${talk}</div><div class="chat-typing" style="display:none"><div class="chat-avatar" id="talk-typing-avatar">?</div><div class="chat-typing-dots"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div></div><div class="chat-controls"><button class="btn chat-next-btn">다음 말</button> <button class="btn chat-all-btn">모두 재생</button> <button class="btn chat-reset-btn">다시</button> <span class="chat-progress"></span></div></div></section>
-<section class="screen"><h2 class="screen-heading">코드를 우리말로</h2><div class="translation-block">${rows}</div></section>
-<section class="screen"><h2 class="screen-heading">확인해 보기</h2><div class="quiz-container" id="quiz">${quiz}<button class="quiz-check-btn" onclick="checkQuiz('quiz')">맞는지 보기</button> <button class="quiz-reset-btn" onclick="resetQuiz('quiz')">다시</button></div></section>
+<section class="screen"><h2 class="screen-heading">${t('안에서 오가는 대화')}</h2><div class="chat-window" id="talk"><div class="chat-messages">${talk}</div><div class="chat-typing" style="display:none"><div class="chat-avatar" id="talk-typing-avatar">?</div><div class="chat-typing-dots"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div></div><div class="chat-controls"><button class="btn chat-next-btn">${t('다음 말')}</button> <button class="btn chat-all-btn">${t('모두 재생')}</button> <button class="btn chat-reset-btn">${t('다시')}</button> <span class="chat-progress"></span></div></div></section>
+<section class="screen"><h2 class="screen-heading">${t('코드를 우리말로')}</h2><div class="translation-block">${rows}</div></section>
+<section class="screen"><h2 class="screen-heading">${t('확인해 보기')}</h2><div class="quiz-container" id="quiz">${quiz}<button class="quiz-check-btn" onclick="checkQuiz('quiz')">${t('맞는지 보기')}</button> <button class="quiz-reset-btn" onclick="resetQuiz('quiz')">${t('다시')}</button></div></section>
 </div></div></section>`;
 }
 // 전체 코스에서 모양과 동작만 남긴 틀. 기능 화면 안에 끼우므로 스크롤과 화면 높이 맞춤을 끈다.
-const LESSON_CSS = '<style>:root{--font-display:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}html{scroll-snap-type:none}body{margin:0;background:transparent}.module{min-height:0;padding:8px 0 24px}.module-content{max-width:none;padding:0 4px}.module-header{margin-bottom:24px}.module-title{font-size:26px;line-height:1.35}.module-subtitle{font-size:16px;max-width:72ch}.screen{margin-bottom:32px}.screen-heading{font-size:19px;margin-bottom:12px}.chat-messages{min-height:0;max-height:none}.translation-block{margin:0}.translation-code,.translation-english{padding:10px 18px}.translation-code pre{margin:0}.code-line{white-space:pre-wrap}.tl small{display:block;opacity:.65;font-size:12px;overflow-wrap:anywhere}</style>';
-const lessonShell = course => course.replace(/<nav\b[\s\S]*?<\/nav>/i, '').replace(/<main\b[\s\S]*<\/main>/i, '<main id="main">__LESSON__</main>').replace('</head>', () => LESSON_CSS + '</head>');
+const LESSON_CSS = '<style>:root{--font-display:__FONT__;--font-mono:Consolas,__MONO__}html{scroll-snap-type:none}body{margin:0;background:transparent}.module{min-height:0;padding:8px 0 24px}.module-content{max-width:none;padding:0 4px}.module-header{margin-bottom:24px}.module-title{font-size:26px;line-height:1.35}.module-subtitle{font-size:16px;max-width:72ch}.screen{margin-bottom:32px}.screen-heading{font-size:19px;margin-bottom:12px}.chat-messages{min-height:0;max-height:none}.translation-block{margin:0}.translation-code,.translation-english{padding:10px 18px}.translation-code pre{margin:0}.code-line{white-space:pre-wrap}.tl small{display:block;opacity:.65;font-size:12px;overflow-wrap:anywhere}</style>';
+const lessonShell = (course, lang) => course.replace(/<nav\b[\s\S]*?<\/nav>/i, '').replace(/<main\b[\s\S]*<\/main>/i, '<main id="main">__LESSON__</main>').replace('</head>', () => LESSON_CSS.replace('__FONT__', FONT[lang]).replace('__MONO__', MONO[lang]) + '</head>');
 
 function browserPath() {
   const pf = process.env.PROGRAMFILES || 'C:/Program Files', pf86 = process.env['PROGRAMFILES(X86)'] || 'C:/Program Files (x86)', local = process.env.LOCALAPPDATA || '';
@@ -363,7 +369,7 @@ async function openBrowser() {
 
 // Mermaid와 PlantUML은 글자 폭을 재야 해서 브라우저가 필요하다.
 // 127.0.0.1의 임시 서버 외의 요청은 모두 막아 코드 내용이 밖으로 나가지 않게 한다.
-async function browserRenderer() {
+async function browserRenderer(lang) {
   const mime = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm' };
   const srv = http.createServer((q, r) => {
     const u = decodeURIComponent(q.url.split('?')[0]);
@@ -382,13 +388,13 @@ async function browserRenderer() {
   let plant = false;
   return {
     blocked,
-    mermaid: src => page.evaluate(async s => {
+    mermaid: src => page.evaluate(async ([s, font]) => {
       const m = (await import('/mermaid/dist/mermaid.esm.min.mjs')).default;
       m.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'base',
-        themeVariables: { fontFamily: '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif', fontSize: '15px', primaryColor: '#E3EDF0', primaryBorderColor: '#123C47', primaryTextColor: '#14262B', lineColor: '#526469', noteBkgColor: '#FDEAE4', noteBorderColor: '#C93410' },
+        themeVariables: { fontFamily: font, fontSize: '15px', primaryColor: '#E3EDF0', primaryBorderColor: '#123C47', primaryTextColor: '#14262B', lineColor: '#526469', noteBkgColor: '#FDEAE4', noteBorderColor: '#C93410' },
         flowchart: { curve: 'basis', nodeSpacing: 28, rankSpacing: 46 } });
       return (await m.render('m' + Math.random().toString(36).slice(2), s)).svg;
-    }, src),
+    }, [src, FONT[lang]]),
     plantuml: async src => {
       if (!plant) { await page.addScriptTag({ url: base + '/@plantuml/core/viz-global.js' }); plant = true; }
       return page.evaluate(async s => {
@@ -397,7 +403,7 @@ async function browserRenderer() {
       }, src.trim());
     },
     // 그림에서 글자를 찾아 그 글자를 담은 상자에 색을 칠한다. 일곱 도구의 그림에 모두 통한다
-    mark: (svg, marks) => page.evaluate(([svg, marks]) => {
+    mark: (svg, marks) => page.evaluate(([svg, marks, names, font]) => {
       const flat = s => s.replace(/[\s\u00a0\u200b]+/g, ''), NS = 'http://www.w3.org/2000/svg';
       document.body.replaceChildren(document.importNode(new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement, true));
       const root = document.body.firstElementChild, inv = root.getScreenCTM().inverse(), vb = root.viewBox.baseVal;
@@ -428,13 +434,13 @@ async function browserRenderer() {
       for (const [as, b] of put) {
         const c = as === '추가' ? '#1A7F37' : '#1F5FD0', p = 2.5 * u, x = Math.max(vb.x + u, b.x - p), y = Math.max(vb.y + u, b.y - p), X = Math.min(vb.x + vb.width - u, b.x + b.w + p), Y = Math.min(vb.y + vb.height - u, b.y + b.h + p);
         root.append(make('rect', { x, y, width: X - x, height: Y - y, rx: 4 * u, fill: c, 'fill-opacity': .16, stroke: c, 'stroke-width': 2.5 * u }));
-        const w = 30 * u, h = 17 * u, tx = Math.max(vb.x, X - w - (X - x > w * 2.5 ? 14 * u : 0)), ty = Math.max(vb.y, y - h * .7);
+        const w = ([...names[as]].reduce((n, c) => n + (c > '\u1100' ? 11 : 6.3), 0) + 8) * u, h = 17 * u, tx = Math.max(vb.x, X - w - (X - x > w * 2.5 ? 14 * u : 0)), ty = Math.max(vb.y, y - h * .7);
         root.append(make('rect', { x: tx, y: ty, width: w, height: h, rx: 3 * u, fill: c }));
-        const t = make('text', { x: tx + w / 2, y: ty + 12.5 * u, 'text-anchor': 'middle', style: `font:700 ${11 * u}px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;fill:#fff;stroke:none` });
-        t.textContent = as; root.append(t);
+        const t = make('text', { x: tx + w / 2, y: ty + 12.5 * u, 'text-anchor': 'middle', style: `font:700 ${11 * u}px ${font};fill:#fff;stroke:none` });
+        t.textContent = names[as]; root.append(t);
       }
       return { svg: new XMLSerializer().serializeToString(root), missing };
-    }, [svg, marks]),
+    }, [svg, marks, Object.fromEntries(MARKS.map(m => [m, say(lang, m)])), FONT[lang]]),
     close: async () => { await browser.close(); srv.close(); },
   };
 }
@@ -504,10 +510,10 @@ async function renderAll(ctx, force) {
   fs.mkdirSync(out, { recursive: true });
   const stamp = fs.existsSync(stampFile) ? JSON.parse(readText(stampFile)) : {}, svgs = {}, marked = {}, failed = [];
   let web;
-  const open = async () => (web ??= await browserRenderer());
+  const open = async () => (web ??= await browserRenderer(ctx.atlas.lang));
   try {
     for (const d of ctx.atlas.diagrams) {
-      const src = readSource(path.join(ctx.dir, d.src)), key = sha(d.kind + '\n' + src), file = path.join(out, d.id + '.svg');
+      const src = readSource(path.join(ctx.dir, d.src)), key = sha((ctx.atlas.lang === 'ko' ? '' : ctx.atlas.lang + '\n') + d.kind + '\n' + src), file = path.join(out, d.id + '.svg');
       if (!force && stamp[d.id] === key && fs.existsSync(file)) { svgs[d.id] = readText(file); continue; }
       try {
         svgs[d.id] = sized(cleanSvg(await renderOne(d.kind, src, open)), d.kind);
@@ -530,7 +536,7 @@ async function renderAll(ctx, force) {
 }
 
 // 코스를 파일 하나로 합친다. 글꼴 서버 연결도 빼서 오프라인에서 열리게 한다.
-function inlineCourse(file) {
+function inlineCourse(file, lang) {
   const dir = path.dirname(file);
   const local = u => { const f = path.resolve(dir, u.split(/[?#]/)[0]); return /^[a-z]+:/i.test(u) || !fs.existsSync(f) ? null : f; };
   return readText(file)
@@ -539,7 +545,7 @@ function inlineCourse(file) {
     .replace(/<script\b([^>]*)\bsrc=["']([^"']+)["']([^>]*)>\s*<\/script>/gi, (t, a, u) => {
       const f = local(u); if (!f) return t;
       // defer였던 스크립트는 문서가 다 읽힌 뒤 실행돼야 한다
-      const js = JSON.stringify(readText(f)).replace(/</g, '\\u003c');
+      const js = JSON.stringify(courseScreen(lang, readText(f))).replace(/</g, '\\u003c');
       return `<script>document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('script');s.textContent=${js};document.body.append(s)})</script>`;
     });
 }
@@ -563,21 +569,23 @@ async function build(ctx, flags) {
 
   const a = structuredClone(ctx.atlas), code = {};
   for (const at of new Set(allRefs(a))) { const c = readRef(ctx, at).code; if (c != null) code[at] = c; }
-  for (const d of a.diagrams) { d.tool = KINDS[d.kind].tool; d.source = readSource(path.join(ctx.dir, d.src)); const uri = s => 'data:image/svg+xml;base64,' + Buffer.from(s).toString('base64'); d.svg = uri(svgs[d.id]); if (marked[d.id]) d.marked = uri(marked[d.id]); }
-  if (ctx.plan) a.change = changeData(ctx);
+  for (const d of a.diagrams) { d.tool = say(a.lang, KINDS[d.kind].tool); d.source = readSource(path.join(ctx.dir, d.src)); const uri = s => 'data:image/svg+xml;base64,' + Buffer.from(s).toString('base64'); d.svg = uri(svgs[d.id]); if (marked[d.id]) d.marked = uri(marked[d.id]); }
+  if (ctx.plan) a.change = sayMarks(a.lang, changeData(ctx));
+  for (const v of a.review) { v.level = say(a.lang, v.level); v.checked = say(a.lang, v.checked); }
   for (const x of Object.values(a.featureById)) { delete x.diagrams; delete x.review; }
   a.code = code; a.git = commit(ctx.root); a.date = new Date().toLocaleDateString('sv-SE');
-  a.courseHtml = a.course ? inlineCourse(path.join(ctx.dir, a.course)) : null;
+  a.courseHtml = a.course ? inlineCourse(path.join(ctx.dir, a.course), a.lang) : null;
   if (a.courseHtml) {
-    a.lessonShell = lessonShell(a.courseHtml);
+    a.lessonShell = lessonShell(a.courseHtml, a.lang);
     if (!a.lessonShell.includes('__LESSON__')) die('course/index.html에 <main>이 없어 기능별 코스의 틀을 만들지 못했습니다');
   }
-  for (const x of Object.values(a.featureById)) if (x.course) x.course = lessonHtml(x.course, code);
+  for (const x of Object.values(a.featureById)) if (x.course) x.course = lessonHtml(x.course, code, a.lang);
   delete a.root; delete a.roots;
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  const html = fs.readFileSync(path.join(HERE, '../assets/template.html'), 'utf8')
+  // 글 검사(check)는 도구만 쓰므로 화면에는 넣지 않는다
+  const story = fs.readFileSync(path.join(HERE, '../assets/story.js'), 'utf8').replace(/^\/\/ ── 글 검사[\s\S]*?(?=^return\{parse)/m, 'const check=null;\n');
+  const html = screen(a.lang, fs.readFileSync(path.join(HERE, '../assets/template.html'), 'utf8').replace('__STORY__', () => story))
     .replace('__TITLE__', () => esc(a.title))
-    .replace('__STORY__', () => fs.readFileSync(path.join(HERE, '../assets/story.js'), 'utf8'))
     .replace('__DATA__', () => JSON.stringify(a).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'));
   const out = path.join(ctx.dir, 'index.html');
   fs.writeFileSync(out, html);
@@ -656,14 +664,15 @@ async function shot(ctx, only) {
   if (bad.length) { console.log([...new Set(bad)].map(x => '문제: ' + x).join('\n')); process.exitCode = 1; } else console.log('넘침, 깨진 그림, 스크립트 오류, 외부 요청이 없습니다.');
 }
 
-function init(dir) {
+function init(dir, lang) {
+  if (!LANGS.includes(lang)) die(`언어는 ${LANGS.join(', ')} 중 하나여야 합니다 (${lang})`);
   const file = path.join(dir, 'atlas.json');
   if (fs.existsSync(file)) die('이미 atlas.json이 있습니다: ' + slash(file));
   fs.mkdirSync(path.join(dir, 'diagrams'), { recursive: true });
   fs.mkdirSync(path.join(dir, 'features'), { recursive: true });
   let root = path.resolve(dir, '../..');
   try { root = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: dir, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { /* git이 없으면 두 단계 위 */ }
-  fs.writeFileSync(file, JSON.stringify({ title: '', intro: '', root: slash(path.relative(fs.realpathSync(dir), fs.realpathSync(root))) || '.', roots: {}, lanes: [], flows: [], features: [], inventory: [], stores: [], fix: [], notes: [], diagrams: [], skipped: {}, review: [], reviewScope: '', course: '' }, null, 2) + '\n');
+  fs.writeFileSync(file, JSON.stringify({ lang, title: '', intro: '', root: slash(path.relative(fs.realpathSync(dir), fs.realpathSync(root))) || '.', roots: {}, lanes: [], flows: [], features: [], inventory: [], stores: [], fix: [], notes: [], diagrams: [], skipped: {}, review: [], reviewScope: '', course: '' }, null, 2) + '\n');
   console.log('만들었습니다: ' + slash(file));
 }
 
@@ -710,7 +719,7 @@ const [cmd, target, ...rest] = process.argv.slice(2), flags = new Set(rest);
 const HELP = `node atlas.mjs <명령> [지도 폴더]
   setup             빠진 도구와 codebase-to-course 설치 (있는 것은 그대로 둠)
   doctor            도구가 준비됐는지 확인
-  init <폴더>       빈 atlas.json 만들기
+  init <폴더> [언어]  빈 atlas.json 만들기 (en, ko, zh, ja. 없으면 en)
   check <폴더>      근거가 현재 코드와 맞는지 확인
   relocate <폴더>   내용은 같고 줄만 밀린 근거의 번호 고치기
   build <폴더>      그림을 그리고 index.html 만들기 (--accept 바뀐 근거 인정, --force 모두 다시 그리기)
@@ -720,7 +729,7 @@ if (!cmd || cmd === 'help') console.log(HELP);
 else if (cmd === 'setup') setup();
 else if (cmd === 'doctor') doctor();
 else if (!target) die(HELP);
-else if (cmd === 'init') { fs.mkdirSync(target, { recursive: true }); init(path.resolve(target)); }
+else if (cmd === 'init') { fs.mkdirSync(target, { recursive: true }); init(path.resolve(target), rest.find(x => !x.startsWith('--')) || 'en'); }
 else if (cmd === 'check') check(load(path.resolve(target)));
 else if (cmd === 'change') changeCmd(load(path.resolve(target)), rest);
 else if (cmd === 'relocate') relocate(load(path.resolve(target)));

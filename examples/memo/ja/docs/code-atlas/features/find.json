@@ -1,0 +1,230 @@
+{
+ "id": "find",
+ "name": "メモを探す",
+ "where": "左上の検索欄",
+ "summary": "タイトルと本文から言葉を探し、一覧を短くします。言葉がいくつもあるときは、すべて入ったメモだけが残ります。サーバーには聞きません。",
+ "lanes": [
+  {
+   "name": "画面",
+   "nodes": [
+    {
+     "id": "box",
+     "name": "検索欄",
+     "code": "#search",
+     "desc": "0.15 秒の間、続けて打たなければ始まります。",
+     "files": [
+      {
+       "at": "public/app.js:87",
+       "note": "0.15 秒の予約"
+      }
+     ]
+    },
+    {
+     "id": "list",
+     "name": "メモ一覧",
+     "code": "drawList",
+     "desc": "残ったメモを描きます。1 つもなければ案内を見せます。",
+     "files": [
+      {
+       "at": "public/app.js:18-28",
+       "note": "探して描く"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "検索",
+   "nodes": [
+    {
+     "id": "search",
+     "name": "選んで並べる",
+     "code": "search",
+     "desc": "画面を知らない純粋な関数です。",
+     "files": [
+      {
+       "at": "public/search.js:8-10",
+       "note": "選んで並べる"
+      }
+     ]
+    },
+    {
+     "id": "text",
+     "name": "検索用の文字",
+     "code": "text()",
+     "desc": "何が検索されるかは、メモの種類ごとに決めます。",
+     "files": [
+      "public/notes.js:17",
+      "public/notes.js:24"
+     ]
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "id": "find",
+   "name": "言葉で探す",
+   "sub": "文字を打ってから一覧が短くなるまで。",
+   "steps": [
+    {
+     "from": "box",
+     "to": "list",
+     "title": "0.15 秒後に描いてもらう",
+     "desc": "また打つと前の予約は消えます。",
+     "ref": "public/app.js:87"
+    },
+    {
+     "from": "list",
+     "to": "search",
+     "title": "メモ全部を渡す",
+     "desc": "すでに画面にあるメモだけを見ます。",
+     "ref": "public/app.js:18-20"
+    },
+    {
+     "from": "search",
+     "to": "text",
+     "title": "メモごとに文字をもらう",
+     "desc": "やることメモは項目までつなげて返します。",
+     "ref": "public/notes.js:24"
+    },
+    {
+     "from": "search",
+     "to": "list",
+     "title": "順番を決めて返す",
+     "desc": "タイトルに言葉があるメモが上に来ます。",
+     "ref": "public/search.js:7-10"
+    }
+   ]
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "find-flow",
+   "kind": "flow",
+   "src": "diagrams/find-flow.mmd",
+   "question": "検索結果の順番は誰が決める？",
+   "explain": "`search` がタイトルに入った言葉の数で並べ、同じなら新しい順にします。",
+   "refs": [
+    {
+     "at": "public/search.js:8-10",
+     "note": "選んで並べる"
+    },
+    {
+     "at": "public/app.js:18-28",
+     "note": "探して描く"
+    }
+   ]
+  },
+  {
+   "id": "find-activity",
+   "kind": "activity",
+   "src": "diagrams/find-activity.puml",
+   "question": "どんなメモが外れる？",
+   "explain": "言葉が 1 つでもないと外れます。",
+   "refs": [
+    {
+     "at": "public/search.js:3-5",
+     "note": "言葉に分ける"
+    },
+    {
+     "at": "public/search.js:8-10",
+     "note": "選んで並べる"
+    }
+   ]
+  },
+  {
+   "id": "find-state",
+   "kind": "state",
+   "src": "diagrams/find-state.mmd",
+   "question": "一覧はいつ元に戻る？",
+   "explain": "検索欄を空にするか、新しいメモを作ると戻ります。",
+   "refs": [
+    {
+     "at": "public/app.js:87",
+     "note": "0.15 秒の予約"
+    },
+    {
+     "at": "public/app.js:18-28",
+     "note": "探して描く"
+    },
+    {
+     "at": "public/app.js:54-55",
+     "note": "新しいメモを作るとき"
+    }
+   ]
+  },
+  {
+   "id": "find-timing",
+   "kind": "timing",
+   "src": "diagrams/find-timing.json",
+   "question": "打っている間も探す？",
+   "explain": "いいえ。最後の文字から 0.15 秒たって初めて 1 回探します。",
+   "refs": [
+    {
+     "at": "public/app.js:7",
+     "note": "待つ時間"
+    },
+    {
+     "at": "public/app.js:87",
+     "note": "0.15 秒の予約"
+    }
+   ]
+  }
+ ],
+ "uses": [
+  "search-seq",
+  "kinds",
+  "file-data"
+ ],
+ "course": {
+  "title": "メモに直接聞く",
+  "intro": "検索はメモの種類を知りません。メモに「検索用の文字をください」と頼むだけです。",
+  "talk": [
+   [
+    "検索",
+    "「卵」が入ったメモを探しています。検索用の文字をください。"
+   ],
+   [
+    "文章メモ",
+    "「買い物、牛乳と卵」です。"
+   ],
+   [
+    "やることメモ",
+    "タイトルと項目をつなげて渡します。「やること、掃除、洗濯」。"
+   ],
+   [
+    "検索",
+    "文章メモだけ残します。"
+   ]
+  ],
+  "code": [
+   {
+    "ref": "public/search.js:3",
+    "say": "打った内容を空白で分け、空の言葉は捨てます。"
+   },
+   {
+    "ref": "public/search.js:9",
+    "say": "言葉がすべて入っていないと残りません。"
+   },
+   {
+    "ref": "public/notes.js:24",
+    "say": "やることメモは項目まで 1 つにまとめて返します。"
+   }
+  ],
+  "quiz": [
+   {
+    "q": "写真メモという新しい種類を作りました。写真の説明も検索できるようにするには、どこを直す？",
+    "options": [
+     "`search` 関数",
+     "新しいメモの種類の `text()`",
+     "サーバー"
+    ],
+    "answer": 1,
+    "why": "検索は `text()` が返す文字だけを見ます。"
+   }
+  ]
+ },
+ "skipped": {},
+ "review": []
+}

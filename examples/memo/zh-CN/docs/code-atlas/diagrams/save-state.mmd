@@ -1,0 +1,17 @@
+stateDiagram-v2
+  direction LR
+  state "已保存<br/>saved" as Saved
+  state "输入中<br/>waiting" as Waiting
+  state "保存中<br/>saving" as Saving
+  state "正在重试<br/>retry" as Retry
+  state "保存失败<br/>failed" as Failed
+  [*] --> Saved: 打开画面
+  Saved --> Waiting: 输入文字
+  Waiting --> Saving: 安静 0.6 秒
+  Saving --> Saved: 服务器收到
+  Saving --> Waiting: 保存时又写
+  Saving --> Retry: 失败
+  Retry --> Saving: 2 秒后
+  Retry --> Waiting: 又写
+  Saving --> Failed: 重试两次都失败
+  Failed --> Waiting: 又写

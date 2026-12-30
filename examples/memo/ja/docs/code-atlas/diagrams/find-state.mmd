@@ -1,0 +1,15 @@
+stateDiagram-v2
+  direction LR
+  state "すべて表示" as All
+  state "待っている<br/>searchTimer" as Wait
+  state "見つかったものだけ" as Some
+  state "見つかったメモはありません<br/>empty" as None
+  [*] --> All
+  All --> Wait: 言葉を打つ
+  Wait --> Wait: 続けて打つ
+  Wait --> Some: 0.15 秒後、あり
+  Wait --> None: 0.15 秒後、なし
+  Wait --> All: 0.15 秒後、空
+  Some --> Wait: 言葉を直す
+  None --> Wait: 言葉を直す
+  Some --> All: 新しいメモを作る

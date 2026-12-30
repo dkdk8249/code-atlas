@@ -1,0 +1,13 @@
+flowchart LR
+  U(["用户"]):::ui --> P["笔记画面<br/><b>app.js</b>"]:::ui
+  P -->|"每打一个字"| K["一条笔记<br/><b>TextNote · TodoNote</b>"]:::data
+  P -->|"搜索"| Q["搜索<br/><b>search</b>"]:::work
+  Q -->|"挑出的笔记"| P
+  P -->|"通知内容变了"| X["自动保存<br/><b>AutoSave</b>"]:::work
+  X -->|"0.6 秒后<br/>全部笔记"| H["服务器<br/><b>server.js</b>"]:::work
+  H --> D[("保存文件<br/><b>notes.json</b>")]:::data
+  D -.->|"最初打开时一次"| P
+
+  classDef ui fill:#DCE9F9,stroke:#2F6DB5,color:#14202B
+  classDef work fill:#FBE9D3,stroke:#C77B2B,color:#14202B
+  classDef data fill:#DDF1E4,stroke:#2E8B57,color:#14202B

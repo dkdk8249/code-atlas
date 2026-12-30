@@ -1,0 +1,20 @@
+@startuml
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam maxMessageSize 230
+actor "User" as U
+participant "Note screen\napp.js" as P
+participant "Kinds of note\nTextNote · TodoNote" as K
+participant "Autosave\nAutoSave" as X
+autonumber
+alt to write text
+  U -> P : Press New note
+  P -> K : Make a text note
+else to write to-dos
+  U -> P : Press New to-do
+  P -> K : Make a to-do note
+end
+K --> P : An empty note with a new id
+P -> P : Clear the search box and open the note
+P ->> X : Say that something changed
+@enduml

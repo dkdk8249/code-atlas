@@ -1,0 +1,193 @@
+{
+ "id": "autosave",
+ "name": "Typing and autosave",
+ "where": "Open a note and start typing",
+ "summary": "There is no save button. It saves when you stop typing. If that fails, it tries two more times. It does not protect what you typed just before closing the page.",
+ "lanes": [
+  {
+   "name": "Screen",
+   "nodes": [
+    {
+     "id": "editor",
+     "name": "Text box",
+     "code": "typed",
+     "desc": "Puts the letters into the note and says that it changed.",
+     "files": [
+      "public/app.js:40-49"
+     ]
+    },
+    {
+     "id": "badge",
+     "name": "Save label",
+     "code": "LABELS",
+     "desc": "Shows the current state in a word or two.",
+     "files": [
+      "public/app.js:8"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Autosave",
+   "nodes": [
+    {
+     "id": "timer",
+     "name": "Timer",
+     "code": "changed, later",
+     "desc": "Counts 0.6 seconds from the last letter.",
+     "files": [
+      "public/autosave.js:14-23"
+     ]
+    },
+    {
+     "id": "run",
+     "name": "Send",
+     "code": "run",
+     "desc": "Sends, then sets the state from the result.",
+     "files": [
+      "public/autosave.js:25-37"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Server",
+   "nodes": [
+    {
+     "id": "server",
+     "name": "Write to file",
+     "code": "writeNotes",
+     "desc": "Writes a temp file, then renames it.",
+     "files": [
+      "server.js:17-22"
+     ]
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "id": "save",
+   "name": "Type and save",
+   "sub": "The path one letter takes to reach the file.",
+   "steps": [
+    {
+     "from": "editor",
+     "to": "timer",
+     "title": "Says that something changed",
+     "desc": "It sends word on every letter. Nothing is saved yet.",
+     "ref": "public/app.js:46-48"
+    },
+    {
+     "from": "timer",
+     "to": "timer",
+     "title": "Drops the last timer",
+     "desc": "That is why nothing is saved while you keep typing.",
+     "ref": "public/autosave.js:20-23"
+    },
+    {
+     "from": "timer",
+     "to": "run",
+     "title": "Sends when it goes quiet",
+     "desc": "It does not check whether the last save has finished.",
+     "ref": "public/autosave.js:25-28"
+    },
+    {
+     "from": "run",
+     "to": "server",
+     "title": "Replaces the whole file",
+     "desc": "It first checks that what it received is valid JSON.",
+     "ref": "server.js:18-21"
+    },
+    {
+     "from": "run",
+     "to": "badge",
+     "title": "Shows the result",
+     "desc": "If it fails, it tries again after 2 seconds. After two more failures, it stops and tells you.",
+     "ref": "public/autosave.js:31-35"
+    }
+   ]
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "autosave-flow",
+   "kind": "flow",
+   "src": "diagrams/autosave-flow.mmd",
+   "question": "Where does a failed save go?",
+   "explain": "It sends again after 2 seconds, up to twice. After that it stops. When you type again, it starts from the beginning.",
+   "refs": [
+    {
+     "at": "public/autosave.js:14-18",
+     "note": "Sets the count back to 0"
+    },
+    {
+     "at": "public/autosave.js:31-35",
+     "note": "Try again"
+    }
+   ]
+  }
+ ],
+ "uses": [
+  "save-seq",
+  "save-activity",
+  "kinds",
+  "file-data",
+  "save-state",
+  "save-timing"
+ ],
+ "course": {
+  "title": "Wait until you stop",
+  "intro": "Good autosave does not save often. It saves at the right moment.",
+  "talk": [
+   [
+    "Text box",
+    "\"m\" came in. I will say it changed."
+   ],
+   [
+    "Autosave",
+    "Got it. I will count 0.6 seconds."
+   ],
+   [
+    "Text box",
+    "\"i\" came in too!"
+   ],
+   [
+    "Autosave",
+    "Then I will start counting over. … It is quiet. Sending now."
+   ],
+   [
+    "Server",
+    "Got it. I made a new file and swapped it in."
+   ]
+  ],
+  "code": [
+   {
+    "ref": "public/autosave.js:21-22",
+    "say": "It drops the last timer and sets a new one. These two lines are the [[debounce|waiting until things stop, then doing the work only once]]."
+   },
+   {
+    "ref": "public/autosave.js:30",
+    "say": "If you typed while it was saving, it does not say \"Saved\"."
+   },
+   {
+    "ref": "server.js:21",
+    "say": "It swaps in the finished file in one step. A half-written file is never left behind."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "What happens if you type and close the page 0.3 seconds later?",
+    "options": [
+     "It is saved",
+     "The last thing you typed is lost",
+     "The server picks it up by itself"
+    ],
+    "answer": 1,
+    "why": "There was only a timer, and nothing had been sent yet. The review explains how to fix it."
+   }
+  ]
+ },
+ "skipped": {},
+ "review": []
+}

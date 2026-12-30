@@ -1,0 +1,25 @@
+@startuml
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam maxMessageSize 230
+start
+:Split the search text into words;
+if (Any words?) then (yes)
+  while (Notes left?) is (yes)
+    if (Contains every word?) then (yes)
+      :Keep it; <<#DDF1E4>>
+    else (no)
+      :Drop it;
+    endif
+  endwhile (no)
+  :Most words in the title first;
+else (no)
+  :Newest first;
+endif
+if (Any notes left?) then (yes)
+  :Draw the list;
+else (no)
+  :"No notes found"; <<#FBE9D3>>
+endif
+stop
+@enduml

@@ -1,0 +1,9 @@
+stateDiagram-v2
+  direction LR
+  state "位置为空<br/>removed = null" as Empty
+  state "保留着笔记<br/>显示撤销按钮" as Hold
+  [*] --> Empty
+  Empty --> Hold: 删除
+  Hold --> Hold: 再次删除<br/>忘掉前一条
+  Hold --> Empty: 撤销
+  Hold --> Empty: 过了 5 秒

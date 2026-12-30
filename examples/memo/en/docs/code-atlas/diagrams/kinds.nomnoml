@@ -1,0 +1,14 @@
+#font: Segoe UI
+#fontSize: 13
+#direction: down
+#stroke: #14202B
+#lineWidth: 1.5
+#spacing: 40
+#padding: 9
+#.n: fill=#DDF1E4
+#.t: fill=#DCE9F9
+[<n>Note|shared by every note|id · title · updated|text();touch();toJSON()]
+[<t>TextNote|text note|body|text();toJSON()]
+[<t>TodoNote|to-do note|items|text();toJSON()]
+[Note]<:-[TextNote]
+[Note]<:-[TodoNote]

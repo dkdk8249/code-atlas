@@ -1,0 +1,1228 @@
+{
+ "lang": "zh",
+ "title": "记事本运行地图",
+ "intro": "用来写笔记和待办的小型记事本。没有保存按钮，停止输入 0.6 秒后会自动保存。",
+ "root": "../..",
+ "roots": {},
+ "lanes": [
+  {
+   "name": "用户接触的地方",
+   "nodes": [
+    {
+     "id": "screen",
+     "name": "笔记画面",
+     "code": "app.js",
+     "desc": "接收输入和按钮操作，并修改笔记。保存工作交给别的部分。",
+     "files": [
+      {
+       "at": "public/app.js:82-88",
+       "note": "把按钮和函数连起来的地方"
+      }
+     ]
+    },
+    {
+     "id": "list",
+     "name": "笔记列表",
+     "code": "drawList",
+     "desc": "只画出与搜索框中的词相符的笔记。",
+     "files": [
+      "public/app.js:18-28"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "干活的地方",
+   "nodes": [
+    {
+     "id": "kinds",
+     "name": "笔记的种类",
+     "code": "Note",
+     "desc": "文字笔记和待办笔记。它们自己知道保存成什么样、可以搜索哪些文字。",
+     "files": [
+      "public/notes.js"
+     ]
+    },
+    {
+     "id": "search",
+     "name": "搜索",
+     "code": "search",
+     "desc": "挑出包含全部词语的笔记，并决定顺序。",
+     "files": [
+      "public/search.js"
+     ]
+    },
+    {
+     "id": "saver",
+     "name": "自动保存",
+     "code": "AutoSave",
+     "desc": "等到停止输入后再保存，失败了就重试。",
+     "files": [
+      "public/autosave.js"
+     ]
+    },
+    {
+     "id": "undo",
+     "name": "撤销位",
+     "code": "removed",
+     "desc": "把刚删除的一条笔记保留 5 秒。",
+     "files": [
+      "public/app.js:61-70"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "保存的地方",
+   "nodes": [
+    {
+     "id": "server",
+     "name": "服务器",
+     "code": "server.js",
+     "desc": "提供并接收笔记。收到的内容会整个写入文件。",
+     "files": [
+      "server.js:32-39"
+     ]
+    },
+    {
+     "id": "file",
+     "name": "保存文件",
+     "code": "notes.json",
+     "desc": "存放所有笔记的一个文件。",
+     "files": [
+      "server.js:8"
+     ]
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "id": "write",
+   "name": "写了就会保存",
+   "sub": "没有保存按钮，那什么时候保存呢？",
+   "features": [
+    "autosave"
+   ],
+   "course": {
+    "id": "module-1",
+    "title": "没有保存按钮的记事本"
+   },
+   "steps": [
+    {
+     "from": "screen",
+     "to": "kinds",
+     "title": "把输入的字放进笔记",
+     "desc": "文字笔记放进正文，待办笔记则把每一行变成一个事项。",
+     "ref": "public/app.js:41-45"
+    },
+    {
+     "from": "screen",
+     "to": "saver",
+     "title": "通知内容变了",
+     "desc": "这里并不保存，只是通知一声，马上接收下一个字。",
+     "ref": "public/app.js:46-48"
+    },
+    {
+     "from": "saver",
+     "to": "saver",
+     "title": "数 0.6 秒",
+     "desc": "再收到通知，就取消之前的预约，从头开始数。",
+     "ref": "public/autosave.js:20-23"
+    },
+    {
+     "from": "saver",
+     "to": "server",
+     "title": "发送全部笔记",
+     "desc": "发送的不是改过的那一条，而是所有笔记。",
+     "ref": "public/app.js:13-16"
+    },
+    {
+     "from": "server",
+     "to": "file",
+     "title": "生成新文件并替换",
+     "desc": "按这个顺序做，即使写到一半停下，原文件也不会损坏。",
+     "ref": "server.js:18-21"
+    },
+    {
+     "from": "saver",
+     "to": "screen",
+     "title": "显示“已保存”",
+     "desc": "如果发送期间又写了，就保持“输入中”，由下一次预约来保存。",
+     "ref": "public/autosave.js:28-30"
+    }
+   ]
+  },
+  {
+   "id": "search",
+   "name": "查找笔记",
+   "sub": "列表根据搜索框中的词逐渐缩短的过程。",
+   "features": [
+    "find"
+   ],
+   "course": {
+    "id": "module-2",
+    "title": "查找和删除"
+   },
+   "steps": [
+    {
+     "from": "screen",
+     "to": "screen",
+     "title": "等待 0.15 秒",
+     "desc": "避免输入时列表不停变化。",
+     "ref": "public/app.js:87"
+    },
+    {
+     "from": "list",
+     "to": "search",
+     "title": "交出全部笔记和词语",
+     "desc": "搜索不了解画面，只根据收到的内容挑选并返回。",
+     "ref": "public/app.js:18-20"
+    },
+    {
+     "from": "search",
+     "to": "kinds",
+     "title": "向每条笔记要可搜索的文字",
+     "desc": "待办笔记会连同事项一起回答。所以即使种类增加，也不用修改搜索。",
+     "ref": "public/search.js:8-10"
+    },
+    {
+     "from": "search",
+     "to": "list",
+     "title": "把标题中找到的排到上面",
+     "desc": "分数相同时，最近修改的笔记在前。",
+     "ref": "public/search.js:7-10"
+    }
+   ]
+  },
+  {
+   "id": "remove",
+   "name": "删除和撤销",
+   "sub": "不先询问，而是给你 5 秒。",
+   "features": [
+    "manage"
+   ],
+   "course": {
+    "id": "module-2",
+    "title": "查找和删除"
+   },
+   "steps": [
+    {
+     "from": "screen",
+     "to": "undo",
+     "title": "把删除的笔记寄放起来",
+     "desc": "位置只有一个。连续删除时，前一条会被忘掉。",
+     "ref": "public/app.js:62-63"
+    },
+    {
+     "from": "undo",
+     "to": "undo",
+     "title": "数 5 秒",
+     "desc": "时间一到，就清空位置并隐藏按钮。",
+     "ref": "public/app.js:66-67"
+    },
+    {
+     "from": "screen",
+     "to": "saver",
+     "title": "以删除后的状态请求保存",
+     "desc": "保存不会等这 5 秒。所以不撤销就关闭页面的话，笔记仍然是删除状态。",
+     "ref": "public/app.js:67-69"
+    },
+    {
+     "from": "undo",
+     "to": "screen",
+     "title": "撤销后原样回来",
+     "desc": "把寄放的笔记放回列表，再保存一次。",
+     "ref": "public/app.js:73-80"
+    }
+   ]
+  }
+ ],
+ "stores": [
+  {
+   "title": "保存在文件里",
+   "items": [
+    "笔记的标题、正文、待办事项",
+    "最后修改的时间"
+   ]
+  },
+  {
+   "title": "每次重新生成",
+   "items": [
+    "列表顺序和搜索结果"
+   ]
+  },
+  {
+   "title": "关闭页面就会消失",
+   "items": [
+    "刚删除的笔记",
+    "还没过 0.6 秒的文字"
+   ]
+  }
+ ],
+ "notes": [
+  {
+   "title": "防抖",
+   "body": "不是每打一个字就做一次，而是等停下来后只做一次。这个程序把它用在保存（0.6 秒）和搜索（0.15 秒）上。"
+  },
+  {
+   "title": "继承",
+   "body": "`TextNote` 和 `TodoNote` 继承 `Note` 的共同部分，只补充不同的部分。"
+  }
+ ],
+ "fix": [
+  {
+   "what": "保存前等待的时间",
+   "files": [
+    "public/autosave.js:2"
+   ]
+  },
+  {
+   "what": "可以撤销的时间",
+   "files": [
+    "public/app.js:7"
+   ]
+  },
+  {
+   "what": "增加新的笔记种类",
+   "files": [
+    "public/notes.js:28-30"
+   ]
+  }
+ ],
+ "pics": {
+  "mlist": "<path d=\"M4 29h82v117H4z\" fill=\"#F1F4F6\"/><path d=\"M10 36h70v14H10z\" fill=\"#fff\" stroke=\"#8FA3A8\"/><text x=\"12\" y=\"70\" font-size=\"12\" fill=\"#14202B\">$1</text><text x=\"12\" y=\"94\" font-size=\"12\" fill=\"#14202B\">$2</text><text x=\"12\" y=\"118\" font-size=\"12\" fill=\"#14202B\">$3</text><path d=\"M100 66h110v6H100zM100 82h90v6H100zM100 98h102v6H100z\" fill=\"#C9D3D6\"/>",
+  "memo": "<path d=\"M4 29h62v117H4z\" fill=\"#F1F4F6\"/><path d=\"M10 38h50v14H10z\" fill=\"#DCE9F9\"/><path d=\"M10 58h44v6H10zM10 72h48v6H10z\" fill=\"#C9D3D6\"/><text x=\"78\" y=\"68\" font-size=\"15\" font-weight=\"700\" fill=\"#14202B\">$1</text><path d=\"M78 82h120v6H78zM78 96h96v6H78zM78 110h108v6H78z\" fill=\"#C9D3D6\"/>",
+  "memo-s": "<rect x=\"80\" y=\"58\" width=\"80\" height=\"60\" rx=\"4\" fill=\"#fff\" stroke=\"#14202B\" stroke-width=\"1.6\"/><path d=\"M90 70h40v7H90z\" fill=\"#2F6DB5\"/><path d=\"M90 84h60v5H90zM90 96h52v5H90z\" fill=\"#C9D3D6\"/>"
+ },
+ "diagrams": [
+  {
+   "id": "whole",
+   "kind": "flow",
+   "src": "diagrams/whole.mmd",
+   "question": "写下的文字经过哪里存进文件？",
+   "explain": "画面修改笔记，自动保存在 0.6 秒后发给服务器，服务器写入一个文件。只有最初打开时才读取一次文件。",
+   "refs": [
+    {
+     "at": "public/app.js:40-48",
+     "note": "每打一个字"
+    },
+    {
+     "at": "public/app.js:13-16",
+     "note": "发送全部笔记"
+    },
+    {
+     "at": "server.js:17-22",
+     "note": "写入临时文件后改名"
+    },
+    {
+     "at": "public/app.js:89-90",
+     "note": "最初打开时"
+    }
+   ],
+   "flows": [
+    "write",
+    "search",
+    "remove"
+   ]
+  },
+  {
+   "id": "save-seq",
+   "kind": "sequence",
+   "src": "diagrams/save-seq.puml",
+   "question": "停止输入后，谁按什么顺序工作？",
+   "explain": "画面只负责通知。自动保存决定时机，服务器写入文件。所以保存期间也可以继续写。",
+   "refs": [
+    {
+     "at": "public/app.js:40-48",
+     "note": "每打一个字"
+    },
+    {
+     "at": "public/autosave.js:14-17",
+     "note": "取消之前的预约，重新数"
+    },
+    {
+     "at": "public/autosave.js:20-23",
+     "note": "计时器"
+    },
+    {
+     "at": "public/app.js:13-16",
+     "note": "发送全部笔记"
+    },
+    {
+     "at": "server.js:17-22",
+     "note": "写入临时文件后改名"
+    },
+    {
+     "at": "public/autosave.js:28-30",
+     "note": "保存之后"
+    },
+    {
+     "at": "public/autosave.js:31-35",
+     "note": "重试"
+    }
+   ],
+   "flows": [
+    "write"
+   ],
+   "flow": "autosave/save",
+   "story": {
+    "icons": {
+     "U": "person",
+     "P": "window",
+     "X": "clock",
+     "H": "server",
+     "D": "file"
+    },
+    "code": [
+     1,
+     2,
+     3,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     4,
+     5,
+     7,
+     4
+    ],
+    "cuts": [
+     {
+      "at": 0,
+      "title": "输入之前",
+      "text": "画面右上角显示“已保存”。",
+      "pic": "win memo(购物) label(已保存)@200,40*.8"
+     },
+     {
+      "at": 1,
+      "title": "输入文字",
+      "text": "显示变成“输入中”。还什么都没有发送。",
+      "pic": "win memo(购物) label(输入中)@200,40*.8 cur@150,86"
+     },
+     {
+      "at": 3,
+      "title": "数 0.6 秒",
+      "text": "再次输入就从头开始数。所以不会每个字都保存一次。",
+      "pic": "win memo(购物) label(输入中)@200,40*.8 label(正在数 0.6 秒)@185,132*.8"
+     },
+     {
+      "at": 7,
+      "title": "发给服务器",
+      "text": "发送的不是改过的那一条，而是全部笔记。",
+      "pic": "server(服务器)@185,84 arrow@120,84 memo-s@60,84"
+     },
+     {
+      "at": 10,
+      "title": "已经存进文件",
+      "text": "现在关闭页面，文字也还在。",
+      "pic": "win memo(购物) label(已保存)@200,40*.8 ok@200,116*.8"
+     }
+    ],
+    "time": {
+     "rows": [
+      {
+       "name": "现在的做法：停下来再保存",
+       "lanes": [
+        [
+         "画面",
+         [
+          [
+           "user",
+           45,
+           "五个字"
+          ],
+          [
+           "free",
+           55,
+           "可以继续写"
+          ]
+         ]
+        ],
+        [
+         "后台",
+         [
+          [
+           "none",
+           60,
+           ""
+          ],
+          [
+           "bg",
+           20,
+           "保存 1 次"
+          ],
+          [
+           "none",
+           20,
+           ""
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "name": "如果每个字都保存（假设）",
+       "lanes": [
+        [
+         "画面",
+         [
+          [
+           "user",
+           45,
+           "五个字"
+          ],
+          [
+           "free",
+           55,
+           "可以继续写"
+          ]
+         ]
+        ],
+        [
+         "后台",
+         [
+          [
+           "none",
+           5,
+           ""
+          ],
+          [
+           "bg",
+           19,
+           "保存"
+          ],
+          [
+           "bg",
+           19,
+           "保存"
+          ],
+          [
+           "bg",
+           19,
+           "保存"
+          ],
+          [
+           "bg",
+           19,
+           "保存"
+          ],
+          [
+           "bg",
+           19,
+           "保存"
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "note": "等停下来只发送一次，保存次数就会减少。代价是最后 0.6 秒内写的文字还只在画面上。"
+    },
+    "like": {
+     "intro": "就像等对方说完再动笔的书记员。",
+     "cards": [
+      [
+       "person",
+       "说话的人 = 打字",
+       "只要继续说，书记员就一直等。"
+      ],
+      [
+       "clock",
+       "短暂的沉默 = 0.6 秒",
+       "安静下来，就认为话说完了，开始记录。"
+      ],
+      [
+       "book",
+       "会议记录 = notes.json",
+       "不是只改一行，而是整份重写。"
+      ],
+      [
+       "bell",
+       "“没记下来” = 重试",
+       "再试两次，还是不行就告诉你。"
+      ]
+     ]
+    },
+    "fork": {
+     "rows": [
+      [
+       "安静了 0.6 秒吗？",
+       "否",
+       "从头开始数。"
+      ],
+      [
+       "服务器收到了吗？",
+       "否",
+       "2 秒后重新发送。再失败两次，就显示“保存失败”。"
+      ],
+      [
+       "发送期间没有再写吗？",
+       "否",
+       "保持“输入中”，很快会再保存一次。"
+      ]
+     ],
+     "no": [
+      "是",
+      "是",
+      "是"
+     ],
+     "last": "显示“已保存”。"
+    }
+   }
+  },
+  {
+   "id": "search-seq",
+   "kind": "sequence",
+   "src": "diagrams/search-seq.puml",
+   "question": "在搜索框里输入后会发生什么？",
+   "explain": "等 0.15 秒后，向每条笔记要可搜索的文字进行比较。不会询问服务器。",
+   "refs": [
+    {
+     "at": "public/app.js:87",
+     "note": "等待"
+    },
+    {
+     "at": "public/app.js:18-28",
+     "note": "搜索并绘制"
+    },
+    {
+     "at": "public/search.js:9",
+     "note": "逐条比较"
+    },
+    {
+     "at": "public/notes.js:17",
+     "note": "可搜索的文字"
+    },
+    {
+     "at": "public/search.js:10",
+     "note": "标题优先"
+    },
+    {
+     "at": "public/search.js:5",
+     "note": "搜索框为空时"
+    }
+   ],
+   "flows": [
+    "search"
+   ],
+   "flow": "find/find",
+   "story": {
+    "icons": {
+     "U": "person",
+     "P": "window",
+     "Q": "scissors",
+     "K": "note"
+    },
+    "code": [
+     1,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     2,
+     2
+    ],
+    "cuts": [
+     {
+      "at": 0,
+      "title": "全部显示",
+      "text": "搜索框为空时，按最近修改的顺序排列。",
+      "pic": "win mlist(购物|旅行准备|会议记录)"
+     },
+     {
+      "at": 2,
+      "title": "输入词语",
+      "text": "0.15 秒内不再输入，就开始搜索。",
+      "pic": "win mlist(购物|旅行准备|会议记录) label(查找：鸡蛋)@175,48*.8"
+     },
+     {
+      "at": 5,
+      "title": "逐条查看笔记",
+      "text": "同时查看标题和正文。待办笔记还会查看事项。",
+      "pic": "win mlist(购物|旅行准备|会议记录) cur@120,60"
+     },
+     {
+      "at": 8,
+      "title": "只留下相符的",
+      "text": "标题中有这个词的笔记会排到上面。",
+      "pic": "win mlist(购物) ok@190,60*.8"
+     }
+    ],
+    "time": {
+     "rows": [
+      {
+       "name": "现在的做法：等 0.15 秒再搜索",
+       "lanes": [
+        [
+         "画面",
+         [
+          [
+           "user",
+           30,
+           "输入“鸡蛋”"
+          ],
+          [
+           "none",
+           10,
+           "0.15 秒"
+          ],
+          [
+           "run",
+           12,
+           "搜索 1 次"
+          ],
+          [
+           "free",
+           48,
+           "结果"
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "name": "如果每个字都搜索（假设）",
+       "lanes": [
+        [
+         "画面",
+         [
+          [
+           "user",
+           15,
+           "鸡"
+          ],
+          [
+           "run",
+           12,
+           "搜索"
+          ],
+          [
+           "user",
+           15,
+           "蛋"
+          ],
+          [
+           "run",
+           12,
+           "搜索"
+          ],
+          [
+           "free",
+           46,
+           "结果"
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "note": "这段短暂的等待，是为了避免输入时列表不停变化。"
+    },
+    "like": {
+     "intro": "就像在图书馆请管理员找书。",
+     "cards": [
+      [
+       "person",
+       "请求的话 = 要找的词",
+       "管理员会稍等一下，直到你说完。"
+      ],
+      [
+       "book",
+       "书的简介 = text()",
+       "每种书介绍的内容都不一样。"
+      ],
+      [
+       "tray",
+       "书车 = 找到的列表",
+       "书名相符的书放在最上面。"
+      ]
+     ]
+    },
+    "fork": {
+     "rows": [
+      [
+       "搜索框里有词吗？",
+       "否",
+       "按最近的顺序显示全部。"
+      ],
+      [
+       "包含全部词语吗？",
+       "否",
+       "这条笔记会从列表中去掉。"
+      ],
+      [
+       "标题里也有吗？",
+       "是",
+       "排在其他笔记的上面。"
+      ]
+     ],
+     "no": [
+      "是",
+      "是",
+      "否"
+     ],
+     "last": "在找到的笔记中按最近的顺序排列。"
+    }
+   }
+  },
+  {
+   "id": "remove-seq",
+   "kind": "sequence",
+   "src": "diagrams/remove-seq.puml",
+   "question": "删除的笔记在多久之内可以恢复？",
+   "explain": "5 秒。这段时间由画面保留笔记。保存不会等这 5 秒。",
+   "refs": [
+    {
+     "at": "public/app.js:62-69",
+     "note": "删除"
+    },
+    {
+     "at": "public/app.js:73-80",
+     "note": "撤销"
+    },
+    {
+     "at": "public/app.js:71",
+     "note": "清空位置"
+    }
+   ],
+   "flows": [
+    "remove"
+   ],
+   "flow": "manage/remove",
+   "story": {
+    "icons": {
+     "U": "person",
+     "P": "window",
+     "B": "box",
+     "X": "clock"
+    },
+    "code": [
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     3,
+     3
+    ],
+    "cuts": [
+     {
+      "at": 0,
+      "title": "有两条笔记",
+      "text": "要删除的笔记正打开着。",
+      "pic": "win mlist(购物|旅行准备)"
+     },
+     {
+      "at": 4,
+      "title": "马上消失",
+      "text": "不会问“确定要删除吗？”，而是出现撤销按钮。",
+      "pic": "win mlist(旅行准备) msg(已删除)@120,118*.8"
+     },
+     {
+      "at": 7,
+      "title": "5 秒内撤销的话",
+      "text": "寄放的笔记会原样回来。",
+      "pic": "win mlist(购物|旅行准备) ok@190,60*.8"
+     },
+     {
+      "at": 9,
+      "title": "过了 5 秒",
+      "text": "按钮消失，再也没有办法恢复这条笔记。",
+      "pic": "win mlist(旅行准备) no@190,60*.8"
+     }
+    ],
+    "time": {
+     "rows": [
+      {
+       "name": "现在的做法：删除后等 5 秒",
+       "lanes": [
+        [
+         "画面",
+         [
+          [
+           "user",
+           10,
+           "删除"
+          ],
+          [
+           "free",
+           90,
+           "可以马上写别的笔记"
+          ]
+         ]
+        ],
+        [
+         "后台",
+         [
+          [
+           "none",
+           10,
+           ""
+          ],
+          [
+           "bg",
+           60,
+           "撤销 5 秒"
+          ],
+          [
+           "none",
+           30,
+           ""
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "name": "如果先询问（假设）",
+       "lanes": [
+        [
+         "画面",
+         [
+          [
+           "user",
+           10,
+           "删除"
+          ],
+          [
+           "stop",
+           35,
+           "“确定要删除吗？”"
+          ],
+          [
+           "user",
+           10,
+           "是"
+          ],
+          [
+           "free",
+           45,
+           "再次可用"
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "note": "不询问所以很快，但过了 5 秒才发现就晚了。"
+    },
+    "like": {
+     "intro": "就像在餐厅收走吃完的盘子。",
+     "cards": [
+      [
+       "tray",
+       "放上托盘 = removed",
+       "不马上倒掉，先端一会儿。"
+      ],
+      [
+       "clock",
+       "“我还在吃” = 5 秒",
+       "这期间说一声，就会放回来。"
+      ],
+      [
+       "trash",
+       "洗碗池 = 清空",
+       "一旦放进去就拿不回来了。"
+      ],
+      [
+       "box",
+       "托盘只有一个 = 只记一条",
+       "放上新盘子，前一个就被倒掉。"
+      ]
+     ]
+    },
+    "fork": {
+     "rows": [
+      [
+       "过了 5 秒吗？",
+       "是",
+       "无法撤销。"
+      ],
+      [
+       "这期间又删了别的笔记吗？",
+       "是",
+       "只有最后删除的那条会回来。"
+      ]
+     ],
+     "no": [
+      "否",
+      "否"
+     ],
+     "last": "删除的笔记原样回来。"
+    }
+   }
+  },
+  {
+   "id": "save-activity",
+   "kind": "activity",
+   "src": "diagrams/save-activity.puml",
+   "question": "保存在哪里分岔？",
+   "explain": "根据是否又写了、服务器是否收到、第几次失败，分四种情况结束。",
+   "refs": [
+    {
+     "at": "public/autosave.js:14-17",
+     "note": "取消之前的预约，重新数"
+    },
+    {
+     "at": "public/autosave.js:28-30",
+     "note": "保存之后"
+    },
+    {
+     "at": "public/autosave.js:31-35",
+     "note": "重试"
+    }
+   ],
+   "flows": [
+    "write"
+   ]
+  },
+  {
+   "id": "kinds",
+   "kind": "inherit",
+   "src": "diagrams/kinds.nomnoml",
+   "question": "要增加笔记种类，需要写什么？",
+   "explain": "继承 `Note`，补充可搜索的文字（`text`）和保存的样子（`toJSON`），再把名字登记到 `KINDS`。",
+   "refs": [
+    {
+     "at": "public/notes.js:2-7",
+     "note": "共同部分"
+    },
+    {
+     "at": "public/notes.js:14-19",
+     "note": "文字笔记"
+    },
+    {
+     "at": "public/notes.js:21-26",
+     "note": "待办笔记"
+    },
+    {
+     "at": "public/notes.js:28-31",
+     "note": "读取文件时选择种类"
+    }
+   ],
+   "flows": [
+    "write",
+    "search",
+    "remove"
+   ]
+  },
+  {
+   "id": "file-data",
+   "kind": "data",
+   "src": "diagrams/file.dbml",
+   "question": "notes.json 里有什么？",
+   "explain": "是一个笔记数组。`kind` 是文字就带有 `body`，是待办就带有 `items`。",
+   "refs": [
+    {
+     "at": "public/notes.js:2-7",
+     "note": "共同部分"
+    },
+    {
+     "at": "public/notes.js:14-19",
+     "note": "文字笔记"
+    },
+    {
+     "at": "public/notes.js:21-26",
+     "note": "待办笔记"
+    },
+    {
+     "at": "server.js:17-22",
+     "note": "写入临时文件后改名"
+    }
+   ],
+   "flows": [
+    "write",
+    "search",
+    "remove"
+   ]
+  },
+  {
+   "id": "save-state",
+   "kind": "state",
+   "src": "diagrams/save-state.mmd",
+   "question": "右上角的显示什么时候改变？",
+   "explain": "有五种状态。无论在哪种状态，再次输入都会回到“输入中”。",
+   "refs": [
+    {
+     "at": "public/app.js:8",
+     "note": "画面上显示的词"
+    },
+    {
+     "at": "public/autosave.js:14-17",
+     "note": "取消之前的预约，重新数"
+    },
+    {
+     "at": "public/autosave.js:25-37",
+     "note": "改变状态的地方"
+    }
+   ],
+   "flows": [
+    "write"
+   ]
+  },
+  {
+   "id": "save-timing",
+   "kind": "timing",
+   "src": "diagrams/save-timing.json",
+   "question": "输入期间会保存几次？",
+   "explain": "一次。最后一个字之后过了 0.6 秒才开始保存。格子的宽度表示顺序，不是实际时间。",
+   "refs": [
+    {
+     "at": "public/autosave.js:2",
+     "note": "等待的时间"
+    },
+    {
+     "at": "public/autosave.js:20-23",
+     "note": "计时器"
+    }
+   ],
+   "flows": [
+    "write"
+   ]
+  }
+ ],
+ "skipped": {},
+ "review": [
+  {
+   "id": "late-save",
+   "level": "高",
+   "checked": "通过运行确认",
+   "title": "迟到的旧保存会覆盖新文字",
+   "what": "如果第一次保存很慢，比第二次还晚结束，文件里就会留下旧文字。画面却显示“已保存”。",
+   "why": "不等上一次保存结束就发送下一次。服务器按到达的顺序整个替换文件。",
+   "verify": "我只把第一个 PUT 请求延迟 2.5 秒，并修改了两次标题。画面上是后来的标题，`notes.json` 里却是先写的标题。",
+   "fix": "正在保存时不再发送，等结束后再保存一次。",
+   "flows": [
+    "write"
+   ],
+   "features": [
+    "autosave"
+   ],
+   "diagrams": [
+    "save-timing",
+    "save-seq"
+   ],
+   "refs": [
+    {
+     "at": "public/autosave.js:20-23",
+     "note": "没有检查是否正在保存"
+    },
+    {
+     "at": "public/autosave.js:25-28",
+     "note": "直接发送"
+    }
+   ]
+  },
+  {
+   "id": "lost-close",
+   "level": "高",
+   "checked": "通过运行确认",
+   "title": "写完马上关闭，最后的文字会丢失",
+   "what": "输入后 0.6 秒内关闭或刷新页面，那些文字不会保存。",
+   "why": "只做了预约。没有代码在页面关闭时处理剩下的预约。",
+   "verify": "修改标题后马上刷新，出现的是之前的标题。",
+   "fix": "在 `pagehide` 时，如果是 `waiting`，就用开启 `keepalive` 的 `fetch` 立即发送。",
+   "flows": [
+    "write"
+   ],
+   "features": [
+    "autosave"
+   ],
+   "diagrams": [
+    "save-state"
+   ],
+   "refs": [
+    {
+     "at": "public/autosave.js:14-18",
+     "note": "只做了预约"
+    }
+   ]
+  },
+  {
+   "id": "two-tabs",
+   "level": "中",
+   "checked": "仅通过阅读代码确认",
+   "title": "打开两个窗口时，其中一边写的文字可能丢失",
+   "what": "在两个窗口交替书写时，后保存的窗口会用自己的全部笔记覆盖文件。",
+   "why": "文件只在最初打开时读取，保存时却发送全部笔记。",
+   "verify": "打开两个窗口，各新建一条笔记后刷新，看两条是否都在。",
+   "fix": "只发送修改过的笔记，或者让服务器确认修改是否基于最新内容。",
+   "flows": [
+    "write"
+   ],
+   "features": [
+    "autosave",
+    "manage"
+   ],
+   "diagrams": [
+    "whole"
+   ],
+   "refs": [
+    {
+     "at": "public/app.js:13-16",
+     "note": "发送全部"
+    },
+    {
+     "at": "public/app.js:89",
+     "note": "只在最初读取"
+    }
+   ]
+  }
+ ],
+ "reviewScope": "我读完了画面的四个代码文件和 `server.js`，并运行程序重现了两个“高”级问题。没有检查多人共用的情况，也没有检查笔记非常多时的速度。",
+ "course": "course/index.html",
+ "features": [
+  {
+   "group": "书写",
+   "items": [
+    "autosave",
+    "manage"
+   ]
+  },
+  {
+   "group": "查看",
+   "items": [
+    "find"
+   ]
+  }
+ ],
+ "inventory": [
+  {
+   "name": "写标题和正文",
+   "code": "#title, #body",
+   "feature": "autosave"
+  },
+  {
+   "name": "新笔记",
+   "code": "#new-text",
+   "feature": "manage"
+  },
+  {
+   "name": "新待办",
+   "code": "#new-todo",
+   "feature": "manage"
+  },
+  {
+   "name": "删除",
+   "code": "#remove",
+   "feature": "manage"
+  },
+  {
+   "name": "撤销",
+   "code": "#undo-button",
+   "feature": "manage"
+  },
+  {
+   "name": "查找笔记",
+   "code": "#search",
+   "feature": "find"
+  }
+ ]
+}

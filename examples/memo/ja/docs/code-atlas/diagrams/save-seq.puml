@@ -1,0 +1,30 @@
+@startuml
+skinparam defaultFontName "Yu Gothic UI"
+skinparam shadowing false
+skinparam maxMessageSize 230
+actor "ユーザー" as U
+participant "メモ画面\napp.js" as P
+participant "自動保存\nAutoSave" as X
+participant "サーバー\nserver.js" as H
+database "保存ファイル\nnotes.json" as D
+autonumber
+U -> P : 文字を書く
+P ->> X : 変わったと知らせる
+X -> X : 0.6 秒の予約
+opt 0.6 秒以内にまた書くと
+  U -> P : 続けて書く
+  P ->> X : また知らせる
+  X -> X : 前の予約を消してかけ直す
+end
+== 0.6 秒間静かなら ==
+X -> H : メモ全部を送る
+alt サーバーが受け取る
+  H -> D : 一時ファイルに書いて名前を変える
+  H --> X : 保存した
+  X --> P : 「保存済み」を表示
+else サーバーが失敗
+  H --> X : 失敗
+  X -> X : 2 秒後にまた予約
+  X --> P : 「再試行中」を表示
+end
+@enduml

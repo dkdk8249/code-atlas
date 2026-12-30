@@ -1,0 +1,21 @@
+@startuml
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam maxMessageSize 230
+start
+switch (Which button?)
+case ( New note, New to-do )
+  :Make an empty note and add it to the list;
+  :Clear the search box;
+  :Put the cursor in the title;
+case ( Delete )
+  :Forget the note that was in the slot; <<#FBE1DE>>
+  :Put this note in the slot;
+  :Start counting 5 seconds;
+case ( Undo )
+  :Put the held note back in the list; <<#DDF1E4>>
+  :Empty the slot;
+endswitch
+:Tell autosave;
+stop
+@enduml

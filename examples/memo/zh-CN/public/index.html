@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>记事本</title>
+<link rel="stylesheet" href="style.css">
+<aside>
+  <input id="search" type="search" placeholder="查找笔记" aria-label="查找笔记">
+  <div class="buttons"><button id="new-text">新笔记</button><button id="new-todo">新待办</button></div>
+  <ul id="list"></ul>
+  <p id="empty" hidden>没有找到笔记</p>
+</aside>
+<main>
+  <span id="state" data-state="saved">已保存</span>
+  <section id="editor" hidden>
+    <input id="title" placeholder="标题" aria-label="标题">
+    <textarea id="body" aria-label="正文"></textarea>
+    <button id="remove">删除</button>
+  </section>
+  <p id="undo" hidden>笔记已删除 <button id="undo-button">撤销</button></p>
+</main>
+<script type="module" src="app.js"></script>

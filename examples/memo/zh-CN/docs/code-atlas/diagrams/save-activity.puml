@@ -1,0 +1,30 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam maxMessageSize 230
+start
+:文字改变;
+:预约 0.6 秒;
+if (这期间又写了吗？) then (是)
+  :取消之前的预约并重新预约;
+else (否)
+endif
+:把全部笔记发给服务器;
+if (服务器收到了吗？) then (是)
+  if (发送期间又写了吗？) then (是)
+    :保持“输入中”
+    由下一次预约保存;
+  else (否)
+    :“已保存”; <<#DDF1E4>>
+  endif
+  stop
+else (否)
+  if (重试次数少于两次吗？) then (是)
+    :2 秒后重新发送; <<#FBE9D3>>
+    stop
+  else (否)
+    :“保存失败”; <<#FBE1DE>>
+    stop
+  endif
+endif
+@enduml

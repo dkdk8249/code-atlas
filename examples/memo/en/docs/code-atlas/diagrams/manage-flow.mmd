@@ -1,0 +1,10 @@
+flowchart LR
+  A1["New note · New to-do<br/><b>create</b>"]:::ui --> L[("Notes on screen<br/><b>notes</b>")]:::data
+  L -->|"Delete"| B["Undo slot<br/><b>removed</b>"]:::work
+  B -->|"Undo within 5 s"| L
+  B -->|"after 5 s"| X(["Forgotten"]):::ui
+  L -->|"on every change"| S["Autosave"]:::work
+
+  classDef ui fill:#DCE9F9,stroke:#2F6DB5,color:#14202B
+  classDef work fill:#FBE9D3,stroke:#C77B2B,color:#14202B
+  classDef data fill:#DDF1E4,stroke:#2E8B57,color:#14202B
